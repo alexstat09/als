@@ -109,6 +109,7 @@ const CHILDREN = {
   'arxaia-gk7.html': 'arxaia.html',
   'arxaia-gk13.html': 'arxaia.html',
   'arxaia-gk14.html': 'arxaia.html',
+  'arxaia-gk15.html': 'arxaia.html',
   'latinika-eisagogi.html': 'latinika.html',
   'latinika-lectio16.html': 'latinika.html', 'latinika-lectio17.html': 'latinika.html'
 };
