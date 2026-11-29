@@ -622,14 +622,37 @@ is('7 σταθερές καρτέλες', TABS.filter(t => !t.needs).length, 7);
 /* Η 8η είναι ΠΡΟΑΙΡΕΤΙΚΗ: μπαίνει ΜΕΤΑ τις επτά (τα πλήκτρα 1-7 δεν
    μετακινούνται) και εμφανίζεται μόνο σε ενότητα με πεδίο `video`. */
 is('  + μία προαιρετική: «Βίντεο», τελευταία, μόνο με `video`',
-   JSON.stringify(TABS[7]), JSON.stringify({ id: 'video', label: 'Βίντεο', needs: 'video' }));
-is('  και καμία άλλη', TABS.length, 8);
+   JSON.stringify(TABS[TABS.length - 1]), JSON.stringify({ id: 'video', label: 'Βίντεο', needs: 'video' }));
+/* ⭐ als-v791: «Η αλυσίδα» ΑΜΕΣΩΣ μετά το «Κατάλαβέ το» (δική του επιλογή, demo B
+   29/11/26) — προαιρετική: φαίνεται ΜΟΝΟ σε ενότητα με πεδίο `alysida`. */
+is('  + μία προαιρετική: «Η αλυσίδα», δεύτερη, μόνο με `alysida`',
+   JSON.stringify(TABS[1]), JSON.stringify({ id: 'alysida', label: 'Η αλυσίδα', needs: 'alysida' }));
+is('  και καμία άλλη', TABS.length, 9);
+const FIXED = TABS.filter(t => !t.needs);
 [['explain','Κατάλαβέ το'],['diagram','Σχεδιάγραμμα'],['timeline','Χρονολόγιο'],
  ['glossary','Λεξικό'],['facts','Fun facts'],['text','Κείμενο'],['sources','Πηγές']]
   .forEach(([id, label], i) => {
-    is('καρτέλα ' + (i + 1) + ' = ' + id, TABS[i] && TABS[i].id, id);
-    is('  με ετικέτα «' + label + '»', TABS[i] && TABS[i].label, label);
+    is('καρτέλα ' + (i + 1) + ' = ' + id, FIXED[i] && FIXED[i].id, id);
+    is('  με ετικέτα «' + label + '»', FIXED[i] && FIXED[i].label, label);
   });
+
+/* ══ 5β · «Η ΑΛΥΣΙΔΑ» — ΚΑΘΑΡΟ ΚΕΙΜΕΝΟ, ΑΡΙΘΜΟΙ ΜΟΝΟ ΤΟΥ ΒΙΒΛΙΟΥ ══ */
+section('5β · «Η ΑΛΥΣΙΔΑ» (als-v791)');
+const ALY = CHAPTERS.filter(C => C.alysida);
+ok('⭐ η Γ.4 έχει αλυσίδα', ALY.some(C => C.id === 'k1-g4'));
+ok('  ο renderer κάνει esc() ΠΡΙΝ το **…** → <b>', JS_RAW.includes('const alB = s => esc(s).replace(') && JS_RAW.includes('"<b>$1</b>")'));
+ok('  οι κρίκοι είναι κουμπιά, ΟΧΙ href="#…" (hash router)', JS.includes('class="al-ln" data-al=') && !/class="al-ln"[^>]*href=/.test(JS));
+ALY.forEach(C => {
+  const A = C.alysida, book = C.paragraphs.join(' ');
+  ok(C.id + ' · 3–7 κρίκοι, ο καθένας με κουκκίδες', A.scenes.length >= 3 && A.scenes.length <= 7 && A.scenes.every(x => x.what && x.what.length));
+  ok(C.id + ' · κάθε κρίκος έχει χρώμα κατηγορίας', A.scenes.every(x => ['pol','mil','eco','ally','gen'].includes(x.c)));
+  const strs = []; const walk = v => typeof v === 'string' ? strs.push(v) : Array.isArray(v) ? v.forEach(walk) : v && typeof v === 'object' ? Object.values(v).forEach(walk) : 0;
+  walk(A);
+  const nums = [...new Set(strs.join(' ').match(/(?<![\d.,])\d{2,}(?:\.\d{3})*%?/g) || [])];
+  const miss = nums.filter(n => !new RegExp('(?<![\\d.,])' + n.replace(/\./g, '\\.') + '(?![\\d])').test(book));
+  is(C.id + ' · ⛔ κάθε αριθμός της αλυσίδας υπάρχει στο κείμενο του βιβλίου', miss.join(', '), '');
+  is(C.id + ' · ⛔ κανένα HTML στα δεδομένα', strs.filter(x => /<[a-zA-Z\/]/.test(x)).join(' | '), '');
+});
 ok('τα Fun facts λένε ΡΗΤΑ ότι δεν γράφονται στις εξετάσεις',
    PAGE.includes('Μην τα γράψεις στις εξετάσεις'));
 ok('και κάθε κάρτα τους φοράει σήμα «Εκτός βιβλίου»', PAGE.includes('>Εκτός βιβλίου<'));
@@ -809,8 +832,12 @@ ok('⭐ και ο συγχρονισμός ΟΝΤΩΣ ξεκινάει (initClou
 
 const C = boot('#/k1-g4/explain');     /* διαδρομή ενότητας */
 is('η διαδρομή #/k1-g4 φορτώνει την ενότητα χωρίς σφάλμα', C.error || 'NONE', 'NONE');
-is('χτίζονται 8 πάνελ (η Γ.4 έχει βίντεο)', ((C.painted.panels || '').match(/role="tabpanel"/g) || []).length, 8);
-is('  και 8 καρτέλες', ((C.painted.tabs || '').match(/role="tab"/g) || []).length, 8);
+is('χτίζονται 9 πάνελ (η Γ.4 έχει βίντεο ΚΑΙ αλυσίδα)', ((C.painted.panels || '').match(/role="tabpanel"/g) || []).length, 9);
+is('  και 9 καρτέλες', ((C.painted.tabs || '').match(/role="tab"/g) || []).length, 9);
+const ALP = C.painted['panel-alysida'] || '';
+ok('⭐ «Η αλυσίδα» ζωγραφίζεται: πρόταση, 5 κρίκοι, 5 σκηνές, παγίδες', ALP.includes('al-lede') && (ALP.match(/class="al-ln"/g) || []).length === 5 && (ALP.match(/class="al-scene"/g) || []).length === 5 && ALP.includes('Μην μπερδευτείς'));
+ok('  τα **έντονα** γίνονται <b> και ΚΑΝΕΝΑ ** δεν μένει ορατό', ALP.includes('<b>άδειασε τα ταμεία</b>') && !ALP.includes('**'));
+ok('  και τα εισαγωγικά του παραδείγματος περνούν από esc()', ALP.includes('&quot;σου χρωστάω&quot;'));
 ok('ο τίτλος της ενότητας μπαίνει στο hero', (C.painted.hero || '').includes('Παγκόσμιος πόλεμος'));
 ok('το μενού ενοτήτων γεμίζει, ομαδοποιημένο ανά κεφάλαιο', (C.painted.chapterSel || '').includes('<optgroup'));
 ok('και μπαίνει Προηγούμενη/Επόμενη στο τέλος των καρτελών', (C.painted['panel-explain'] || '').includes('class="pn"'));
