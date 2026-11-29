@@ -65,13 +65,22 @@
     return CASES[r].toLowerCase() + ' ' + num + (m.alt ? ' (' + col + ')' : '');
   }
 
-  function allModels(u) { return (u.models || []).concat((u.contracted && u.contracted.models) || []); }
+  /* ⭐ Οι ΟΜΑΔΕΣ μιας ενότητας: τα υποδείγματα · τα συνηρημένα · και όσες
+     ακόμα `sections` έχει (β΄ κλίση: τα αττικόκλιτα). Η ομάδα μετράει για τις
+     κάρτες «ποιο υπόδειγμα»: λάθος επιλογές πρώτα από την ΙΔΙΑ ομάδα. */
+  function groupsOf(u) {
+    var g = [u.models || []];
+    if (u.contracted && u.contracted.models) g.push(u.contracted.models);
+    (u.sections || []).forEach(function (s) { if (s && s.models) g.push(s.models); });
+    return g;
+  }
+  function allModels(u) { return groupsOf(u).reduce(function (a, g) { return a.concat(g); }, []); }
 
   /* ── ΤΑ ΧΑΡΤΙΑ ── ντετερμινιστικά ids: ίδιο αρχείο → ίδιες κάρτες → η
      πρόοδος δεν χάνεται όταν προστεθεί μια ενότητα. */
   function cards(u) {
     var out = [], ms = allModels(u), pool = {};
-    var isC = function (m) { return !!(u.contracted && u.contracted.models.indexOf(m) >= 0); };
+    var groupOf = function (m) { var gs = groupsOf(u); for (var i = 0; i < gs.length; i++) if (gs[i].indexOf(m) >= 0) return gs[i]; return []; };
 
     // ποιες καταλήξεις κυκλοφορούν στην ενότητα (για παραπλανητικές)
     ms.forEach(function (m) {
@@ -111,7 +120,7 @@
           pool: names.filter(function (n) { return forms[f].indexOf(n) < 0; }) });
       });
       // m — ποιο υπόδειγμα
-      var group = ms.filter(function (x) { return isC(x) === isC(m); });
+      var group = groupOf(m);
       (m.like || []).forEach(function (w) {
         out.push({ id: 'm:' + u.id + ':' + nfc(w), k: 'm', unit: u.id, model: m.id,
           q: { word: nfc(w) }, a: m.w,
@@ -240,7 +249,7 @@
     return errs;
   }
 
-  return { CASES: CASES, CASES_S: CASES_S, ART: ART, LADDER: LADDER, NEW_PER_DAY: NEW_PER_DAY,
+  return { groupsOf: groupsOf, CASES: CASES, CASES_S: CASES_S, ART: ART, LADDER: LADDER, NEW_PER_DAY: NEW_PER_DAY,
     nfc: nfc, plain: plain, split: split, toISO: toISO, addDays: addDays,
     table: table, cellName: cellName, allModels: allModels, cards: cards, options: options, shuffle: shuffle,
     grade: grade, todayQueue: todayQueue, counts: counts, validate: validate };

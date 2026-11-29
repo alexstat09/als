@@ -107,6 +107,89 @@ if (A) {
   ].forEach(([n, f]) => { const c = clone(A); f(c); let e; try { e = G.validate(c); } catch (x) { e = [String(x)]; } ok(e.length > 0, 'validate πιάνει «' + n + '»'); });
 }
 
+/* ── 3β · Β΄ ΚΛΙΣΗ: οι κανόνες του βιβλίου (σελ. 10–11) πάνω στους τύπους ── */
+const B = UNITS.find(u => u.id === 'b-klisi');
+/* η θέση του τόνου από το τέλος, σε συλλαβές (1 = λήγουσα) — με τις δίφθογγους */
+const DIPH = ['αι', 'ει', 'οι', 'υι', 'αυ', 'ευ', 'ηυ', 'ου'];
+function syls(w) {
+  const d = w.normalize('NFD'), out = []; let cur = null;
+  for (const ch of d) {
+    if (/[\u0300-\u036f]/.test(ch)) { if (cur) { cur.marks += ch; } continue; }
+    const v = 'αεηιουω'.includes(ch.toLowerCase());
+    if (!v) { cur = null; continue; }
+    if (cur && !cur.marks.includes('\u0308') && DIPH.includes(cur.v + ch.toLowerCase()) && !/[\u0301\u0300\u0342\u0345]/.test(cur.marks)) { cur.v += ch.toLowerCase(); continue; }
+    cur = { v: ch.toLowerCase(), marks: '' }; out.push(cur);
+  }
+  return out;
+}
+function accPos(w) { const s = syls(w); for (let i = 0; i < s.length; i++) if (/[\u0301\u0300\u0342]/.test(s[i].marks)) return { pos: s.length - i, circ: /\u0342/.test(s[i].marks) }; return null; }
+function accIdx(w) { const s = syls(w); return s.findIndex(x => /[\u0301\u0300\u0342]/.test(x.marks)); }
+function lawsB(u) {
+  const bad = [], P = c => G.plain(c);
+  const longEnd = /(ου|ῳ|ων|οις|ους)$/;
+  u.models.forEach(m => {
+    const cells = m.sg.concat(m.pl);
+    if (!/ου$/.test(base(P(m.sg[1])))) bad.push(m.id + ': γεν. εν. όχι ‑ου');
+    if (!/ων$/.test(base(P(m.pl[1])))) bad.push(m.id + ': γεν. πληθ. όχι ‑ων');
+    cells.forEach(c => { const f = P(c), a = accPos(f);
+      if (!a) { bad.push(m.id + ': χωρίς τόνο ' + f); return; }
+      if (longEnd.test(base(f)) && a.pos > 2) bad.push(m.id + ': μακρά λήγουσα αλλά τόνος στην προπαραλήγουσα (' + f + ')');
+      if (longEnd.test(base(f)) && a.pos === 2 && a.circ) bad.push(m.id + ': μακρά λήγουσα αλλά περισπωμένη (' + f + ')');
+    });
+    if (m.g !== 'n') { if (!/ε$/.test(base(P(m.sg[4])))) bad.push(m.id + ': κλητική όχι ‑ε');
+      if (!/οι$/.test(base(P(m.pl[0])))) bad.push(m.id + ': ον. πληθ. όχι ‑οι'); }
+  });
+  // ουδέτερα: ον = αιτ = κλ, ενικός και πληθυντικός — σε ΟΛΕΣ τις ομάδες
+  G.allModels(u).filter(m => m.g === 'n').forEach(m => [m.sg, m.pl].forEach(r => {
+    if (!(P(r[0]) === P(r[3]) && P(r[0]) === P(r[4]))) bad.push(m.id + ': ουδέτερο με ον/αιτ/κλ διαφορετικές'); }));
+  // δῶρα: βραχύ ‑α → περισπωμένη
+  const dr = u.models.find(m => m.id === 'doron');
+  if (!accPos(P(dr.pl[0])).circ) bad.push('δῶρα: όχι περισπωμένη (το ‑α είναι βραχύ)');
+  // συνηρημένα + αττικόκλιτα: ίδιος τόνος στην ίδια συλλαβή (από την αρχή της λέξης)
+  u.contracted.models.concat(u.sections[0].models).forEach(m => {
+    const i0 = accIdx(P(m.sg[0]));
+    m.sg.concat(m.pl).forEach(c => { if (accIdx(P(c)) !== i0) bad.push(m.id + ': ο τόνος άλλαξε συλλαβή (' + P(c) + ')'); });
+  });
+  // αττικόκλιτα: ω σε κάθε κατάληξη · ῳ όπου η κανονική έχει ι · κλητική = ονομαστική · ίδιο ΕΙΔΟΣ τόνου
+  const IOTA = { sg: [false, false, true, false, false], pl: [true, false, true, false, true] };
+  u.sections[0].models.forEach(m => {
+    ['sg', 'pl'].forEach(k => m[k].forEach((c, i) => {
+      const e = G.split(c)[1], nd = e.normalize('NFD');
+      if (!/ω/.test(e.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) bad.push(m.id + ': κατάληξη χωρίς ω (' + e + ')');
+      const iot = /\u0345/.test(nd);
+      if (m.g !== 'n' || !(k === 'pl' && (i === 0 || i === 3 || i === 4))) { if (iot !== IOTA[k][i]) bad.push(m.id + ': υπογεγραμμένη ' + (iot ? 'περιττή' : 'λείπει') + ' (' + P(c) + ')'); }
+      else if (iot) bad.push(m.id + ': ουδέτερο πληθ. ‑ω με υπογεγραμμένη (' + P(c) + ')');
+    }));
+    if (P(m.sg[4]) !== P(m.sg[0])) bad.push(m.id + ': κλητική ≠ ονομαστική');
+    const c0 = accPos(P(m.sg[0])).circ;
+    m.sg.concat(m.pl).forEach(c => { if (accPos(P(c)).circ !== c0) bad.push(m.id + ': άλλαξε το είδος του τόνου (' + P(c) + ')'); });
+  });
+  return bad;
+}
+if (B) {
+  const b0 = lawsB(B);
+  ok(b0.length === 0, 'β΄ κλίση: οι κανόνες ισχύουν πάνω στους τύπους → ' + b0.join(' | '));
+  ok(B.models.map(m => m.w).join() === 'ἄνθρωπος,κάμηλος,δῶρον', 'β΄: τα υποδείγματα του ΒΙΒΛΙΟΥ, με τη σειρά του');
+  ok(B.contracted.models.map(m => m.w).join() === 'ἔκπλους,πλοῦς,ὀστοῦν', 'β΄: τα 3 συνηρημένα της σελ. 10');
+  ok(B.sections[0].models.map(m => m.w).join() === 'πρόνεως,ἅλως,λεώς,ἀνώγεων', 'β΄: τα 4 αττικόκλιτα της σελ. 11');
+  ok(B.contracted.models.find(m => m.id === 'plous').like.join() === 'ῥοῦς,νοῦς', 'β΄: «ομοίως κλίνονται ὁ ῥοῦς, ὁ νοῦς» (δική του σημείωση)');
+  const MUT = [
+    ['ἄνθρωπ|ου (τόνος στην προπαραλήγουσα)', u => { u.models[0].sg[1] = 'ἄνθρωπ|ου'; }],
+    ['δῶρ|ου (περισπωμένη σε μακρά λήγουσα)', u => { u.models[2].sg[1] = 'δῶρ|ου'; }],
+    ['δώρ|α', u => { u.models[2].pl[0] = 'δώρ|α'; }],
+    ['κλητική ἄνθρωπ|ος', u => { u.models[0].sg[4] = 'ἄνθρωπ|ος'; }],
+    ['ουδέτερο αιτ. δῶρ|ου', u => { u.models[2].pl[3] = 'δώρ|ους'; }],
+    ['ὄστ|ων (το τυπογραφικό του βιβλίου)', u => { u.contracted.models[2].pl[1] = 'ὄστ|ων'; }],
+    ['ἐκπλ|ῶν', u => { u.contracted.models[0].pl[1] = 'ἐκπλ|ῶν'; }],
+    ['λε|ῶ (περισπωμένη σε αττικόκλιτο)', u => { u.sections[0].models[2].sg[1] = 'λε|ῶ'; }],
+    ['πρόνε|ω χωρίς υπογεγραμμένη στη δοτική', u => { u.sections[0].models[0].sg[2] = 'πρόνε|ω'; }],
+    ['πρόνε|οι στον πληθυντικό', u => { u.sections[0].models[0].pl[0] = 'πρόνε|οι'; }],
+    ['ἀνώγε|ῳ στον ονομ. πληθ. ουδετέρου', u => { u.sections[0].models[3].pl[0] = 'ἀνώγε|ῳ'; u.sections[0].models[3].pl[3] = 'ἀνώγε|ῳ'; u.sections[0].models[3].pl[4] = 'ἀνώγε|ῳ'; }],
+    ['κλητική λε|ώ', u => { u.sections[0].models[2].sg[4] = 'λε|ώ'; }]
+  ];
+  MUT.forEach(([n, f]) => { const c = clone(B); f(c); ok(lawsB(c).length > 0, 'β΄ μετάλλαξη «' + n + '» πιάνεται'); });
+}
+
 /* ── 4 · κάρτες: σταθ. 27 ── */
 UNITS.forEach(u => {
   const cs = G.cards(u);
@@ -131,8 +214,10 @@ UNITS.forEach(u => {
       ok(!c.pool.some(p => c.a.split(' ή ').includes(p)), c.id + ': καμία σωστή ετικέτα στις λάθος');
     }
     if (c.k === 'f') ok(!c.q.w || G.nfc(c.q.w) !== c.q.stem + c.a, c.id + ': το υπόδειγμα δεν είναι η απάντηση');
-    if (c.k === 'm') { const cs2 = (u.contracted && u.contracted.models || []).map(x => x.w), mine = cs2.includes(c.a);
-      ok(c.pool.filter(p => cs2.includes(p) === mine).length >= 3, c.id + ': ≥3 λάθος επιλογές από την ΙΔΙΑ ομάδα'); }
+    /* als-v796: ομάδες = υποδείγματα · συνηρημένα · sections. Όσο φτάνει η ομάδα (έως 3), οι λάθος είναι ΑΠΟ ΑΥΤΗΝ. */
+    if (c.k === 'm') { const grp = G.groupsOf(u).find(g => g.some(x => x.w === c.a)).map(x => x.w);
+      const same = c.pool.filter(p => grp.includes(p)).length;
+      ok(same >= Math.min(3, grp.length - 1), c.id + ': ≥' + Math.min(3, grp.length - 1) + ' λάθος επιλογές από την ΙΔΙΑ ομάδα (' + same + ')'); }
     if (c.k === 'm') ok(!c.pool.includes(c.q.word), c.id + ': η λέξη της ερώτησης δεν είναι επιλογή');
   });
 });

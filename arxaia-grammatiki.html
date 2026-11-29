@@ -90,7 +90,7 @@ h2{font-weight:700;font-size:24px;letter-spacing:-.01em}.sh span{color:var(--fai
 /* ── Βρες το υπόδειγμα ── */
 .keys{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
 .key{display:flex;flex-direction:column;gap:10px;padding:15px 16px;background:var(--s1);border:1px solid var(--line);border-radius:14px;position:relative;overflow:hidden;transition:background .18s,border-color .18s}
-.key::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px}.key.m::before{background:var(--m)}.key.f::before{background:var(--f)}
+.key::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px}.key.m::before{background:var(--m)}.key.f::before{background:var(--f)}.key.n::before{background:var(--n)}
 .key:hover{background:var(--s2);border-color:var(--line2)}
 .kl{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}.kl b{color:var(--amber);font-family:var(--gk);font-size:16px;font-weight:400}
 .kw{font-size:26px}.kh{font-size:12.5px;color:var(--muted);line-height:1.35}
@@ -364,7 +364,7 @@ function modelCard(u, m, i, hide){
   var h = '<article class="card ' + esc(m.g) + '" id="m-' + esc(m.id) + '">' +
     '<div class="top"><span class="num">' + (i + 1) + '</span><span class="who">' + esc(m.who || (m.from ? 'από το ' + m.from : '')) + '</span></div>' +
     '<h3 class="gk"><span class="a">' + esc(art) + '</span> ' + esc(m.w) + '</h3>' +
-    (m.from ? '<div class="from">ασυναίρετο: <span class="gk">' + esc(m.from) + '</span></div>'
+    (m.from ? '<div class="from">' + esc(m.fromT || 'ασυναίρετο') + ': <span class="gk">' + esc(m.from) + '</span></div>'
             : '<div class="gen">γενική <span class="gk">' + esc((G.ART[m.g] || G.ART.m).sg[1] + ' ' + gen) + '</span></div>') +
     tableHTML(m, hide);
   if (m.why && m.why.length){
@@ -420,6 +420,13 @@ function renderUnit(id){
     h += '<section><div class="sh"><h2>' + esc(u.contracted.title || 'Συνηρημένα') + '</h2><span>κανόνας ' + (ruleIdx(u, 'Συνηρημένα') + 1) + '</span></div><div class="grid two">' +
       cm.map(function(m, i){ return modelCard(u, m, i, HIDE); }).join('') + '</div></section>';
   }
+  /* ⭐ als-v796 — κι άλλες ομάδες υποδειγμάτων (β΄ κλίση: τα αττικόκλιτα). */
+  (u.sections || []).forEach(function(sc){
+    if (!sc || !sc.models || !sc.models.length) return;
+    var ri = sc.rule != null ? sc.rule : ruleIdx(u, sc.title);
+    h += '<section><div class="sh"><h2>' + esc(sc.title) + '</h2><span>' + (ri >= 0 ? 'κανόνας ' + (ri + 1) : '') + '</span></div><div class="grid two">' +
+      sc.models.map(function(m, i){ return modelCard(u, m, i, HIDE); }).join('') + '</div></section>';
+  });
   $('main').innerHTML = h;
 }
 function ruleIdx(u, prefix){ for (var i = 0; i < u.rules.length; i++) if (u.rules[i].t.indexOf(prefix) === 0) return i; return -1; }
