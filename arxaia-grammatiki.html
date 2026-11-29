@@ -385,7 +385,8 @@ function renderUnit(id){
   var st = S.started[id] && S.started[id].at;
   var mine = CARDS.filter(function(c){ return c.unit === id; });
   var gens = {}; u.models.forEach(function(m){ (gens[m.g] = gens[m.g] || []).push(m); });
-  var legend = Object.keys(gens).map(function(g){ return '<span class="lg ' + g + '">' + GEN[g].toLowerCase() + '</span>'; }).join('') +
+  var lgs = {}; G.allModels(u).forEach(function(m){ lgs[m.g] = 1; });
+  var legend = ['m', 'f', 'n'].filter(function(g){ return lgs[g]; }).map(function(g){ return '<span class="lg ' + g + '">' + GEN[g].toLowerCase() + '</span>'; }).join('') +
     '<span class="lg e"><span class="gk">‑ας</span> = κατάληξη</span>';
   var h = '<header class="hero"><div><h1>' + esc(u.title) + '</h1><p class="lead">' + esc(u.lead) + '</p><div class="legend">' + legend + '</div></div>' +
     '<div class="side"><div class="mode" role="group" aria-label="Τρόπος">' +
@@ -410,11 +411,13 @@ function renderUnit(id){
     h += '<section><div class="sh"><h2>' + GEN[g] + '</h2><span>' + (gens[g].length === 1 ? 'ένα υπόδειγμα' : NUMS[gens[g].length - 1] + ' υποδείγματα') + '</span></div><div class="grid ' + cls + '">' +
       gens[g].map(function(m){ return modelCard(u, m, n++, HIDE); }).join('') + '</div></section>';
   });
-  h += '<section id="rules"><div class="sh"><h2>Όλοι οι κανόνες</h2><span>' + u.rules.length + ' κανόνες · τα SOS είναι δικά σου</span></div><div class="rules">' +
+  var rulesH = '<section id="rules"><div class="sh"><h2>Όλοι οι κανόνες</h2><span>' + u.rules.length + ' κανόνες · τα SOS είναι δικά σου</span></div><div class="rules">' +
     u.rules.map(function(r, i){
       return '<div class="rule" id="r-' + i + '"><h3><span class="rn">' + (i + 1) + '</span>' + esc(r.t) + (r.sos ? '<span class="sos">SOS</span>' : '') + '</h3>' +
         '<p>' + esc(r.d) + '</p><div class="ex">' + esc(r.ex) + '</div>' + (r.exc ? '<div class="exc">' + esc(r.exc) + '</div>' : '') + '</div>';
     }).join('') + '</div></section>';
+  /* als-v797: στη Γ΄ κλίση οι κανόνες μπαίνουν ΜΕΤΑ από τις ομάδες του βιβλίου (rulesLast) */
+  if (!u.rulesLast) h += rulesH;
   if (u.contracted && u.contracted.models.length){
     var cm = u.contracted.models;
     h += '<section><div class="sh"><h2>' + esc(u.contracted.title || 'Συνηρημένα') + '</h2><span>κανόνας ' + (ruleIdx(u, 'Συνηρημένα') + 1) + '</span></div><div class="grid two">' +
@@ -427,6 +430,7 @@ function renderUnit(id){
     h += '<section><div class="sh"><h2>' + esc(sc.title) + '</h2><span>' + (ri >= 0 ? 'κανόνας ' + (ri + 1) : '') + '</span></div><div class="grid two">' +
       sc.models.map(function(m, i){ return modelCard(u, m, i, HIDE); }).join('') + '</div></section>';
   });
+  if (u.rulesLast) h += rulesH;
   $('main').innerHTML = h;
 }
 function ruleIdx(u, prefix){ for (var i = 0; i < u.rules.length; i++) if (u.rules[i].t.indexOf(prefix) === 0) return i; return -1; }

@@ -117,7 +117,16 @@
         var a = forms[f].join(' ή ');
         out.push({ id: 'r:' + u.id + ':' + m.id + ':' + f, k: 'r', unit: u.id, model: m.id,
           q: { form: f, w: f === nfc(m.w) ? '' : m.w }, a: a,
-          pool: names.filter(function (n) { return forms[f].indexOf(n) < 0; }) });
+          /* als-v797: υπόδειγμα με λίγα διαφορετικά κελιά (νέκταρ: μόνο ενικός, 3 ίδια)
+             → συμπληρώνει με ετικέτες πτώσεων που δεν έχει, ποτέ με τη σωστή */
+          pool: (function () {
+            var p = names.filter(function (n) { return forms[f].indexOf(n) < 0; });
+            if (p.length >= 3) return p;
+            ['ενικού', 'πληθυντικού'].forEach(function (num) { CASES.forEach(function (cs) {
+              var lb = cs.toLowerCase() + ' ' + num;
+              if (p.indexOf(lb) < 0 && forms[f].indexOf(lb) < 0 && names.indexOf(lb) < 0) p.push(lb); }); });
+            return p;
+          })() });
       });
       // m — ποιο υπόδειγμα
       var group = groupOf(m);

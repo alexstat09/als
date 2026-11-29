@@ -190,6 +190,100 @@ if (B) {
   MUT.forEach(([n, f]) => { const c = clone(B); f(c); ok(lawsB(c).length > 0, 'β΄ μετάλλαξη «' + n + '» πιάνεται'); });
 }
 
+/* ── 3γ · Γ΄ ΚΛΙΣΗ (σελ. 12–19): οι κανόνες του βιβλίου πάνω στους τύπους ── */
+const GF = UNITS.find(u => u.id === 'g-fon'), GS = UNITS.find(u => u.id === 'g-sym');
+const bP = c => c ? base(G.plain(c)) : '';
+const byId = (u, id) => G.allModels(u).find(m => m.id === id);
+function monoLaw(u, ids, except, bad) {
+  ids.forEach(id => { const m = byId(u, id);
+    [[m.sg, [1, 2]], [m.pl || [], [1, 2]]].forEach(([row, ix]) => ix.forEach(i => { const c = row[i]; if (!c) return; const f = G.plain(c);
+      if (except.includes(f)) return; if (accPos(f).pos !== 1) bad.push(id + ': μονοσύλλαβο, όχι τόνος στη λήγουσα (' + f + ')'); })); });
+}
+function neutLaw(u, bad) { G.allModels(u).filter(m => m.g === 'n').forEach(m => [m.sg, m.pl].forEach(r => { if (!r) return;
+  if (!(G.plain(r[0]) === G.plain(r[3]) && G.plain(r[0]) === G.plain(r[4]))) bad.push(m.id + ': ουδέτερο με ον/αιτ/κλ διαφορετικές'); })); }
+function lawsGF(u) {
+  const bad = [];
+  monoLaw(u, ['tros', 'drys', 'vous', 'graus'], ['Τρώων'], bad);
+  if (G.plain(byId(u, 'tros').pl[1]) !== 'Τρώων') bad.push('Τρώς: η εξαίρεση τῶν Τρώων λείπει');
+  ['votrys', 'ichthys', 'drys'].forEach(id => { const m = byId(u, id); if (bP(m.pl[3]) !== bP(m.sg[0])) bad.push(id + ': αιτ. πληθ. όχι ‑ῡς'); });
+  ['dynamis', 'polis', 'pelekys', 'asty'].forEach(id => { const m = byId(u, id);
+    if (!bP(m.sg[1]).endsWith('εως')) bad.push(id + ': γεν. όχι ‑εως'); if (!bP(m.pl[1]).endsWith('εων')) bad.push(id + ': γεν. πληθ. όχι ‑εων');
+    if (!bP(m.pl[0]).endsWith(m.g === 'n' ? 'η' : 'εις')) bad.push(id + ': ον. πληθ. λάθος');
+    if (accPos(G.plain(m.sg[1])).pos !== 3) bad.push(id + ': γεν. ‑εως χωρίς τόνο στην προπαραλήγουσα'); });
+  ['vasileus', 'alieus'].forEach(id => { const m = byId(u, id);
+    if (!bP(m.sg[1]).endsWith('εως') || !bP(m.sg[3]).endsWith('εα') || !G.plain(m.sg[4]).endsWith('εῦ')) bad.push(id + ': ‑έως/‑έα/‑εῦ'); });
+  const al = byId(u, 'alieus'); if (!al.table || G.plain(al.table.cells[1][1]) !== 'ἁλιῶς' || G.plain(al.table.cells[3][1]) !== 'ἁλιᾶ') bad.push('ἁλιεύς: λείπουν οι συναιρεμένοι ἁλιῶς/ἁλιᾶ');
+  ['echo', 'kleio'].forEach(id => { const m = byId(u, id); if (G.plain(m.sg[4]) !== G.plain(m.sg[2])) bad.push(id + ': κλητική ≠ δοτική'); });
+  ['dynamis', 'polis', 'pelekys', 'votrys', 'ichthys', 'drys', 'vasileus', 'vous', 'graus'].forEach(id => { if (/ς$/.test(bP(byId(u, id).sg[4]))) bad.push(id + ': κλητική με ‑ς'); });
+  ['iros', 'tros'].forEach(id => { const m = byId(u, id); if (G.plain(m.sg[4]) !== G.plain(m.sg[0])) bad.push(id + ': κλητική ≠ ονομαστική'); });
+  neutLaw(u, bad);
+  return bad;
+}
+function lawsGS(u) {
+  const bad = [], sec = u.sections;
+  const dp = m => m.pl && m.pl[2] ? bP(m.pl[2]) : null;
+  sec[0].models.forEach(m => { if (!dp(m).endsWith('ξι')) bad.push(m.id + ': ουρανικόληκτο χωρίς ‑ξι'); });
+  sec[1].models.forEach(m => { if (!dp(m).endsWith('ψι')) bad.push(m.id + ': χειλικόληκτο χωρίς ‑ψι'); });
+  sec[2].models.concat(sec[3].models, sec[4].models).forEach(m => { const d = dp(m); if (!d.endsWith('σι') || /[ξψ]ι$/.test(d)) bad.push(m.id + ': οδοντικόληκτο: δοτ. πληθ. όχι ‑σι (' + d + ')'); });
+  sec[3].models.forEach(m => { if (/ντ/.test(dp(m))) bad.push(m.id + ': το ντ έμεινε πριν από το ‑σι'); });
+  monoLaw(u, ['gyps', 'fleps', 'pais', 'fos', 'ous', 'pous'], ['παίδων', 'φώτων', 'ὤτων'], bad);
+  [['pais', 'παίδων'], ['fos', 'φώτων'], ['ous', 'ὤτων']].forEach(([id, w]) => { if (G.plain(byId(u, id).pl[1]) !== w) bad.push(id + ': η εξαίρεση ' + w + ' λείπει'); });
+  // κλητική: τόνος στη λήγουσα → ίδια με την ονομαστική (εκτός από τα συγκοπτόμενα)
+  G.allModels(u).filter(m => m.g !== 'n' && !sec[8].models.includes(m) && !sec[9].models.includes(m)).forEach(m => {
+    const ox = accPos(G.plain(m.sg[0])).pos === 1, same = G.plain(m.sg[4]) === G.plain(m.sg[0]);
+    if (ox && !same && m.id !== 'pais') bad.push(m.id + ': οξύτονο με κλητική ≠ ονομαστική'); });
+  ['gigas', 'geron', 'geiton', 'ritor', 'ornis', 'sokratis', 'perikles'].forEach(id => { const m = byId(u, id); if (G.plain(m.sg[4]) === G.plain(m.sg[0])) bad.push(id + ': η κλητική έπρεπε να διαφέρει'); });
+  ['geiton', 'ritor'].forEach(id => { const v = G.plain(byId(u, id).sg[4]); if (!accPos(v).circ) bad.push(id + ': κλητική αδύνατου θέματος χωρίς περισπωμένη (' + v + ')'); });
+  const on = byId(u, 'ornis'); if (!bP(on.sg[3]).endsWith('ιν') || bP(on.sg[4]) !== 'ορνι') bad.push('ὄρνις: αιτ. ‑ιν / κλ. ‑ι');
+  if (!bP(byId(u, 'patris').sg[3]).endsWith('ιδα')) bad.push('πατρίς: αιτ. όχι ‑ιδα');
+  sec[8].models.filter(m => m.pl).forEach(m => { if (!bP(m.pl[2]).endsWith('ασι')) bad.push(m.id + ': συγκοπτόμενο χωρίς ‑ᾰσι'); });
+  ['patir', 'mitir', 'thygatir', 'anir'].forEach(id => { const m = byId(u, id); if (accPos(G.plain(m.sg[4])).pos === 1) bad.push(id + ': κλητική χωρίς ανέβασμα τόνου'); });
+  if (G.plain(byId(u, 'gastir').sg[4]) !== 'γαστήρ') bad.push('γαστήρ: κλητική ≠ γαστήρ');
+  ['velos', 'edafos'].forEach(id => { const m = byId(u, id); if (!bP(m.sg[1]).endsWith('ους') || !bP(m.pl[0]).endsWith('η') || !G.plain(m.pl[1]).endsWith('ῶν')) bad.push(id + ': ‑ους/‑η/‑ῶν'); });
+  if (byId(u, 'perikles').pl[2] !== null) bad.push('Περικλῆς: δοτ. πληθ. δεν υπάρχει στο βιβλίο');
+  neutLaw(u, bad);
+  return bad;
+}
+if (GF && GS) {
+  const f0 = lawsGF(GF), s0 = lawsGS(GS);
+  ok(f0.length === 0, 'γ΄ φωνηεντόληκτα: οι κανόνες ισχύουν → ' + f0.join(' | '));
+  ok(s0.length === 0, 'γ΄ συμφωνόληκτα: οι κανόνες ισχύουν → ' + s0.join(' | '));
+  ok(G.allModels(GF).map(m => m.w).join() === 'ἥρως,Τρώς,βότρυς,ἰχθύς,δρῦς,δύναμις,πόλις,πέλεκυς,ἄστυ,βασιλεύς,ἁλιεύς,βοῦς,γραῦς,ἠχώ,Κλειώ', 'γ΄: τα 15 υποδείγματα των σελ. 12–14, με τη σειρά του βιβλίου');
+  ok(G.allModels(GS).map(m => m.w).join() === 'κόραξ,ὄνυξ,πτέρυξ,γύψ,Ἄραψ,φλέψ,τάπης,πατρίς,ὄρνις,παῖς,ἱμάς,γίγας,ὀδούς,γέρων,κτῆμα,φῶς,οὖς,πούς,ἀκτίς,Τιτάν,Ἕλλην,χειμών,ποιμήν,ἡγεμών,γείτων,κλητήρ,ἰχώρ,ἀθήρ,ῥήτωρ,νέκταρ,πατήρ,ἀνήρ,μήτηρ,θυγάτηρ,γαστήρ,Δημήτηρ,Σωκράτης,Περικλῆς,αἰδώς,βέλος,ἔδαφος,κρέας,πέρας', 'γ΄: τα 43 υποδείγματα των σελ. 14–19, με τη σειρά του βιβλίου');
+  const MF = [
+    ['Τρω|ῶν (ξεχασμένη εξαίρεση)', u => { byId(u, 'tros').pl[1] = 'Τρω|ῶν'; }],
+    ['τοῦ Τρώ|ος', u => { byId(u, 'tros').sg[1] = 'Τρώ|ος'; }],
+    ['τοὺς ἰχθύ|ας', u => { byId(u, 'ichthys').pl[3] = 'ἰχθύ|ας'; }],
+    ['πόλ|ιος', u => { byId(u, 'polis').sg[1] = 'πόλ|ιος'; }],
+    ['πολέ|ως', u => { byId(u, 'polis').sg[1] = 'πολέ|ως'; }],
+    ['κλητική πόλ|ις', u => { byId(u, 'polis').sg[4] = 'πόλ|ις'; }],
+    ['βασιλ|εύ', u => { byId(u, 'vasileus').sg[4] = 'βασιλ|εύ'; }],
+    ['κλητική ἠχ|ώ', u => { byId(u, 'echo').sg[4] = 'ἠχ|ώ'; }],
+    ['ἄστ|εις', u => { byId(u, 'asty').pl[0] = 'ἄστ|εις'; }]
+  ];
+  MF.forEach(([n, f]) => { const c = clone(GF); f(c); ok(lawsGF(c).length > 0, 'γ΄ φων. μετάλλαξη «' + n + '» πιάνεται'); });
+  const MS = [
+    ['κόρακ|σι', u => { byId(u, 'korax').pl[2] = 'κόρακ|σι'; }],
+    ['γυπ|σί', u => { byId(u, 'gyps').pl[2] = 'γυπ|σί'; }],
+    ['πατρίδ|ξι', u => { byId(u, 'patris').pl[2] = 'πατρί|ξι'; }],
+    ['γίγαντ|σι', u => { byId(u, 'gigas').pl[2] = 'γίγαντ|σι'; }],
+    ['γύπ|ος (μονοσύλλαβο χωρίς τόνο στη λήγουσα)', u => { byId(u, 'gyps').sg[1] = 'γύπ|ος'; }],
+    ['φωτ|ῶν (ξεχασμένη εξαίρεση)', u => { byId(u, 'fos').pl[1] = 'φωτ|ῶν'; }],
+    ['κλητική γίγα|ς', u => { byId(u, 'gigas').sg[4] = 'γίγα|ς'; }],
+    ['κλητική γείτω|ν', u => { byId(u, 'geiton').sg[4] = 'γείτω|ν'; }],
+    ['κλητική ὀδό|ν', u => { byId(u, 'odous').sg[4] = 'ὀδό|ν'; }],
+    ['αιτ. ὄρνιθ|α', u => { byId(u, 'ornis').sg[3] = 'ὄρνιθ|α'; }],
+    ['αιτ. πατρί|ν', u => { byId(u, 'patris').sg[3] = 'πατρί|ν'; }],
+    ['πατέρ|σι', u => { byId(u, 'patir').pl[2] = 'πατέρ|σι'; }],
+    ['κλητική πατή|ρ', u => { byId(u, 'patir').sg[4] = 'πατή|ρ'; }],
+    ['κλητική ῥήτορ|', u => { byId(u, 'ritor').sg[4] = 'ῥήτο|ρ'; }],
+    ['βέλ|α', u => { byId(u, 'velos').pl[0] = 'βέλ|α'; }],
+    ['ουδέτερο αιτ. κτήματ|α', u => { byId(u, 'ktima').sg[3] = 'κτήματ|α'; }],
+    ['δοτ. πληθ. Περικλέ|σι', u => { byId(u, 'perikles').pl[2] = 'Περικλέ|σι'; }]
+  ];
+  MS.forEach(([n, f]) => { const c = clone(GS); f(c); ok(lawsGS(c).length > 0, 'γ΄ συμφ. μετάλλαξη «' + n + '» πιάνεται'); });
+}
+
 /* ── 4 · κάρτες: σταθ. 27 ── */
 UNITS.forEach(u => {
   const cs = G.cards(u);
