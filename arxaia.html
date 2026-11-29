@@ -2298,6 +2298,10 @@
     }).join('');
   }
 
+  /* ⭐ als-v795 — ο βαθύς σύνδεσμος «#ag/p145» από την αρχική του Αδίδακτου
+     («Για αύριο» · οι σελίδες της πόρτας). Επιστρέφει false αν η σελίδα δεν
+     υπάρχει, για να το ΠΕΙ ο fromHash αντί να αφήσει σιωπηλά τη λίστα. */
+  window.ARX_AG_LESSON = function(id){ if (!A.page(id)) return false; openLesson(id); return true; };
   function openLesson(id){
     var p = A.page(id); if (!p) return;
     cur = p;
@@ -3591,6 +3595,13 @@
     if (h === 'gn' || h === 'gnosto'){ pickWorld('gn'); return true; }
     /* Το `#syn` κρατιέται ζωντανό: υπήρξε μία έκδοση με τρίτη κάρτα και
        ένας παλιός σύνδεσμος δεν επιτρέπεται να προσγειωθεί σε κενό. */
+    var agDeep = /^(?:ag|agnosto)[\/:](p\d+)$/.exec(h);
+    if (agDeep){
+      pickWorld('ag');
+      if (window.ARX_AG_LESSON && window.ARX_AG_LESSON(agDeep[1])) return true;
+      toast('Η σελίδα ' + agDeep[1].slice(1) + ' των αρχικών χρόνων δεν έχει περάσει ακόμα. Σε άφησα στη λίστα.');
+      return true;
+    }
     if (h === 'ag' || h === 'agnosto' || h === 'syn' || h === 'syntaktiko'){ pickWorld('ag'); return true; }
     if (h) toast('Δεν κατάλαβα το «#' + h + '» — σε πήγα στο Άγνωστο.');
     pickWorld('ag');            /* ⛔ ΠΟΤΕ κενή οθόνη */

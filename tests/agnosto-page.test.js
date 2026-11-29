@@ -91,26 +91,50 @@ const SEED=`
  const ev=async e=>(await S('Runtime.evaluate',{expression:e,returnByValue:true,awaitPromise:true})).result.value;
  const go=async(h)=>{ await ev('location.hash='+JSON.stringify(h)); await sleep(700); };
  const store=async()=>JSON.parse(await ev("localStorage.getItem('agn:v1')||'{}'"));
+ let st0;
 
  console.log('\nΒ · ΤΑ ΔΕΔΟΜΕΝΑ ΦΤΑΝΟΥΝ ΚΑΙ Η ΒΙΒΛΙΟΘΗΚΗ ΖΩΓΡΑΦΙΖΕΤΑΙ');
- ok('ένα κείμενο στη βιβλιοθήκη', await ev("document.querySelectorAll('#scr-home .librow').length")===1);
- ok('ο τίτλος του έργου αυτολεξεί από το JSON',
-   (await ev("document.querySelector('#scr-home .librow .what').textContent"))==='Περὶ τοῦ Σηκοῦ Ἀπολογία');
- /* als-v782: η αρχική v5 — 3 ζωντανά εργαλεία + 4 γραμμές (οι έξι χώροι ΟΛΟΙ μέσα). */
- ok('τρία ζωντανά εργαλεία + τέσσερις γραμμές', await ev("document.querySelectorAll('#scr-home .ah-tool').length")===3 && await ev("document.querySelectorAll('#scr-home .ah-row').length")===4);
- ok('ο μετρητής περιόδων μετράει το JSON, όχι σταθερά',
-   (await ev("document.querySelector('#stats .ah-sc .n').textContent")).indexOf('/6')>0);
- ok('η απάντηση λέει την ΕΠΟΜΕΝΗ περίοδο (καθαρή αποθήκη → 1 από 6)',
-   /περίοδο 1 από 6/.test(await ev("document.getElementById('ahAns').textContent")), await ev("document.getElementById('ahAns').textContent"));
- ok('«Συνέχισε»: η περίοδος 1 ΑΥΤΟΛΕΞΕΙ από το JSON',
-   await ev("(function(){var p=document.querySelector('#ahCont .anc');return !!p&&p.textContent===window.AGN.DATA.texts[0].periods[0].text})()"));
- ok('το γραπτό: τέσσερα θέματα Γ1–Γ4', (await ev("[...document.querySelectorAll('#ahExam .ah-ex .id')].map(e=>e.textContent).join(',')"))==='Γ1,Γ2,Γ3,Γ4');
- ok('τα μίνι ζωντανά: τύπος, επιλογές συντακτικού, επιλογές λέξης',
-   await ev("!!document.querySelector('#miniG .anc')&&document.querySelectorAll('#miniS .opt').length===4&&document.querySelectorAll('#miniV .opt').length>=2"));
+ /* als-v795: η αρχική «καθαρή» — 4 πόρτες + «Για αύριο». Οι μέσα οθόνες ΟΛΕΣ ζωντανές. */
+ ok('τέσσερις πόρτες: Αδίδακτο · Γραμματική · Αρχικοί χρόνοι · Λεξιλόγιο',
+   (await ev("[...document.querySelectorAll('#scr-home .ah-door h2')].map(e=>e.textContent).join('|')"))==='Το αδίδακτο|Γραμματική|Αρχικοί χρόνοι|Λεξιλόγιο');
+ ok('η πόρτα του αδίδακτου δείχνει την περίοδο 1 ΑΥΤΟΛΕΞΕΙ από το JSON (καθαρή αποθήκη)',
+   await ev("(function(){var p=document.querySelector('#ahDoorK .ah-paper .gr');return !!p&&p.textContent===window.AGN.DATA.texts[0].periods[0].text})()"));
+ ok('το γραπτό: Γ1–Γ4, ο Γ1 μετράει το JSON (0/6)',
+   (await ev("[...document.querySelectorAll('#ahDoorK .ah-ex b')].map(e=>e.textContent).join(',')"))==='Γ1 · 20,Γ2 · 10,Γ3 · 10,Γ4 · 10'
+   && /0\/6/.test(await ev("document.querySelector('#ahDoorK .ah-ex small').textContent")));
+ await sleep(800);
+ ok('Γραμματική: τα 5 μέρη του βιβλίου από το index.json', await ev("document.querySelectorAll('#ahGram .ah-toc li').length")===5);
+ ok('Αρχικοί χρόνοι: κουτάκια 141–148, τα 142/144 «λείπει»',
+   (await ev("[...document.querySelectorAll('#ahXr .ah-pg')].map(e=>e.querySelector('b').textContent+(e.classList.contains('miss')?'-':'')).join(',')"))==='141,142-,143,144-,145,146,147,148');
+ ok('Λεξιλόγιο: μετράει το φυλλάδιο (534 λέξεις), όχι σταθερά', (await ev("document.querySelector('#ahLex .ah-bign b').textContent"))==='534');
  const links=await ev("[...document.querySelectorAll('#scr-home a[href]')].map(a=>a.getAttribute('href'))");
- ['arxaia-grammatiki.html','arxaia-lexilogio.html','#/grammatiki','#/syntaktiko','#/lexilogio','#/pinakakia','#/xronoi'].forEach(h=>
-   ok('ισοτιμία: η αρχική ανοίγει ακόμα το '+h, links.indexOf(h)>=0));
- ok('ισοτιμία: το κείμενο ανοίγει από τη βιβλιοθήκη ΚΑΙ από το «Συνέχισε»', links.filter(h=>/^#\/keimeno\//.test(h)).length>=3);
+ ['arxaia-grammatiki.html','arxaia-lexilogio.html','arxaia.html#ag','arxaia.html#ag/p145','#/grammatiki','#/syntaktiko','#/lexilogio'].forEach(h=>
+   ok('η αρχική ανοίγει το '+h, links.indexOf(h)>=0));
+ ok('το κείμενο και η διόρθωση ανοίγουν από την πόρτα', links.filter(h=>/^#\/keimeno\//.test(h)).length>=2 && links.some(h=>/^#\/diorthosi\//.test(h)));
+ ok('«Για αύριο» άδειο: λέει τι να κάνει, με παράδειγμα', /πάτα \+ Πρόσθεσε/.test(await ev("document.getElementById('ahToday').textContent")));
+
+ console.log('\nΒ2 · «ΓΙΑ ΑΥΡΙΟ»: ΓΡΑΦΕΙ, ΤΣΕΚΑΡΕΙ, ΣΒΗΝΕΙ ΜΕ ΤΑΦΟΠΛΑΚΑ');
+ await ev("document.getElementById('ahAdd').click()"); await sleep(200);
+ ok('το παράθυρο είναι native <dialog> και ανοίγει', await ev("document.getElementById('ahDlg').open===true"));
+ ok('χωρίς επιλογή το «Πρόσθεσε» είναι κλειστό', await ev("document.getElementById('ahDlgOk').disabled===true"));
+ await ev("document.querySelector('#ahDlgB .ahd-opt[data-ref=\"p145\"]').click()");
+ await ev("document.getElementById('ahDlgOk').click()"); await sleep(250);
+ st0=await store(); const pid=Object.keys(st0.plan||{})[0];
+ ok('γράφτηκε ΜΙΑ εγγραφή στο agn:v1.plan με _ts', !!pid && st0.plan[pid].kind==='xr' && st0.plan[pid].ref==='p145' && st0.plan[pid]._ts>0, st0.plan);
+ ok('η απάντηση το λέει', /Αρχικοί χρόνοι · σελ\. 145/.test(await ev("document.getElementById('ahAns').textContent")));
+ ok('η σελίδα 145 της πόρτας γίνεται «αύριο»', await ev("document.querySelector('#ahXr .ah-pg[href$=\"p145\"]').classList.contains('now')"));
+ ok('ο σύνδεσμος «Μάθε» πάει κατευθείαν στη σελίδα', await ev("document.querySelector('#ahToday .go').getAttribute('href')")==='arxaia.html#ag/p145');
+ await ev("document.querySelector('#ahToday [data-act=tick]').click()"); await sleep(250);
+ st0=await store();
+ ok('τσεκ → done με χρόνο, μένει στη λίστα διαγραμμένο', st0.plan[pid].done>0 && await ev("document.querySelector('#ahToday li').classList.contains('done')"));
+ await ev("document.querySelector('#ahToday [data-act=tick]').click()"); await sleep(250);
+ ok('ξανά τσεκ → αναιρείται', (await store()).plan[pid].done===0);
+ await ev("document.querySelector('#ahToday [data-act=del]').click()"); await sleep(150);
+ ok('το × θέλει ΔΕΥΤΕΡΟ πάτημα (πρώτα ρωτάει)', !(await store()).plan[pid].del && /Σβήσε;/.test(await ev("document.querySelector('#ahToday .ah-x').textContent")));
+ await ev("document.querySelector('#ahToday [data-act=del]').click()"); await sleep(250);
+ st0=await store();
+ ok('σβήσιμο = ταφόπλακα (del:1), ΟΧΙ διαγραφή κλειδιού', st0.plan[pid] && st0.plan[pid].del===1);
+ ok('…και φεύγει από τη λίστα', /Τίποτα ακόμα/.test(await ev("document.getElementById('ahToday').textContent")));
  ok('η παλέτα της αρχικής ανάβει στην αρχική', await ev("document.documentElement.classList.contains('ah-on')"));
  await ev("location.hash='#/syntaktiko'"); await sleep(500);
  ok('…και ΣΒΗΝΕΙ στις μέσα οθόνες (μένουν όπως ήταν)', await ev("!document.documentElement.classList.contains('ah-on')"));
