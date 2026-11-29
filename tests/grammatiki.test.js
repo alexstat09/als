@@ -336,6 +336,10 @@ UNITS.forEach(u => {
   const ids = cs.map(c => c.id);
   ok(new Set(ids).size === ids.length, u.id + ': μοναδικά ids καρτών (' + cs.length + ')');
   ['f', 'r', 'm', 'w'].forEach(k => ok(cs.some(c => c.k === k), u.id + ': υπάρχουν κάρτες είδους ' + k));
+  /* als-v799 — κόλπα: κάθε ενότητα έχει, και ΚΑΝΕΝΑΣ τύπος δεν είναι παράδειγμα σε δύο κόλπα (αλλιώς η κάρτα έχει δύο σωστές) */
+  ok(u.tricks && u.tricks.length >= 4 && cs.some(c => c.k === 'k'), u.id + ': έχει κόλπα και κάρτες «Ποιο κόλπο;»');
+  const tw = {}; (u.tricks || []).forEach(tr => tr.ex.forEach(e => { const k = e.art + ' ' + e.w; ok(!tw[k] || tw[k] === tr.id, u.id + ': ο «' + k + '» σε δύο κόλπα'); tw[k] = tr.id; }));
+  cs.filter(c => c.k === 'k').forEach(c => ok(c.q.ask && c.q.ask.length > 8 && !c.q.ask.includes(c.a), c.id + ': συγκεκριμένη ερώτηση, χωρίς την απάντηση μέσα'));
   cs.forEach(c => {
     for (let s = 0; s < 6; s++) {
       let seed = s + 1; const rng = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
@@ -361,6 +365,21 @@ UNITS.forEach(u => {
     if (c.k === 'm') ok(!c.pool.includes(c.q.word), c.id + ': η λέξη της ερώτησης δεν είναι επιλογή');
   });
 });
+
+/* ── 4β · validate πιάνει λάθος κόλπο · ο χάρτης δείχνει σε υπαρκτές ενότητες ── */
+if (A) {
+  [['παράδειγμα που ΔΕΝ υπάρχει στον πίνακα', u => { u.tricks[0].ex[0].w = 'ταμίας'; u.tricks[0].ex[0].m = 'stratiotis'; }],
+   ['παράδειγμα σε ανύπαρκτο υπόδειγμα', u => { u.tricks[0].ex[0].m = 'xxx'; }],
+   ['μόνο 3 κόλπα', u => { u.tricks = u.tricks.slice(0, 3); }],
+   ['παράδειγμα χωρίς ερώτηση', u => { delete u.tricks[1].ex[0].q; }]
+  ].forEach(([n, f]) => { const c = clone(A); f(c); const e = G.validate(c); ok(e.length > 0, 'validate πιάνει κόλπο: «' + n + '»'); });
+  const q0 = G.todayQueue(G.cards(A), {}, { 'a-klisi': 1 }, '2026-11-14');
+  ok(q0.some(c => c.k === 'k'), 'πρώτη μέρα: μπαίνει και «Ποιο κόλπο;» (μοιράζεται ανά υπόδειγμα, όχι στο τέλος)');
+}
+const XM = J('xartis.json');
+ok(XM.steps.length === 3, 'χάρτης: 3 βήματα');
+XM.steps.forEach(st => (st.rows || []).forEach(r => (r.to || []).forEach(t => ok(UNITS.some(u => u.id === t[1]), 'χάρτης: «' + r.k + '» → ' + t[1] + ' υπάρχει'))));
+ok(sw.includes("'data/grammatiki/xartis.json'"), 'το sw.js κρατάει offline τον χάρτη');
 
 /* ── 5 · σκάλα ── */
 const T = '2026-11-14';

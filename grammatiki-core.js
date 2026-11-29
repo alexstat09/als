@@ -149,6 +149,16 @@
           pool: u.rules.filter(function (x) { return x !== rule; }).map(function (x) { return x.t; }) });
       });
     });
+    /* ⭐ als-v799 — k: «Ποιο κόλπο;». Κάθε παράδειγμα κόλπου γίνεται κάρτα με
+       ΣΥΓΚΕΚΡΙΜΕΝΗ ερώτηση (q), ώστε δύο κόλπα να μην είναι ποτέ και τα δύο
+       σωστά. Η κάρτα ανήκει στο υπόδειγμα του παραδείγματος (μοιράζεται στη μέρα). */
+    (u.tricks || []).forEach(function (tr) {
+      (tr.ex || []).forEach(function (e, ei) {
+        out.push({ id: 'k:' + u.id + ':' + tr.id + ':' + ei, k: 'k', unit: u.id, model: e.m, trick: tr.id,
+          q: { form: nfc(e.w), art: e.art || '', ask: e.q || '' }, a: tr.t,
+          pool: u.tricks.filter(function (x) { return x !== tr; }).map(function (x) { return x.t; }) });
+      });
+    });
     return out;
   }
   function hasAcc(s) { return /[\u0301\u0300\u0342]/.test(nfc(s).normalize('NFD')); }
@@ -200,7 +210,7 @@
     var order = [], by = {};
     list.forEach(function (c) {
       var k = c.unit + '/' + c.model;
-      if (!by[k]) { by[k] = { f: [], r: [], m: [], w: [] }; order.push(k); }
+      if (!by[k]) { by[k] = { f: [], r: [], m: [], w: [], k: [] }; order.push(k); }
       by[k][c.k].push(c);
     });
     var out = [];
@@ -208,7 +218,7 @@
       var b = by[k], more = true;
       for (var i = 0; more; i++) {
         more = false;
-        ['f', 'r', 'm', 'w'].forEach(function (t) { if (b[t][i]) { out.push(b[t][i]); more = true; } });
+        ['f', 'r', 'm', 'w', 'k'].forEach(function (t) { if (b[t][i]) { out.push(b[t][i]); more = true; } });
       }
     });
     return out;
@@ -247,6 +257,22 @@
       (m.why || []).forEach(function (y) { if (!u.rules[y.rule]) errs.push(m.id + ': why χωρίς κανόνα ' + y.rule); });
       (m.like || []).forEach(function (w) { if (/[,·.]/.test(w)) errs.push(m.id + ': like με σημεία στίξης «' + w + '»'); });
     });
+    // κόλπα: ≥4 (για 3 λάθος επιλογές), κάθε παράδειγμα = ΑΛΗΘΙΝΟΣ τύπος του υποδείγματός του
+    if (u.tricks) {
+      if (u.tricks.length < 4) errs.push('λιγότερα από 4 κόλπα');
+      var tseen = {};
+      u.tricks.forEach(function (tr) {
+        if (tseen[tr.id] || tseen[tr.t]) errs.push('διπλό κόλπο ' + tr.id); tseen[tr.id] = tseen[tr.t] = 1;
+        if (!tr.t || !tr.rule || !tr.hook || !(tr.ex && tr.ex.length)) errs.push('κόλπο ' + tr.id + ': λείπει t/rule/hook/ex');
+        (tr.ex || []).forEach(function (e) {
+          var m = ms.filter(function (x) { return x.id === e.m; })[0];
+          if (!m) { errs.push('κόλπο ' + tr.id + ': ανύπαρκτο υπόδειγμα ' + e.m); return; }
+          var cells = []; table(m).cells.forEach(function (r) { r.forEach(function (c) { if (c) cells.push(plain(c)); }); });
+          if (cells.indexOf(nfc(e.w)) < 0) errs.push('κόλπο ' + tr.id + ': ο «' + e.w + '» δεν υπάρχει στον πίνακα του ' + m.w);
+          if (!e.q) errs.push('κόλπο ' + tr.id + ': παράδειγμα χωρίς ερώτηση');
+        });
+      });
+    }
     // καμία λέξη σε δύο υποδείγματα
     var lk = {};
     ms.forEach(function (m) { (m.like || []).forEach(function (w) { if (lk[w]) errs.push('η «' + w + '» και σε ' + lk[w] + ' και σε ' + m.id); lk[w] = m.id; }); });

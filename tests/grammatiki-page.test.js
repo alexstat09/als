@@ -70,6 +70,18 @@ const SEED = 'window.ALS_LOCAL_ONLY=true; window.initCloudSync=function(){}; win
   ok('με τη σειρά του βιβλίου', await ev("[...document.querySelectorAll('article.card h3')].slice(0,5).map(h=>h.textContent.replace(/^\\S+ /,'')).join()") === 'ταμίας,στρατιώτης,ὥρα,θάλασσα,κώμη');
   ok('17 κανόνες, 3 SOS', await ev("document.querySelectorAll('.rule').length===17 && document.querySelectorAll('.rule .sos').length===3"));
   ok('5 κουτιά «Βρες το υπόδειγμα»', await ev("document.querySelectorAll('.key').length===5"));
+  /* als-v799 — τα κόλπα πάνω, οι κανόνες του βιβλίου κλειστοί, και ένα «Γιατί» τους ανοίγει */
+  ok('7 κόλπα πρώτα, πριν από το «Βρες το υπόδειγμα»', await ev("document.querySelectorAll('#tricks .trick').length===7 && !!document.querySelector('#tricks ~ section .keys')"));
+  ok('κάθε κόλπο: όνομα, φράση-μνήμης, κανόνας, παραδείγματα', await ev("[...document.querySelectorAll('.trick')].every(t=>t.querySelector('h3')&&t.querySelector('.hook')&&t.querySelector('.tr')&&t.querySelectorAll('.tx span').length>=1)"));
+  ok('οι κανόνες του βιβλίου είναι εκεί αλλά κλειστοί', await ev("document.querySelector('#rules details.bookr').open===false"));
+  await ev("location.hash='#r-2'"); await sleep(250);
+  ok('ένα «κανόνας 3» ανοίγει τους κανόνες και πάει εκεί', await ev("document.querySelector('#rules details.bookr').open===true && Math.abs(document.getElementById('r-2').getBoundingClientRect().top)<80"));
+  await open(D1, '#/xartis'); await sleep(400);
+  ok('ο χάρτης: 3 βήματα, και κάθε σύνδεσμος δείχνει σε ενότητα που υπάρχει', await ev("document.querySelectorAll('.xstep').length===3 && [...document.querySelectorAll('.xrow .xl a')].every(a=>/#\\/u\\/(a-klisi|b-klisi|g-fon|g-sym|anomala)$/.test(a.getAttribute('href')))"));
+  ok('ο χάρτης χωράει (1440)', (await overflow()) <= 0);
+  await size(390, 844); await open(D1, '#/xartis'); await sleep(400);
+  ok('ο χάρτης χωράει (390)', (await overflow()) <= 0);
+  await size(1440, 900); await open(D1, '#/u/a-klisi');
   ok('κάθε «Γιατί» δείχνει σε υπαρκτό κανόνα', await ev("[...document.querySelectorAll('[data-rule]')].every(a=>document.getElementById('r-'+a.dataset.rule))"));
   ok('η κατάληξη τονισμένη (γραμμή-γραμμή: ον. εν/πλ, γεν. εν/πλ)', await ev("[...document.querySelectorAll('#m-thalassa .tbl em')].map(e=>e.textContent).slice(0,4).join()") === 'α,αι,ης,ῶν');
   ok('μηδέν οριζόντια κύλιση στα 1440', (await overflow()) <= 0, await overflow());
