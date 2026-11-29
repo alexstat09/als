@@ -846,9 +846,15 @@ section('4f · φάση 2 · ONE markup tree — the phone reorders, the laptop 
      σε ΔΥΟ σειρές τριών στηλών + η μέρα → 1180. Στα 880 οι τρεις κάρτες της
      πρώτης σειράς έβγαιναν 273px — μορφή κινητού σε λάπτοπ (σταθ. 51).
      ⛔ ΚΑΙ Η ΠΡΟΖΑ ΜΕΝΕΙ ΣΤΑ 560: ο έλεγχος από κάτω δεν άλλαξε ούτε λέξη. */
-  ok('το ΚΕΝΤΡΟ είναι μία στήλη σε πλάτος λάπτοπ, όχι δύο',
-    /body:not\(\.hw-door\) \.hw-wrap\{ max-width:1180px; \}/.test(PAGE) &&
-    /body:not\(\.hw-door\) \.hw-cols\{ display:flex; flex-direction:column; \}/.test(PAGE));
+  /* ⭐⭐ als-v789 · ΤΕΤΑΡΤΗ ΦΟΡΑ Ο ΙΔΙΟΣ ΚΑΝΟΝΑΣ, ΜΕ ΤΟΝ ΙΔΙΟ ΛΟΓΟ: ο όγκος
+     άλλαξε ξανά. Δική του εικόνα (29/11/26): κύρια στήλη με τα μαθήματα +
+     ΠΛΑΪΝΗ 300px (Πανελλήνιες, χρέος, η επόμενη μέρα), σε κέλυφος 1440. Ο
+     φρουρός κλειδώνει τώρα ΑΥΤΟ το σχήμα — και ότι ζει ΜΟΝΟ στο Κέντρο. */
+  ok('το ΚΕΝΤΡΟ είναι κύρια στήλη + πλαϊνή 300px σε πλάτος λάπτοπ',
+    /body:not\(\.hw-door\) \.hw-wrap\{ max-width:1440px; padding:[^;]+; display:grid;\s*grid-template-columns:minmax\(0,1fr\) 300px;/.test(PAGE) &&
+    /grid-template-areas:"mast side" "less side" "mood mood"/.test(PAGE));
+  ok('⛔ και η πλαϊνή πέφτει ΚΑΤΩ από την κύρια στα 1040, με max-width',
+    /@media \(max-width:1040px\)\{\s*body:not\(\.hw-door\) \.hw-wrap\{ grid-template-columns:minmax\(0,1fr\);/.test(PAGE));
   ok('⛔ αλλά η ΠΡΟΖΑ και τα ΠΕΔΙΑ μένουν στα 560 — ένα input 880px είναι λάθος',
     /body:not\(\.hw-door\) \.hw-grab\{ width:100%; max-width:560px/.test(PAGE) &&
     ['hw-hero', 'hw-banner', 'hw-start', 'hw-doors'].every(c =>
@@ -901,8 +907,13 @@ section('4f · φάση 2 · ONE markup tree — the phone reorders, the laptop 
       ORDER_RE.test(r.body) && !r.inMedia && r.sel.indexOf('body:not(.hw-door)') < 0);
     is('⛔ καμία αναδιάταξη δεν φτάνει πίσω από πόρτα',
       unscoped.map(r => r.sel.trim()).join(' | ') || '(καμία)', '(καμία)');
-    ok('και όσες ζουν έξω από media query είναι ΟΛΕΣ του ΚΕΝΤΡΟΥ',
-      RULES_OF(PAGE).filter(r => ORDER_RE.test(r.body) && !r.inMedia).length > 0);
+    /* ⭐ als-v789 · Το Κέντρο ΔΕΝ χρειάζεται πια `order`: κάθε μπλοκ παίρνει
+       ΟΝΟΜΑΣΜΕΝΗ περιοχή πλέγματος. Ο ίδιος λόγος φυλάγεται με άλλο σχήμα:
+       καμία `grid-area` του Κέντρου δεν ζει χωρίς `body:not(.hw-door)`. */
+    const areas = RULES_OF(PAGE).filter(r => /[;{\s]grid-area:\s*(mast|less|side|mood|nav)\b/.test(r.body));
+    ok('το Κέντρο τοποθετεί τα μπλοκ του με ονομασμένες περιοχές', areas.length >= 4);
+    is('⛔ και ΚΑΜΙΑ περιοχή του δεν φτάνει πίσω από πόρτα',
+      areas.filter(r => r.sel.indexOf('body:not(.hw-door)') < 0).map(r => r.sel.trim()).join(' | ') || '(καμία)', '(καμία)');
   }
   /* ⭐ ΒΕΒΑΙΩΣΕ ΤΗΝ ΙΔΙΟΤΗΤΑ, ΟΧΙ ΕΝΑ ΣΤΙΓΜΙΟΤΥΠΟ ΤΗΣ (als-v453, ξανά). Η
      πρώτη γραφή απαιτούσε ΑΚΡΙΒΩΣ `body:not(.hw-door) .hw-x{ order:`, οπότε
@@ -1460,7 +1471,13 @@ section('6 · ΤΑ ΜΑΘΗΜΑΤΑ — δωμάτιο, όχι πέμπτο μπ
   /* ⚠️ «ΞΕΚΙΝΗΜΕΝΑ», ΟΧΙ «ΤΑ ΞΕΡΕΙΣ»: το `learned` του ladders.js είναι
      `samples > 0` — το άγγιξες, δεν το κατέχεις. Η αισιόδοξη λέξη δίπλα σε
      «1 έληξε» είναι αντίφαση στην ίδια κάρτα. */
-  ok('η ετικέτα λέει «Ξεκινημένα»', PAGE.indexOf('<span>Ξεκινημένα</span>') > -1);
+  /* ⭐ als-v789 · Τα «ξεκινημένα» έγιναν ΣΧΗΜΑ: τετράγωνο στο χρώμα του
+     μαθήματος = «Φρέσκο» (το άγγιξες, δεν έληξε). Η λέξη του υπομνήματος
+     μένει ταπεινή, και ο αριθμός ΔΕΝ είναι νέα μέτρηση: learned − late. */
+  ok('το υπόμνημα λέει «Φρέσκο» δίπλα σε «Έληξε» και «Όχι ακόμα»',
+    />Έληξε<\/span>/.test(PAGE) && />Φρέσκο<\/span>/.test(PAGE) && />Όχι ακόμα<\/span>/.test(PAGE));
+  ok('και το φρέσκο είναι learned − late, όχι δεύτερη ανάγνωση',
+    /dashFor\(pieces, late, Math\.max\(0, learned - late\)\)/.test(PAGE));
   ok('και ΠΟΤΕ «Τα ξέρεις»', PAGE.indexOf('<span>Τα ξέρεις</span>') < 0);
 
   /* Η ομαδοποίηση ΔΙΑΒΑΖΕΤΑΙ, δεν επινοείται εδώ (σταθ. 15): το `ton:v1`
@@ -2137,6 +2154,12 @@ section('9e · ΚΑΝΕΝΑΣ ΕΠΙΝΟΗΜΕΝΟΣ ΑΡΙΘΜΟΣ (σταθ. 3
     (ctx.dashFor(9, 0).match(/class="on"/g) || []).length, 0);
   ok('και το τι μετράει το λέει με λέξεις, όχι μόνο με χρώμα',
     ctx.dashFor(9, 7).indexOf('7 από 9 κομμάτια έληξαν') > -1);
+  /* ⭐ als-v789 · ΤΡΙΤΗ ΚΑΤΑΣΤΑΣΗ: τα φρέσκα έρχονται ΜΕΤΑ τα ληγμένα, ποτέ
+     πάνω τους, και ποτέ δεν ξεπερνούν το πλήθος. */
+  is('φρέσκα: ακριβώς όσα δόθηκαν', (ctx.dashFor(9, 2, 3).match(/class="fr"/g) || []).length, 3);
+  is('και τα ληγμένα δεν αλλάζουν', (ctx.dashFor(9, 2, 3).match(/class="on"/g) || []).length, 2);
+  is('χωρίς τρίτο όρισμα: κανένα φρέσκο (παλιοί καλούντες)', (ctx.dashFor(9, 2).match(/class="fr"/g) || []).length, 0);
+  is('πλήθος = πλήθος, ακόμα κι αν τα φρέσκα ξεχειλίζουν', (ctx.dashFor(4, 2, 9).match(/<i/g) || []).length, 4);
 }
 
 section('9f · ΟΙ ΦΩΤΟΓΡΑΦΙΕΣ ΕΙΝΑΙ ΑΡΧΕΙΑ, ΠΟΤΕ BYTES ΣΕ ΑΠΟΘΗΚΗ (σταθ. 34)');

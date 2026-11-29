@@ -159,7 +159,7 @@
      οι τρεις κάρτες της πρώτης σειράς έβγαιναν 273px η καθεμία — δηλαδή
      «μορφή κινητού σε λάπτοπ» (σταθ. 51), ακριβώς το παράπονο που έχει ήδη
      πληρωθεί μία φορά. ⛔ Το `tests/homework-look.test.js` κλειδώνει το νούμερο. */
-  body:not(.hw-door) .hw-wrap{ max-width:1180px; }
+  body:not(.hw-door) .hw-wrap{ max-width:1440px; }
   body:not(.hw-door) .hw-cols{ display:flex; flex-direction:column; }
   body:not(.hw-door) .hw-spine, body:not(.hw-door) .hw-main{ display:contents; }
   /* ⛔⛔ ΚΑΙ ΣΤΟΙΧΙΖΟΝΤΑΙ ΑΡΙΣΤΕΡΑ, ΟΧΙ ΚΕΝΤΡΟ — ΤΟ ΒΡΗΚΕ ΜΟΝΟ ΤΟ RENDER.
@@ -1415,304 +1415,336 @@
   .hw-nav a .ks-n{ margin-left:7px; font:400 11px/1 var(--au-mono,ui-monospace,monospace);
     color:var(--au-faint,rgba(245,242,236,.3)); font-variant-numeric:tabular-nums; }
 
-  /* ── ④ ΤΑ ΠΕΝΤΕ ΝΕΑ ΜΠΛΟΚ ΖΟΥΝ ΜΟΝΟ ΣΤΟ ΚΕΝΤΡΟ ──────────────────
-     ⚠️ ΡΗΤΟ `order` ΣΕ ΟΛΑ. Σε flex container όποιος δεν έχει `order` παίρνει
-     0 και προηγείται ΟΛΩΝ — το λάθος που έστειλε τη λευκή λωρίδα πάνω από τον
-     τίτλο, δύο φορές. Εδώ δεν επαφίεται σε καμία σειρά DOM. */
-  .ks-mast, .ks-strip, .ks-day, .ks-mood{ display:none; }
-  body:not(.hw-door) .ks-mast{ display:grid; order:1; }
-  body:not(.hw-door) .ks-strip{ display:grid; order:2; }
-  body:not(.hw-door) .hw-lessons4{ order:3; }
-  body:not(.hw-door) .ks-day{ display:block; order:4; }
-  body:not(.hw-door) .ks-mood{ display:grid; order:5; }
+  /* ══ ⭐⭐⭐ als-v789 · ΤΟ ΚΕΝΤΡΟ ΣΕ ΔΥΟ ΣΤΗΛΕΣ ════════════════════════════
+     Δική του εικόνα, 29/11/26 (`design-mockups/school-studies-png/target.png`,
+     1440px). Υπερισχύει της μακέτας v5 «Τα τέσσερα τετράδια»: το MOOD ΜΕΝΕΙ.
+     Κύρια στήλη (τίτλος → τα μαθήματα) + πλαϊνή 300px (Πανελλήνιες + χρέος +
+     η επόμενη μέρα) + MOOD σε όλο το πλάτος.
+     ⚠️ ΦΟΝΤΟ ΟΥΔΕΤΕΡΟ ΣΧΕΔΟΝ-ΜΑΥΡΟ (#121211, μετρημένο από την εικόνα), ΟΧΙ το
+     Midnight: εδώ η εικόνα του κερδίζει τον κανόνα §④ — δική του εντολή.
+     ⛔ ΟΛΑ τα breakpoints σε max-width (σταθ. 51). Κάθε κανόνας εδώ ονομάζει
+     `body:not(.hw-door)` ή ζει σε στοιχείο που υπάρχει ΜΟΝΟ στο Κέντρο, ώστε
+     καμία πόρτα να μην αλλάξει ούτε pixel.
+     ══════════════════════════════════════════════════════════════════ */
+  :root{
+    --ks-bg:#121211; --ks-card:#181816;
+    --ks-line:rgba(245,242,236,.075); --ks-line2:rgba(245,242,236,.12);
+    --ks-ivory:#EEE9DF; --ks-soft:rgba(238,233,223,.78); --ks-dim:rgba(238,233,223,.6);
+    --ks-faint:rgba(238,233,223,.42);
+  }
+  .ks-mast, .ks-side, .ks-mood{ display:none; }
+  .ks-sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0);
+    white-space:nowrap; }
 
-  /* ── ⑤ ΤΟ ΕΞΩΦΥΛΛΟ ──────────────────────────────────────────────
-     ⚠️ Ο ΤΙΤΛΟΣ ΕΙΝΑΙ ΛΑΤΙΝΙΚΟΣ, άρα ΕΠΙΤΡΕΠΕΤΑΙ η `--au-serif` (Instrument
-     Serif). Κάθε ΕΛΛΗΝΙΚΟΣ serif αυτής της σελίδας φοράει `--hw-gr`, γιατί η
-     Instrument Serif έχει ΜΗΔΕΝ ελληνικά γλυφά και πέφτει στη Georgia — που
-     είναι ρητά απαγορευμένη εδώ (σταθ. 43). */
-  /* ⚠️ Η ΓΡΑΜΜΗ ΚΑΤΩ ΑΠΟ ΤΟ ΕΞΩΦΥΛΛΟ ΔΕΝ ΕΙΝΑΙ ΔΙΑΚΟΣΜΗΣΗ — είναι η ΜΟΝΗ
-     ένδειξη ότι ο τίτλος τελείωσε και αρχίζουν τα νούμερα. Χωρίς αυτήν, το
-     «248 μέρες» διαβαζόταν μέρος της ταινίας από κάτω. */
-  .ks-mast{ grid-template-columns:auto minmax(0,1fr) auto; align-items:start;
-    gap:0 30px; padding:42px 0 34px;
-    border-bottom:1px solid var(--au-line,rgba(255,255,255,.06)); }
-  .ks-por{ width:90px; height:90px; border-radius:50%; overflow:hidden; margin-top:18px;
-    border:1px solid var(--au-line-2,rgba(255,255,255,.1)); flex:none; }
-  .ks-por img{ width:100%; height:100%; object-fit:cover; object-position:50% 20%; }
+  /* ── ④ ΤΟ ΠΛΕΓΜΑ ─────────────────────────────────────────────────
+     ⚠️ ΤΟ `.hw-wrap` ΓΙΝΕΤΑΙ ΤΟ ΠΛΕΓΜΑ και τα `.hw-cols/.hw-spine/.hw-main`
+     διαλύονται (`contents`): μόνο έτσι το `hw-nav` (έξω από τα `.hw-cols`)
+     κάθεται στο ΙΔΙΟ κελί με τον τίτλο. Η πλαϊνή κρατάει ΔΥΟ σειρές και η
+     δεύτερη είναι `1fr`, ώστε αν η μέρα ψηλώσει, το ύψος της να πάει κάτω από
+     τα μαθήματα και ΟΧΙ ανάμεσα στον τίτλο και στα μαθήματα. */
+  body:not(.hw-door){ background:var(--ks-bg); }
+  body:not(.hw-door) .hw-wrap{ max-width:1440px; padding:56px 48px 0; display:grid;
+    grid-template-columns:minmax(0,1fr) 300px; column-gap:56px;
+    grid-template-rows:auto 1fr auto;
+    grid-template-areas:"mast side" "less side" "mood mood"; }
+  body:not(.hw-door) .hw-cols,
+  body:not(.hw-door) .hw-spine,
+  body:not(.hw-door) .hw-main{ display:contents; }
+  body:not(.hw-door) .ks-mast{ display:block; grid-area:mast; min-width:0; }
+  body:not(.hw-door) .ks-side{ display:flex; grid-area:side; }
+  body:not(.hw-door) .hw-lessons4{ grid-area:less; min-width:0; }
+  body:not(.hw-door) .ks-day{ display:block; }
+  body:not(.hw-door) .ks-mood{ display:grid; grid-area:mood; }
+
+  /* ── ⑤ Η ΠΛΟΗΓΗΣΗ: ΚΑΡΤΕΛΕΣ ΔΙΠΛΑ ΣΤΟΝ ΤΙΤΛΟ, ΔΙΑΔΡΟΜΗ ΣΤΗ ΜΠΑΡΑ ────
+     Η διαδρομή «MÉTRON · ΣΑΒΒΑΤΟ 28.11» κάθεται στη μέση της πάνω μπάρας
+     (`topbar.js`, sticky, ύψος 12+34+8) — η μπάρα αφήνει εκεί κενό `flex:1`.
+     `fixed` ώστε να μένει μαζί της στο scroll· `pointer-events:none` ώστε να
+     μην κλέβει ποτέ πάτημα από την μπάρα. ⚠️ ΚΑΝΕΝΑ z-index στο `.hw-nav`:
+     θα έφτιαχνε stacking context και η διαδρομή θα έπεφτε ΚΑΤΩ από την μπάρα. */
+  body:not(.hw-door) .hw-nav{ grid-area:mast; justify-self:end; align-self:start;
+    position:relative; top:auto; z-index:auto; display:flex; align-items:center; gap:0;
+    margin:42px 0 0; padding:0; border:0; background:none;
+    -webkit-backdrop-filter:none; backdrop-filter:none; }
+  body:not(.hw-door) .hw-brand{ position:fixed; z-index:41; left:50%;
+    top:calc(max(12px, env(safe-area-inset-top)) + 17px); transform:translate(-50%,-50%);
+    margin:0; pointer-events:none; font-size:10px; letter-spacing:.3em;
+    color:var(--ks-dim); }
+  body:not(.hw-door) .hw-brand .hw-bss{ display:none; }
+  body:not(.hw-door) .hw-brand .ks-crumb{ color:var(--ks-dim); }
+  body:not(.hw-door) .hw-nav a{ font-size:15px; margin-left:24px; padding:5px 0 9px;
+    color:var(--ks-dim); }
+  body:not(.hw-door) .hw-nav a[aria-current]{ color:var(--ks-ivory); }
+  body:not(.hw-door) .hw-nav a[aria-current]::after{ background:var(--ks-ivory); }
+
+  /* ── ⑥ Ο ΤΙΤΛΟΣ ─────────────────────────────────────────────────
+     Λατινικός, άρα `--au-serif` επιτρέπεται (σταθ. 43 — ΜΟΝΟ στα λατινικά). */
+  .ks-mast{ padding:0 0 26px; border-bottom:1px solid var(--ks-line); }
   .ks-mast h1{ font-family:var(--au-serif,"Times New Roman",serif); font-weight:400;
-    font-size:clamp(44px,7.4vw,104px); line-height:.94; letter-spacing:-.024em;
-    color:var(--au-ivory,#F5F2EC); }
-  .ks-mast .ks-lead{ font-family:var(--au-serif,"Times New Roman",serif); font-style:italic;
-    font-size:18px; line-height:1.4; margin-top:11px;
-    color:var(--au-dim,rgba(245,242,236,.56)); }
-  .ks-cd{ text-align:right; padding-top:10px; }
-  .ks-cdk{ font:400 9.5px/1 var(--au-mono,ui-monospace,monospace); letter-spacing:.26em;
-    text-transform:uppercase; color:var(--au-faint,rgba(245,242,236,.3)); }
-  .ks-cdn{ display:flex; align-items:baseline; justify-content:flex-end; gap:9px; margin-top:13px; }
+    font-size:clamp(46px,7vw,100px); line-height:1.02; letter-spacing:-.022em;
+    color:var(--ks-ivory); max-width:calc(100% - 220px); }
+  .ks-mast h1 i{ font-style:italic; }
+
+  /* ── ⑦ ΚΕΦΑΛΙΔΑ «Τα μαθήματά μου» + ΥΠΟΜΝΗΜΑ ─────────────────────── */
+  .ks-sh{ display:flex; align-items:baseline; gap:18px; }
+  .ks-sh h2{ font-family:var(--hw-gr); font-style:italic; font-weight:400; font-size:38px;
+    line-height:1.1; letter-spacing:-.004em; color:var(--ks-ivory); }
+  .ks-shs{ font:400 9.5px/1.3 var(--au-mono,ui-monospace,monospace); letter-spacing:.26em;
+    text-transform:uppercase; color:var(--ks-faint); }
+  .hw-lessons4 .ks-sh{ margin:44px 0 0; align-items:center; }
+  .ks-legend{ margin-left:auto; display:flex; align-items:center; gap:20px; flex-wrap:wrap;
+    font:400 9.5px/1 var(--au-mono,ui-monospace,monospace); letter-spacing:.2em;
+    text-transform:uppercase; color:var(--ks-dim); }
+  .ks-legend > span{ display:inline-flex; align-items:center; gap:7px; white-space:nowrap; }
+  .ks-legend i{ display:inline-block; width:10px; height:10px; border-radius:3px; flex:none; }
+  .ks-legend .lg-late{ background:rgb(var(--hw-late)); }
+  .ks-legend .lg-no{ background:rgba(255,255,255,.1); }
+  .ks-legend .lg-fr{ width:auto; display:inline-flex; gap:1.5px; }
+  .ks-legend .lg-fr b{ display:block; width:3px; height:10px; border-radius:1px;
+    background:rgb(var(--hw-c)); }
+
+  /* ── ⑧ ΟΙ ΛΩΡΙΔΕΣ ────────────────────────────────────────────────
+     ⚠️ ΟΛΟΙ οι κανόνες της κάρτας ζουν κάτω από `#hwL4Grid`: οι παλιοί
+     `.hw-l4` (γραμμές ~656–765, και το media 999 που κρύβει το `.l4t`) έχουν
+     ΜΙΚΡΟΤΕΡΗ ειδικότητα, και ό,τι δεν ξαναγράφεται εδώ ρητά ΙΣΧΥΕΙ ακόμα —
+     γι' αυτό γράφονται ρητά `display`/`padding`/`flex` ακόμα και όπου μοιάζει
+     περιττό. */
+  #hwL4Grid{ display:flex; flex-direction:column; gap:15px; margin-top:22px; }
+  #hwL4Grid .l4lane{ display:flex; gap:15px; align-items:stretch; min-width:0; }
+  #hwL4Grid .hw-l4g{ display:contents; margin:0; }
+  #hwL4Grid .hw-l4g.is-shared,
+  #hwL4Grid .l4lane > .hw-l4g > .hw-l4{ display:flex; flex-direction:column; flex:1 1 0;
+    min-width:0; min-height:0; position:relative; overflow:hidden;
+    border:1px solid rgba(var(--c),.16); border-radius:16px; padding:26px 26px 24px;
+    background:linear-gradient(rgba(var(--c),.05),rgba(var(--c),.05)),var(--ks-card); }
+  #hwL4Grid .hw-l4g.is-shared{ flex-basis:0; }
+  #hwL4Grid .hw-l4::after{ display:none; }
+  #hwL4Grid a.hw-l4.half:hover{ transform:none; }
+
+  /* ── ⑨ Η ΚΑΡΤΑ ──────────────────────────────────────────────────── */
+  #hwL4Grid .l4in{ display:flex; flex-direction:column; flex:1 1 auto; min-width:0; padding:0; }
+  #hwL4Grid .l4hd{ display:flex; align-items:flex-start; justify-content:space-between; gap:14px; }
+  #hwL4Grid .l4hd > div{ min-width:0; }
+  #hwL4Grid .l4w, #hwL4Grid .l4gx{ font:400 9.5px/1.3 var(--au-mono,ui-monospace,monospace);
+    letter-spacing:.24em; text-transform:uppercase; }
+  #hwL4Grid .l4w{ color:rgb(var(--c)); display:flex; align-items:center; min-height:40px; }
+  #hwL4Grid .l4gx{ color:var(--ks-dim); text-align:right; }
+  #hwL4Grid .hw-l4 h3, #hwL4Grid .l4gn{ font-family:var(--hw-gr); font-style:italic;
+    font-weight:400; font-size:46px; line-height:1.12; letter-spacing:-.006em;
+    margin:6px 0 0; color:var(--ks-ivory); }
+  #hwL4Grid .l4go{ flex:none; width:40px; height:40px; border-radius:50%;
+    border:1px solid var(--ks-line2); display:grid; place-items:center;
+    font-size:12px; color:var(--ks-soft); transition:.28s cubic-bezier(.16,1,.3,1); }
+  #hwL4Grid a.hw-l4:hover .l4go{ border-color:rgba(var(--c),.6); color:rgb(var(--c));
+    transform:translate(2px,-2px); }
+  #hwL4Grid .l4t{ display:block; margin:12px 0 0; flex:0 0 auto; max-width:60ch;
+    font-size:14px; line-height:1.55; color:var(--ks-dim); }
+  /* ⭐ ΤΑ ΤΕΤΡΑΓΩΝΑΚΙΑ: ΕΝΑ ΑΝΑ ΚΟΜΜΑΤΙ (σταθ. ⑦ «πλήθος = πλήθος»).
+     ροζ = έληξε · χρώμα μαθήματος = φρέσκο · γκρι = όχι ακόμα. */
+  #hwL4Grid .l4dash{ display:flex; flex-wrap:wrap; gap:6px; margin:24px 0 26px; padding:0; }
+  #hwL4Grid .l4dash i{ flex:none; display:block; width:22px; height:22px; min-width:0;
+    border-radius:5px; background:rgba(255,255,255,.075); }
+  #hwL4Grid .l4dash i.on{ background:rgb(var(--hw-late)); }
+  #hwL4Grid .l4dash i.fr{ background:rgb(var(--c)); }
+  /* ⭐ ΤΟ ΠΟΔΙ ΚΑΘΕΤΑΙ ΣΤΟΝ ΠΑΤΟ (σταθ. ⑤): το χρέος στην ΙΔΙΑ γραμμή σε όλες
+     τις κάρτες της ίδιας λωρίδας, και το κενό από πάνω είναι σκόπιμο. */
+  #hwL4Grid .l4ft{ margin-top:auto; display:flex; align-items:baseline;
+    justify-content:space-between; gap:8px 16px; flex-wrap:wrap;
+    border-top:1px solid var(--ks-line); padding-top:18px; }
+  #hwL4Grid .l4fc{ font:400 11px/1.4 var(--au-mono,ui-monospace,monospace);
+    color:var(--ks-dim); font-variant-numeric:tabular-nums; }
+  #hwL4Grid .l4fc b{ font-weight:400; font-size:13px; color:var(--ks-ivory); }
+  #hwL4Grid .l4fc b.late{ color:rgb(var(--hw-late)); }
+  #hwL4Grid .l4fc i{ font-style:normal; color:var(--ks-faint); padding:0 2px; }
+  #hwL4Grid .l4fu{ margin-left:auto; text-align:right;
+    font:400 9.5px/1.4 var(--au-mono,ui-monospace,monospace); letter-spacing:.22em;
+    text-transform:uppercase; color:var(--ks-dim); }
+  #hwL4Grid .l4note{ margin-top:auto; padding-top:18px; border-top:1px solid var(--ks-line); }
+  #hwL4Grid .hw-l4.soon{ border-style:dashed; background:none; }
+
+  /* ── ⑩ ΤΑ ΑΡΧΑΙΑ: ΕΝΑ ΓΡΑΠΤΟ, ΜΙΑ ΚΑΡΤΑ, ΔΥΟ ΜΙΣΑ ──────────────────
+     Ο συντελεστής γράφεται ΜΙΑ φορά στην κεφαλίδα· κάθε μισό κρατάει ΔΙΚΟ
+     ΤΟΥ ↗ (δύο σελίδες, δύο καθηγητές) και δικό του πόδι. */
+  #hwL4Grid .l4ghd{ display:flex; align-items:center; justify-content:space-between;
+    gap:14px; min-height:20px; }
+  #hwL4Grid .l4ghd .l4w{ min-height:0; }
+  #hwL4Grid .is-shared > .hw-l4grid{ display:grid; grid-auto-flow:column;
+    grid-auto-columns:minmax(0,1fr); gap:0; margin:22px 0 0; flex:1 1 auto; }
+  #hwL4Grid a.hw-l4.half{ display:flex; flex-direction:column; min-width:0; overflow:visible;
+    border:0; border-radius:0; background:none; padding:0 27px 0 0; }
+  #hwL4Grid a.hw-l4.half + a.hw-l4.half{ padding:0 0 0 27px;
+    border-left:1px solid var(--ks-line); }
+  #hwL4Grid .half .l4w{ display:none; }
+  #hwL4Grid .half h3{ font-size:30px; line-height:40px; margin:0; }
+
+  /* ── ⑪ Η ΠΛΑΪΝΗ: ΠΑΝΕΛΛΗΝΙΕΣ + ΧΡΕΟΣ ────────────────────────────── */
+  .ks-side{ flex-direction:column; gap:16px; align-self:start; min-width:0; }
+  .ks-pan, body:not(.hw-door) .ks-day{ border:1px solid var(--ks-line); border-radius:16px;
+    background:var(--ks-card); padding:30px 29px 28px; min-width:0; }
+  .ks-cdk, .ks-k{ font:400 9.5px/1.3 var(--au-mono,ui-monospace,monospace); letter-spacing:.26em;
+    text-transform:uppercase; color:var(--ks-faint); }
+  .ks-cdn{ display:flex; align-items:baseline; gap:12px; margin-top:16px; }
   .ks-cdn b{ font-family:var(--au-serif,"Times New Roman",serif); font-weight:400;
-    font-size:46px; line-height:1; letter-spacing:-.015em; color:var(--au-ivory,#F5F2EC); }
-  .ks-cdn span{ font:400 11px/1 var(--au-mono,ui-monospace,monospace);
-    color:var(--au-dim,rgba(245,242,236,.56)); }
-
-  /* ── ⑥ Η ΤΑΙΝΙΑ ΤΩΝ ΜΕΤΡΗΣΕΩΝ ───────────────────────────────────
-     ⚠️⚠️ Η ΜΠΑΡΑ ΑΘΡΟΙΖΕΙ ΑΝΑ `exam`, ΠΟΤΕ ΑΝΑ ΚΛΕΙΔΙ — διαβάζει το ΙΔΙΟ
-     `examWeights()` με το δωμάτιο των εργασιών, ποτέ δεύτερο υπολογισμό που
-     μπορεί να διαφωνήσει (σταθ. 15). Ανά κλειδί θα έγραφε 140%. */
-  .ks-strip{ grid-template-columns:262px minmax(0,1fr);
-    border:1px solid var(--au-line,rgba(255,255,255,.06)); border-radius:16px;
-    background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.008));
-    margin-top:30px; overflow:hidden; }
-  .ks-cell{ padding:23px 26px 22px; min-width:0; }
-  .ks-cell + .ks-cell{ border-left:1px solid var(--au-line,rgba(255,255,255,.06)); }
-  .ks-k{ font:400 9.5px/1 var(--au-mono,ui-monospace,monospace); letter-spacing:.24em;
-    text-transform:uppercase; color:var(--au-faint,rgba(245,242,236,.3)); white-space:nowrap; }
-  .ks-big{ display:flex; align-items:baseline; gap:10px; margin-top:10px; }
+    font-size:86px; line-height:.9; letter-spacing:-.02em; color:var(--ks-ivory); }
+  .ks-cdn span{ font-family:var(--hw-gr); font-style:italic; font-size:22px;
+    color:var(--ks-dim); }
+  .ks-pan .ks-cell{ margin-top:26px; padding-top:26px; border-top:1px solid var(--ks-line); }
+  .ks-big{ display:flex; align-items:baseline; gap:12px; margin-top:14px; flex-wrap:wrap; }
   .ks-big b{ font-family:var(--au-serif,"Times New Roman",serif); font-weight:400;
-    font-size:54px; line-height:.86; letter-spacing:-.02em; color:rgb(var(--hw-late)); }
-  /* ⭐ ΜΗΔΕΝ ΧΡΕΟΣ ΔΕΝ ΒΑΦΕΤΑΙ ΚΟΚΚΙΝΟ. Ένα ροζ «0» διαβάζεται συναγερμός
-     για το αντίθετό του. */
-  .ks-big.is-clear b{ color:var(--au-ivory,#F5F2EC); }
-  .ks-big span{ font-size:12.5px; line-height:1.3; color:var(--au-dim,rgba(245,242,236,.56)); }
-  .ks-ch{ display:flex; align-items:center; justify-content:space-between; gap:18px; }
-  .ks-w{ display:flex; gap:3px; height:6px; margin-top:15px; }
-  .ks-w i{ display:block; height:100%; border-radius:3px; background:rgb(var(--hw-c)); }
-  .ks-wk{ display:flex; gap:3px; margin-top:11px; }
-  .ks-wk > span{ display:flex; align-items:baseline; gap:7px; min-width:0;
-    font:400 9.5px/1.4 var(--au-mono,ui-monospace,monospace); letter-spacing:.13em;
-    text-transform:uppercase; }
-  .ks-wk .wk-n{ color:var(--au-dim,rgba(245,242,236,.56)); overflow:hidden;
-    text-overflow:ellipsis; white-space:nowrap; }
-  .ks-wk .wk-p{ color:rgb(var(--hw-c)); flex:none; }
-  .ks-wk .wk-c{ margin-left:auto; padding-right:11px; flex:none; font-weight:400;
-    color:var(--au-faint,rgba(245,242,236,.3)); font-variant-numeric:tabular-nums; }
+    font-size:62px; line-height:.9; letter-spacing:-.02em; color:rgb(var(--hw-late)); }
+  /* ⭐ ΜΗΔΕΝ ΧΡΕΟΣ ΔΕΝ ΒΑΦΕΤΑΙ ΚΟΚΚΙΝΟ — ροζ «0» διαβάζεται συναγερμός. */
+  .ks-big.is-clear b{ color:var(--ks-ivory); }
+  .ks-big span{ font-size:14px; line-height:1.35; color:var(--ks-soft); }
+  .ks-bar{ height:5px; margin-top:20px; border-radius:3px; overflow:hidden;
+    background:rgba(255,255,255,.08); }
+  .ks-bar[hidden]{ display:none; }
+  .ks-bar i{ display:block; height:100%; width:0; border-radius:3px;
+    background:rgb(var(--hw-late)); }
 
-  /* ── ⑦ Η ΚΕΦΑΛΙΔΑ ΕΝΟΤΗΤΑΣ ──────────────────────────────────────
-     Αντικαθιστά την ΠΙΝΑΚΙΔΑ (`.hw-plate`) — το ίδιο πράγμα («η ενότητα
-     αναγγέλλει τον εαυτό της») σε τυπογραφία περιοδικού αντί για κουτί. */
-  .ks-sh{ display:flex; align-items:baseline; gap:18px; margin:66px 0 0; }
-  .ks-sh h2{ font-family:var(--hw-gr); font-style:italic; font-weight:400; font-size:36px;
-    line-height:1.08; letter-spacing:-.004em; color:var(--au-ivory,#F5F2EC); }
-  .ks-shs{ font:400 9.5px/1 var(--au-mono,ui-monospace,monospace); letter-spacing:.2em;
-    text-transform:uppercase; color:var(--au-faint,rgba(245,242,236,.3)); }
-  .ks-more{ margin-left:auto; flex:none; text-decoration:none; font-size:12.5px;
-    color:var(--au-dim,rgba(245,242,236,.56)); display:inline-flex; align-items:baseline; gap:7px;
-    transition:color .2s; }
-  .ks-more:hover{ color:var(--au-ivory,#F5F2EC); }
-  .ks-more b{ font-weight:400; font-family:var(--au-mono,ui-monospace,monospace); font-size:11.5px; }
-
-  /* ── ⑧ ΟΙ ΟΜΑΔΕΣ ΡΕΟΥΝ ΣΕ ΤΡΕΙΣ ΣΤΗΛΕΣ ──────────────────────────
-     ⭐⭐ Η ΓΕΩΜΕΤΡΙΑ ΛΕΕΙ ΤΟΥΣ ΣΥΝΤΕΛΕΣΤΕΣ, ΚΑΙ ΤΩΡΑ ΤΟ ΚΑΝΕΙ ΣΕ ΜΙΑ ΓΡΑΜΜΗ:
-     τα δύο Αρχαία (ΕΝΑ γραπτό, 30%) πιάνουν δύο στήλες και η Έκθεση (ΚΙ ΑΥΤΗ
-     30%) πιάνει την τρίτη — δηλαδή τα δύο τριαντάρια στέκονται δίπλα-δίπλα
-     και ζυγίζουν ίσα με το μάτι. Τα δύο εικοσάρια παίρνουν τη δεύτερη σειρά
-     ολόκληρη.
-     ⚠️ ΤΟ ΑΝΟΙΓΜΑ ΤΗΣ ΤΕΛΕΥΤΑΙΑΣ ΟΜΑΔΑΣ ΚΑΘΕ ΣΕΙΡΑΣ ΥΠΟΛΟΓΙΖΕΤΑΙ ΣΤΗ JS,
-     όχι εδώ: με σκέτο auto-placement η δεύτερη σειρά θα άφηνε ΜΙΑ ΚΕΝΗ ΣΤΗΛΗ
-     δεξιά από τα Λατινικά. */
-  #hwL4Grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:26px 22px;
-    margin-top:22px; align-items:stretch; }
-  .hw-l4g{ margin-top:0; display:flex; flex-direction:column; min-width:0; }
-  .hw-l4ghd{ margin-bottom:12px; }
-  .hw-l4grid{ display:grid; gap:22px; margin-top:0; flex:1 1 auto; align-items:stretch; }
-
-  /* ── ⑨ Η ΚΑΡΤΑ ──────────────────────────────────────────────────
-     ⭐ ΤΟ ΠΡΟΣΩΠΟ ΤΗΣ ΚΑΡΤΑΣ ΗΤΑΝ ΗΔΗ Η ΥΛΗ ΤΟΥ ΜΑΘΗΜΑΤΟΣ (als-v490, το
-     `faceFor()`). Εδώ αποκτάει ΚΟΥΤΙ και σβήσιμο, ώστε να διαβάζεται ως
-     απόσπασμα βιβλίου και όχι ως παράγραφος που κόπηκε. */
-  .hw-l4{ padding:0; border-radius:16px; }
-  .hw-l4{ min-height:492px; }
-  .hw-l4.wide{ min-height:332px; }
-  .hw-l4 .hw-face{ position:relative; flex:none; margin:16px 16px 0; height:152px;
-    overflow:hidden; border-radius:11px; padding:15px 16px 12px;
-    border:1px solid var(--au-line,rgba(255,255,255,.06));
-    background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.008)); }
-  /* ⛔ Ο ΠΑΛΙΟΣ ΚΑΝΟΝΑΣ ΕΒΑΖΕ `mask-image` ΓΙΑ ΤΟ ΔΙΚΟ ΤΟΥ ΣΒΗΣΙΜΟ. Χωρίς
-     ρητό `none` το κείμενο σβήνει ΔΥΟ ΦΟΡΕΣ (μάσκα + η βαθμίδα από κάτω) και
-     γίνεται αδιάβαστο στη μέση. Ό,τι ο νέος κανόνας δεν ξαναγράφει, ΙΣΧΥΕΙ. */
-  .hw-l4 .hw-face p{ font-family:var(--hw-gr); font-size:14.5px; line-height:1.6;
-    color:var(--au-dim,rgba(245,242,236,.56));
-    -webkit-mask-image:none; mask-image:none; }
-  /* ⚠️ `top:auto` ΡΗΤΑ: ο παλιός κανόνας έχει `inset:0`, άρα το `top:0` του
-     επιβιώνει και η βαθμίδα θα σκέπαζε ΟΛΟ το κουτί αντί για τον πάτο. */
-  .hw-l4 .hw-face::after{ content:''; position:absolute; top:auto; left:1px; right:1px; bottom:1px;
-    height:92px; pointer-events:none; border-radius:0 0 10px 10px;
-    background:linear-gradient(180deg,rgba(9,9,11,0),rgba(9,9,11,.55) 34%,rgba(9,9,11,.93) 72%,rgba(9,9,11,.98)); }
-  /* ⚠️ `white-space:normal` ΡΗΤΑ: ο παλιός κανόνας έχει ΙΔΙΑ ειδικότητα και
-     `nowrap` — ο τίτλος ενότητας της Ιστορίας κόβεται σε «…» αντί να πέσει
-     σε δεύτερη γραμμή. Σε ισοπαλία ειδικότητας κερδίζει η ΣΕΙΡΑ, και η σειρά
-     δεν είναι εγγύηση· η ρητή τιμή είναι. */
-  .hw-l4 .hw-faceu{ position:absolute; left:16px; right:16px; bottom:11px; z-index:1;
-    font:400 9px/1.35 var(--au-mono,ui-monospace,monospace); letter-spacing:.19em;
-    text-transform:uppercase; color:var(--au-faint,rgba(245,242,236,.3));
-    white-space:normal; overflow:visible; }
-  /* ⛔ ΟΠΟΥ ΔΕΝ ΥΠΑΡΧΕΙ ΑΛΗΘΙΝΟ ΚΕΙΜΕΝΟ ΔΕΝ ΕΦΕΥΡΙΣΚΕΤΑΙ ΕΝΑ. Στη θέση του
-     μπαίνει ο ΣΥΝΤΕΛΕΣΤΗΣ, που είναι γεγονός — «διακοσμητική λέξη πίσω από
-     κάρτα» την έχει απορρίψει ρητά. */
-  .hw-l4 .hw-face.is-num{ display:flex; align-items:center; justify-content:space-between;
-    gap:14px; padding:0 20px; }
-  .hw-l4 .hw-face.is-num::after{ display:none; }
-  .hw-l4 .hw-face.is-num b{ font-family:var(--au-serif,"Times New Roman",serif); font-weight:400;
-    font-size:60px; line-height:1; letter-spacing:-.025em; color:rgb(var(--c)); }
-  .hw-l4 .hw-face.is-num span{ font:400 9px/1.4 var(--au-mono,ui-monospace,monospace);
-    letter-spacing:.19em; text-transform:uppercase; text-align:right;
-    color:var(--au-faint,rgba(245,242,236,.3)); max-width:76px; }
-
-  .hw-l4 .l4in{ display:flex; flex-direction:column; flex:1 1 auto; padding:20px 22px 19px; }
-  .hw-l4 .l4hd{ display:flex; align-items:center; justify-content:space-between; gap:14px; }
-  .hw-l4 .l4hd > div{ min-width:0; }
-  .hw-l4 h3{ font-style:italic; font-weight:400; font-size:34px;
-    line-height:1.14; margin:9px 0 0; letter-spacing:-.005em; }
-  .hw-l4 .l4go{ flex:none; width:34px; height:34px; border-radius:50%;
-    border:1px solid var(--au-line-2,rgba(255,255,255,.1)); display:grid; place-items:center;
-    font-size:12px; color:var(--au-dim,rgba(245,242,236,.56));
-    transition:.28s cubic-bezier(.16,1,.3,1); }
-  a.hw-l4:hover .l4go{ border-color:rgba(var(--c),.6); color:rgb(var(--c)); transform:translate(2px,-2px); }
-  .hw-l4 .l4t{ margin:12px 0 0; flex:0 0 auto; font-size:13.5px; line-height:1.55; }
-
-  /* ⭐ Η ΜΠΑΡΑ ΕΓΙΝΕ ΚΟΜΜΑΤΙΑ. Μία παυλίτσα ανά κομμάτι ύλης, αναμμένη όταν
-     ΕΛΗΞΕ — δηλαδή μετράει ΤΟ ΧΡΕΟΣ, στο χρώμα του χρέους, που είναι ό,τι
-     λέει και η ταινία από πάνω. Ένα συνεχές ποσοστό έκρυβε πόσα ΕΙΝΑΙ.
-     ⛔ Δεν ζωγραφίζεται καθόλου χωρίς κομμάτια: μια άδεια μπάρα διαβάζεται
-     0%, δηλαδή μέτρηση που δεν έγινε (σταθ. 33). */
-  .hw-l4 .l4dash{ display:flex; gap:4px; margin-top:auto; padding-top:26px; }
-  .hw-l4 .l4dash i{ flex:1 1 0; min-width:0; height:2px; border-radius:2px;
-    background:rgba(255,255,255,.11); }
-  .hw-l4 .l4dash i.on{ background:rgb(var(--hw-late)); }
-
-  .hw-l4 .l4rows{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px;
-    border-top:1px solid var(--au-line,rgba(255,255,255,.06)); margin-top:18px; padding-top:16px; }
-  .hw-l4 .l4r{ display:flex; flex-direction:column; gap:6px; justify-content:flex-start;
-    font:inherit; color:inherit; padding:0; min-width:0; }
-  .hw-l4 .l4r > span{ font:400 10px/1.2 var(--au-sans,-apple-system,sans-serif);
-    letter-spacing:.01em; text-transform:none; color:var(--au-faint,rgba(245,242,236,.3)); }
-  .hw-l4 .l4r b{ font:500 13px/1.2 var(--au-mono,ui-monospace,monospace);
-    color:var(--au-ivory,#F5F2EC); font-variant-numeric:tabular-nums; }
-  .hw-l4 .l4r b.late{ color:rgb(var(--hw-late)); }
-  .hw-l4 .l4in .l4note{ margin-top:auto; padding-top:18px; border-top:0; }
-  .hw-l4.soon .hw-face{ opacity:.5; }
-
-  /* ── ⑩ ΟΙ ΦΑΡΔΙΕΣ ΚΑΡΤΕΣ ΒΑΖΟΥΝ ΤΟ ΠΡΟΣΩΠΟ ΑΡΙΣΤΕΡΑ ─────────────
-     ⚠️ Το `wide` ΔΕΝ σημαίνει πια «μόνη της στη σειρά» — σημαίνει «η κάρτα
-     πήρε παραπάνω από μία στήλη», που είναι ΥΠΟΛΟΓΙΣΜΕΝΟ στη JS από το
-     άνοιγμα της ομάδας. Ένα πρόσωπο 124px ύψους πάνω από μια κάρτα 540px
-     πλάτους διαβάζεται λωρίδα, όχι απόσπασμα. */
-  .hw-l4.wide{ flex-direction:row; align-items:stretch; }
-  .hw-l4.wide .hw-face{ flex:none; width:190px; height:auto; margin:16px 0 16px 16px; }
-  .hw-l4.wide .hw-face.is-num{ flex-direction:column; align-items:flex-start;
-    justify-content:center; gap:6px; padding:0 20px; }
-  .hw-l4.wide .hw-face.is-num span{ text-align:left; max-width:none; }
-  .hw-l4.wide .l4in{ flex:1 1 auto; min-width:0; }
-
-  /* ── ⑪ Η ΕΠΟΜΕΝΗ ΜΕΡΑ ΣΤΟ ΦΡΟΝΤΙΣΤΗΡΙΟ ──────────────────────────
-     ⭐⭐ ΔΕΝ ΕΙΝΑΙ ΤΟ ΠΡΟΓΡΑΜΜΑ ΞΑΝΑ. Το `#programma` είναι ΠΙΝΑΚΑΣ 7 ημερών
-     («υπάρχει για να το κοιτάς»)· αυτό εδώ απαντάει ΜΙΑ ερώτηση — «τι θα με
-     ρωτήσουν την επόμενη φορά που θα πάω» — και κάθε γραμμή του έχει κύκλο
-     που τσεκάρεται. Πράξη, όχι θέαμα, άρα περνάει τον κανόνα του ξακρίσματος. */
-  .ks-slots{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:15px; margin-top:24px; }
-  .ks-slot{ border:1px solid var(--au-line,rgba(255,255,255,.06)); border-radius:14px;
-    padding:17px 19px 18px; background:linear-gradient(180deg,rgba(255,255,255,.028),rgba(255,255,255,.006));
-    min-width:0; }
-  .ks-sthd{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
-  .ks-stat{ font:400 17px/1 var(--au-mono,ui-monospace,monospace); letter-spacing:.02em;
-    color:var(--au-ivory,#F5F2EC); font-variant-numeric:tabular-nums; }
-  .ks-stsub{ display:inline-flex; align-items:center; gap:7px; min-width:0;
-    font:400 10.5px/1.3 var(--au-sans,-apple-system,sans-serif);
-    color:var(--au-dim,rgba(245,242,236,.56)); text-align:right; }
+  /* ── ⑫ Η ΕΠΟΜΕΝΗ ΜΕΡΑ ΣΤΟ ΦΡΟΝΤΙΣΤΗΡΙΟ ──────────────────────────
+     ⭐ ΠΡΑΞΗ, ΟΧΙ ΘΕΑΜΑ: κάθε γραμμή έχει τον ΙΔΙΟ κύκλο `hw-ck` + `data-done`
+     με τη λίστα των εργασιών (ίδιος handler, σταθ. 15). Μία γραμμή ανά ώρα:
+     ώρα αριστερά, μάθημα + ό,τι χρωστάς δεξιά. */
+  .ks-day .ks-sh{ display:block; margin:0; }
+  .ks-day .ks-sh h2{ font-size:32px; line-height:1.25; margin-top:14px; }
+  .ks-slots{ margin-top:20px; border-top:1px solid var(--ks-line); }
+  .ks-slot{ display:grid; grid-template-columns:76px minmax(0,1fr); align-items:start;
+    padding:16px 0 17px; border-bottom:1px solid var(--ks-line); min-width:0; }
+  .ks-sthd{ display:contents; }
+  .ks-stat{ grid-column:1; grid-row:1 / span 30; padding-top:2px;
+    font:400 13px/1.3 var(--au-mono,ui-monospace,monospace); letter-spacing:.02em;
+    color:var(--ks-ivory); font-variant-numeric:tabular-nums; }
+  .ks-stsub{ grid-column:2; display:inline-flex; align-items:center; gap:9px; min-width:0;
+    font-size:14px; line-height:1.4; color:var(--ks-ivory); }
   .ks-stsub i{ width:5px; height:5px; border-radius:50%; background:rgb(var(--hw-c)); flex:none; }
-  .ks-strow{ display:flex; align-items:flex-start; gap:11px; margin-top:13px; }
-  .ks-strow + .ks-strow{ margin-top:10px; }
-  .ks-sttxt{ min-width:0; font-size:13px; line-height:1.45;
-    color:var(--au-ivory,#F5F2EC); overflow-wrap:anywhere; }
-  .ks-strow.is-done .ks-sttxt{ color:var(--au-faint,rgba(245,242,236,.3)); text-decoration:line-through; }
-  /* ⚠️ Ο ΓΕΜΑΤΟΣ ΚΥΚΛΟΣ ΖΕΙ ΣΕ `.hw-task.hw-done .hw-ck::after` — δηλαδή ο
-     ΙΔΙΟΣ κύκλος εδώ θα γύριζε χωρίς να γεμίζει ποτέ. Ένα κουμπί που δέχεται
-     το πάτημα και δεν αλλάζει όψη είναι σιωπηλό-άδειο σε μορφή χειρονομίας. */
+  .ks-strow{ grid-column:2; display:flex; align-items:center; gap:11px; margin-top:10px; min-width:0; }
+  .ks-sttxt{ min-width:0; font-size:14px; line-height:1.45; color:var(--ks-ivory);
+    overflow-wrap:anywhere; }
+  .ks-strow.is-done .ks-sttxt{ color:var(--ks-faint); text-decoration:line-through; }
+  /* ⚠️ Ο ΓΕΜΑΤΟΣ ΚΥΚΛΟΣ ΖΕΙ ΣΕ `.hw-task.hw-done .hw-ck::after` — χωρίς αυτό ο
+     κύκλος εδώ θα γύριζε χωρίς να γεμίζει ποτέ (σιωπηλό-άδειο σε χειρονομία). */
   .ks-strow.is-done .hw-ck::after{ opacity:1; transform:scale(1); }
-  /* ⚠️ ΤΡΕΙΣ ΚΑΤΑΣΤΑΣΕΙΣ, ΤΡΕΙΣ ΠΡΟΤΑΣΕΙΣ (σταθ. 10/33): «δεν σου έβαλαν
-     τίποτα» ≠ «δεν το έγραψες» ≠ «δεν ξέρω τη μέρα». */
-  .ks-stnone{ margin-top:13px; font-size:12.5px; line-height:1.45;
-    color:var(--au-faint,rgba(245,242,236,.3)); }
-
-  .ks-late{ display:flex; align-items:center; gap:16px; margin-top:13px;
-    border:1px dashed rgba(var(--hw-late),.40); border-radius:12px; padding:12px 17px;
+  /* ΤΡΕΙΣ ΚΑΤΑΣΤΑΣΕΙΣ, ΤΡΕΙΣ ΠΡΟΤΑΣΕΙΣ (σταθ. 10/33). Διαβάζεται → --ks-dim. */
+  .ks-stnone{ grid-column:2; margin-top:6px; font-size:13.5px; line-height:1.45;
+    color:var(--ks-dim); }
+  .ks-late{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin-top:12px;
+    border:1px dashed rgba(var(--hw-late),.40); border-radius:12px; padding:11px 14px;
     background:rgba(var(--hw-late),.045); }
   .ks-late + .ks-late{ margin-top:8px; }
   .ks-lk{ flex:none; font:400 9px/1 var(--au-mono,ui-monospace,monospace); letter-spacing:.2em;
     text-transform:uppercase; color:rgb(var(--hw-late)); }
-  .ks-lt{ min-width:0; font-size:13px; line-height:1.4; color:var(--au-ivory,#F5F2EC); }
-  .ks-ls{ margin-left:auto; flex:none; display:inline-flex; align-items:center; gap:8px;
-    font:400 10px/1 var(--au-mono,ui-monospace,monospace); letter-spacing:.1em;
-    text-transform:none; color:var(--au-faint,rgba(245,242,236,.3)); white-space:nowrap; }
+  .ks-lt{ min-width:0; flex:1 1 100%; font-size:13.5px; line-height:1.4; color:var(--ks-ivory); }
+  .ks-ls{ display:inline-flex; align-items:center; gap:8px;
+    font:400 10px/1.2 var(--au-mono,ui-monospace,monospace); letter-spacing:.1em;
+    color:var(--ks-dim); }
   .ks-ls i{ width:5px; height:5px; border-radius:50%; background:rgb(var(--hw-c)); flex:none; }
+  .ks-more{ display:flex; align-items:center; gap:10px; margin-top:20px; text-decoration:none;
+    font-size:14px; color:var(--ks-soft); transition:color .2s; }
+  .ks-more:hover{ color:var(--ks-ivory); }
+  .ks-more b{ margin-left:auto; font:400 11.5px/1 var(--au-mono,ui-monospace,monospace);
+    color:var(--ks-dim); }
 
-  /* ── ⑫ ΓΙΑΤΙ ΤΟ ΚΑΝΕΙΣ ──────────────────────────────────────────
-     ⛔ ΨΥΧΗ, ΠΟΤΕ ΔΕΔΟΜΕΝΑ (ο ίδιος κανόνας με το παλιό `.hw-gut`). Οι δύο
-     εικόνες είναι ΔΙΚΕΣ ΤΟΥ και ήδη στη σελίδα — καμία νέα λήψη. */
-  .ks-mood{ grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:end;
-    gap:26px; margin:74px 0 30px; }
-  .ks-moodk .ks-k{ display:block; }
-  .ks-moodk p{ font-family:var(--hw-gr); font-style:italic; font-size:17px; line-height:1.4;
-    margin-top:9px; color:var(--au-dim,rgba(245,242,236,.56)); }
-  .ks-moodp{ display:flex; gap:15px; justify-content:center; }
-  .ks-moodp img{ display:block; width:283px; height:150px; object-fit:cover; border-radius:3px; }
-  .ks-moodp img + img{ filter:saturate(.72); }
+  /* ── ⑬ MOOD — ΓΙΑΤΙ ΤΟ ΚΑΝΕΙΣ ───────────────────────────────────
+     ⛔ ΨΥΧΗ, ΠΟΤΕ ΔΕΔΟΜΕΝΑ, ΚΑΙ ΠΑΝΤΑ ΤΕΛΕΥΤΑΙΑ (§① 7). Οι εικόνες είναι ΔΙΚΕΣ
+     ΤΟΥ, ήδη στο repo. Το «consistency» είναι το κείμενο της `hw-consistency.jpg`,
+     στοιχειοθετημένο ώστε να διαβάζεται σε σκούρο φόντο. */
+  .ks-mood{ grid-template-columns:minmax(0,1.41fr) minmax(0,1fr); gap:15px;
+    margin:104px 0 40px; padding-top:30px; border-top:1px solid var(--ks-line); }
+  .ks-moodk{ grid-column:1 / -1; display:flex; align-items:baseline;
+    justify-content:space-between; gap:20px; margin-bottom:20px; }
+  .ks-moodk p{ font-family:var(--hw-gr); font-style:italic; font-size:21px; line-height:1.3;
+    color:var(--ks-dim); }
+  .ks-dream{ position:relative; margin:0; height:420px; min-width:0; overflow:hidden;
+    border-radius:16px; border:1px solid var(--ks-line); background:#0c0c0b; }
+  .ks-dream img{ display:block; width:100%; height:100%; object-fit:cover;
+    object-position:50% 56%; filter:grayscale(1) brightness(.6) contrast(1.06); }
+  .ks-dream::after{ content:''; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(200deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.55)); }
+  .ks-dream figcaption{ position:absolute; z-index:1; left:36px; right:36px; bottom:32px; }
+  .ks-dream .ks-k{ color:rgba(238,233,223,.7); }
+  .ks-dream .ks-lead{ font-family:var(--au-serif,"Times New Roman",serif); font-style:italic;
+    font-size:52px; line-height:1.02; letter-spacing:-.012em; margin-top:12px;
+    color:var(--ks-ivory); max-width:540px; }
+  .ks-cons{ display:flex; flex-direction:column; min-width:0; border:1px solid var(--ks-line);
+    border-radius:16px; background:var(--ks-card); padding:34px 35px 30px; }
+  .ks-cons .ks-cw{ font-family:var(--au-serif,"Times New Roman",serif); font-weight:400;
+    font-size:64px; line-height:1; letter-spacing:-.01em; color:var(--ks-ivory); }
+  .ks-cp{ margin-top:16px; padding-bottom:20px; border-bottom:1px solid var(--ks-line);
+    font:400 12px/1.3 var(--au-mono,ui-monospace,monospace); color:var(--ks-dim); }
+  .ks-cp span{ color:var(--ks-soft); margin-right:6px; }
+  .ks-cp i{ font-family:var(--au-serif,"Times New Roman",serif); font-size:17px;
+    color:var(--ks-soft); margin-left:4px; }
+  .ks-ct{ margin-top:22px; max-width:60ch; font-size:15.5px; line-height:1.72;
+    color:var(--ks-soft); }
+  .ks-who{ margin-top:auto; padding-top:20px; display:flex; align-items:center; gap:14px;
+    border-top:1px solid var(--ks-line); }
+  .ks-cons .ks-ct{ margin-bottom:28px; }
+  .ks-who img{ width:46px; height:46px; border-radius:50%; object-fit:cover;
+    object-position:50% 20%; flex:none; border:1px solid var(--ks-line2); }
+  .ks-who b{ display:block; font-weight:500; font-size:15px; color:var(--ks-ivory); }
+  .ks-who span{ display:block; margin-top:4px; font:400 9.5px/1.2 var(--au-mono,ui-monospace,monospace);
+    letter-spacing:.24em; text-transform:uppercase; color:var(--ks-faint); }
 
-  /* ── ⑬ ΤΟ ΚΙΝΗΤΟ ΜΑΖΕΥΕΙ, ΔΕΝ ΞΑΝΑΣΧΕΔΙΑΖΕΙ ─────────────────────
-     ⛔⛔ ΟΛΑ ΣΕ `max-width`. Ένα `min-width` μετράει το VIEWPORT ενώ η στήλη
-     ζει μέσα σε γονέα — είναι η ανάποδη θραύση της σταθ. 51, και η πλήρης
-     όψη γράφεται ΠΡΩΤΑ. */
+  /* ── ⑭ ΤΟ ΚΙΝΗΤΟ ΜΑΖΕΥΕΙ, ΔΕΝ ΞΑΝΑΣΧΕΔΙΑΖΕΙ ─────────────────────
+     ⛔⛔ ΟΛΑ ΣΕ `max-width`. Σκάλα: 1240 (λιγότερος αέρας) · 1040 (η πλαϊνή
+     πέφτει ΚΑΤΩ από την κύρια, σε δύο κάρτες δίπλα-δίπλα) · 860 (το MOOD σε
+     μία στήλη) · 760 (οι κάρτες σε μία στήλη, τα μισά των Αρχαίων το ένα κάτω
+     από το άλλο) · 600 (κάτω όριο 11px για κείμενο στο κινητό) · 560. */
+  @media (max-width:1240px){
+    body:not(.hw-door) .hw-wrap{ padding:48px 32px 0; column-gap:40px;
+      grid-template-columns:minmax(0,1fr) 284px; }
+    #hwL4Grid .hw-l4 h3, #hwL4Grid .l4gn{ font-size:40px; }
+  }
   @media (max-width:1040px){
-    #hwL4Grid{ grid-template-columns:repeat(2,minmax(0,1fr)); }
-    .hw-l4.wide{ flex-direction:column; min-height:0; }
-    .hw-l4.wide .hw-face{ width:auto; height:152px; margin:16px 16px 0; }
-    .hw-l4.wide .hw-face.is-num{ flex-direction:row; align-items:center;
-      justify-content:space-between; padding:0 20px; }
-    .hw-l4.wide .hw-face.is-num span{ text-align:right; max-width:76px; }
-    /* ⚠️ Το άνοιγμα το γράφει η JS ως inline style· εδώ ΠΡΕΠΕΙ να ακυρωθεί,
-       αλλιώς ένα `span 3` σε πλέγμα 2 στηλών ξεχειλίζει. */
-    #hwL4Grid > .hw-l4g{ grid-column:1 / -1 !important; }
-    .hw-l4grid{ grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
-    .ks-slots{ grid-template-columns:1fr; }
-    .ks-strip{ grid-template-columns:1fr; }
-    .ks-cell + .ks-cell{ border-left:0; border-top:1px solid var(--au-line,rgba(255,255,255,.06)); }
+    body:not(.hw-door) .hw-wrap{ grid-template-columns:minmax(0,1fr);
+      grid-template-rows:none; grid-template-areas:"mast" "less" "side" "mood"; }
+    body:not(.hw-door) .ks-side{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+      align-items:start; gap:16px; margin-top:44px; }
   }
   @media (max-width:860px){
-    .ks-mood{ grid-template-columns:1fr; align-items:start; gap:18px; margin-top:44px; }
-    .ks-moodp{ justify-content:flex-start; }
-    .ks-moodp img{ width:calc(50% - 8px); height:auto; aspect-ratio:283/150; }
+    .ks-mood{ grid-template-columns:minmax(0,1fr); margin-top:72px; }
+    .ks-dream{ height:360px; }
   }
   @media (max-width:760px){
-    .ks-mast{ grid-template-columns:auto minmax(0,1fr); gap:0 18px; padding:26px 0 22px; }
-    .ks-por{ width:54px; height:54px; margin-top:8px; }
-    .ks-cd{ grid-column:1 / -1; text-align:left; padding-top:20px; display:flex;
-      align-items:baseline; gap:14px; }
-    .ks-cdn{ margin-top:0; }
-    .ks-cdn b{ font-size:32px; }
-    .hw-l4.wide{ flex-direction:column; }
-    .hw-l4.wide .hw-face{ width:auto; height:124px; margin:14px 14px 0; }
-    .hw-l4.wide .hw-face.is-num{ flex-direction:row; align-items:center;
-      justify-content:space-between; padding:0 18px; }
-    .hw-l4grid{ grid-template-columns:1fr !important; }
-    .hw-l4, .hw-l4.wide{ min-height:0; }
-    .ks-sh{ flex-wrap:wrap; gap:10px 16px; margin-top:40px; }
-    .ks-sh h2{ font-size:28px; }
-    .ks-more{ margin-left:0; }
-    .ks-late{ flex-wrap:wrap; gap:8px 14px; }
-    .ks-ls{ margin-left:0; }
+    body:not(.hw-door) .hw-wrap{ padding:28px 18px 0;
+      grid-template-areas:"nav" "mast" "less" "side" "mood"; }
+    body:not(.hw-door) .hw-nav{ grid-area:nav; justify-self:end; margin:0 0 18px; }
+    body:not(.hw-door) .hw-nav a{ padding:12px 0 13px; }
+    .ks-mast h1{ max-width:none; }
+    .hw-lessons4 .ks-sh{ flex-wrap:wrap; gap:12px 18px; margin-top:36px; }
+    .ks-legend{ margin-left:0; flex-basis:100%; gap:16px; }
+    #hwL4Grid .l4lane{ flex-direction:column; }
+    #hwL4Grid .l4lane > .hw-l4g > .hw-l4,
+    #hwL4Grid .hw-l4g.is-shared{ flex:none; }
+    #hwL4Grid .is-shared > .hw-l4grid{ grid-auto-flow:row; }
+    #hwL4Grid a.hw-l4.half{ padding:0; }
+    #hwL4Grid a.hw-l4.half + a.hw-l4.half{ padding:22px 0 0; margin-top:22px;
+      border-left:0; border-top:1px solid var(--ks-line); }
+    body:not(.hw-door) .ks-side{ grid-template-columns:minmax(0,1fr); }
   }
-  /* ⚠️ 760, ΟΧΙ 620 — ΜΕΤΡΗΜΕΝΟ: στα 640 το «Λατινικά» κοβόταν ακόμη. Ένα
-     breakpoint που «φαίνεται λογικό» δεν είναι μέτρηση. */
-  @media (max-width:760px){
-    .ks-wk{ display:grid; grid-template-columns:1fr 1fr; gap:9px 18px; }
-    .ks-wk .wk-c{ padding-right:0; }
+  @media (max-width:600px){
+    body:not(.hw-door) .hw-brand{ display:none; }
+    .ks-cdk, .ks-k, .ks-shs, .ks-legend, .ks-lk, .ks-who span,
+    #hwL4Grid .l4w, #hwL4Grid .l4gx, #hwL4Grid .l4fu{ font-size:11px; letter-spacing:.14em; }
+    #hwL4Grid .l4fc, .ks-ls{ font-size:11.5px; }
+    .ks-cp{ font-size:11.5px; }
   }
   @media (max-width:560px){
-    .ks-mast h1{ font-size:40px; }
-    .ks-big b{ font-size:42px; }
-    .hw-l4 h3{ font-size:23px; }
-    .ks-wk > span{ font-size:8.5px; letter-spacing:.08em; }
-    .ks-wk .wk-c{ padding-right:6px; }
+    .ks-mast h1{ font-size:48px; }
+    .ks-sh h2{ font-size:30px; }
+    .ks-day .ks-sh h2{ font-size:28px; }
+    .ks-cdn b{ font-size:68px; }
+    .ks-big b{ font-size:52px; }
+    #hwL4Grid .hw-l4g.is-shared,
+    #hwL4Grid .l4lane > .hw-l4g > .hw-l4{ padding:22px 20px 20px; }
+    #hwL4Grid .hw-l4 h3, #hwL4Grid .l4gn{ font-size:36px; }
+    #hwL4Grid .half h3{ font-size:27px; }
+    .ks-dream{ height:300px; }
+    .ks-dream figcaption{ left:22px; right:22px; bottom:22px; }
+    .ks-dream .ks-lead{ font-size:34px; }
+    .ks-cons{ padding:26px 22px 24px; }
+    .ks-cons .ks-cw{ font-size:48px; }
+    .ks-pan, body:not(.hw-door) .ks-day{ padding:24px 22px 22px; }
   }
 
 </style>
@@ -1742,7 +1774,7 @@
          γράφεται εδώ γιατί ΚΑΘΕ αριθμός αυτής της σελίδας εξαρτάται από
          αυτήν — η προθεσμία, το «μεθαύριο», το τι έληξε. Ένα χρέος χωρίς
          σημερινή ημερομηνία είναι ισχυρισμός χωρίς σημείο αναφοράς. -->
-    <span class="hw-brand">MÉTRON · <b>School Studies</b><span class="ks-crumb" id="ksCrumb"></span></span>
+    <span class="hw-brand">MÉTRON<span class="hw-bss"> · <b>School Studies</b></span><span class="ks-crumb" id="ksCrumb"></span></span>
     <a href="#kentro"    data-room="">Κέντρο</a>
     <!-- ⚠️ Ο ΜΕΤΡΗΤΗΣ ΕΙΝΑΙ ΜΕΡΟΣ ΤΗΣ ΚΑΡΤΕΛΑΣ, ΟΧΙ ΔΙΑΚΟΣΜΗΣΗ: είναι η μόνη
          ένδειξη στην αρχική οθόνη ότι πίσω από αυτή τη λέξη υπάρχει χρέος. -->
@@ -1797,42 +1829,42 @@
            ⛔ ΚΑΝΕΝΑ `data-rise` ΚΑΙ ΚΑΝΕΝΑΣ ΑΥΤΟΜΑΤΟΣ ΕΠΙΛΟΓΕΑΣ: μπαίνει και
            βγαίνει από πόρτες με `display:none`, και ό,τι γεννιέται
            `opacity:0` πίσω από πόρτα μπορεί να μείνει αόρατο (σταθ. 39). -->
+      <!-- ⭐⭐ als-v789 · ΤΟ ΚΕΝΤΡΟ ΕΓΙΝΕ ΔΥΟ ΣΤΗΛΕΣ — δική του εικόνα, 29/11/26
+           (`design-mockups/school-studies-png/target.png`). Ο τίτλος μόνος του,
+           οι καρτέλες δίπλα του (το `hw-nav` κάθεται στο ίδιο κελί του πλέγματος),
+           και τα νούμερα σε ΠΛΑΪΝΗ ΣΤΗΛΗ: Πανελλήνιες + χρέος + η επόμενη μέρα.
+           ⛔ ΚΑΝΕΝΑ id ΔΕΝ ΑΛΛΑΞΕ: `ksDays` · `ksBig` · `ksLate` · `ksLateU` ·
+           `ksDay*` γράφονται από τον ΙΔΙΟ `renderKentro()`. Το πορτρέτο και το
+           «Dream big» μετακόμισαν στο MOOD (κάτω), δεν χάθηκαν.
+           ⛔ ΚΑΝΕΝΑ `data-rise` εδώ (σταθ. 39). -->
       <header class="ks-mast">
-        <div class="ks-por" aria-hidden="true">
-          <img src="hw-cover.jpg" alt="" width="200" height="200" decoding="async">
-        </div>
-        <div class="ks-ttl">
-          <h1>School Studies</h1>
-          <p class="ks-lead">Dream big, study hard, make it happen.</p>
-        </div>
-        <!-- ⚠️ Η ΗΜΕΡΟΜΗΝΙΑ ΤΩΝ ΠΑΝΕΛΛΗΝΙΩΝ ΕΙΝΑΙ ΔΗΛΩΜΕΝΗ ΣΤΑΘΕΡΑ (`PAN_DK`),
-             ΟΧΙ ΜΑΝΤΕΨΙΑ ΜΕΣΑ ΣΕ ΖΩΓΡΑΦΙΚΗ. Όσο δεν υπάρχει αριθμός, γράφει
-             «—» και ΟΧΙ μηδέν: «δεν ξέρω» ≠ «σήμερα» (σταθ. 10/33). -->
-        <div class="ks-cd">
-          <div class="ks-cdk">Πανελλήνιες</div>
-          <div class="ks-cdn"><b id="ksDays">—</b><span id="ksDaysU">μέρες</span></div>
-        </div>
+        <h1>School <i>Studies</i></h1>
       </header>
 
-      <!-- ══ Η ΤΑΙΝΙΑ ΤΩΝ ΜΕΤΡΗΣΕΩΝ · als-v580 ═════════════════════════
-           Δύο κελιά, δύο ερωτήσεις: ΠΟΣΟ χρωστάς τώρα, και ΠΟΥ αξίζει να το
-           πληρώσεις. Και τα δύο βγαίνουν από υπολογισμούς που ΗΔΗ υπήρχαν
-           (`ladders()` και `examWeights()`) — ποτέ δεύτερη μέτρηση που μπορεί
-           να διαφωνήσει με την πρώτη (σταθ. 15). -->
-      <div class="ks-strip">
-        <div class="ks-cell">
-          <div class="ks-k">Χρωστάς τώρα</div>
-          <div class="ks-big" id="ksBig"><b id="ksLate">—</b><span id="ksLateU"></span></div>
-        </div>
-        <div class="ks-cell">
-          <div class="ks-ch">
-            <span class="ks-k">Πώς μοιράζονται τα μόρια</span>
-            <span class="ks-k" id="ksPieces"></span>
+      <aside class="ks-side" aria-label="Πανελλήνιες και η επόμενη μέρα">
+        <!-- ⚠️ Η ΗΜΕΡΟΜΗΝΙΑ ΤΩΝ ΠΑΝΕΛΛΗΝΙΩΝ ΕΙΝΑΙ ΔΗΛΩΜΕΝΗ ΣΤΑΘΕΡΑ (`PAN_DK`).
+             Όσο δεν υπάρχει αριθμός γράφει «—», ΠΟΤΕ μηδέν (σταθ. 10/33). -->
+        <div class="ks-pan">
+          <div class="ks-cd">
+            <div class="ks-cdk">Πανελλήνιες</div>
+            <div class="ks-cdn"><b id="ksDays">—</b><span id="ksDaysU">μέρες</span></div>
           </div>
-          <div class="ks-w" id="ksW" aria-hidden="true"></div>
-          <div class="ks-wk" id="ksWk"></div>
+          <div class="ks-cell">
+            <div class="ks-k">Χρωστάς τώρα</div>
+            <div class="ks-big" id="ksBig"><b id="ksLate">—</b><span id="ksLateU"></span></div>
+            <div class="ks-bar" id="ksBar" hidden aria-hidden="true"><i id="ksBarI"></i></div>
+          </div>
         </div>
-      </div>
+      <section class="ks-day" id="ksDay">
+        <div class="ks-sh">
+          <span class="ks-shs" id="ksDayS"></span>
+          <h2 id="ksDayN">—</h2>
+        </div>
+        <div class="ks-slots" id="ksSlots"></div>
+        <div id="ksLates"></div>
+        <a class="ks-more" href="ergasies.html">Όλες οι εργασίες<b id="ksMoreN"></b><span aria-hidden="true">→</span></a>
+      </section>
+      </aside>
 
       <header class="hw-hero hw-mast">
         <!-- Η σφραγίδα κάθεται ΠΑΝΩ στην κουβέρτα, όπως το «WORK ON YOU, FOR
@@ -2076,7 +2108,14 @@
       <section class="hw-lessons4" id="hwLessons4">
         <div class="ks-sh">
           <h2>Τα μαθήματά μου</h2>
-          <span class="ks-shs" id="hwL4S"></span>
+          <!-- Ο μετρητής ΜΕΝΕΙ (τον γράφει το `l4Summary()`)· στην εικόνα της
+               als-v789 δεν φαίνεται, άρα ζει για τον αναγνώστη οθόνης. -->
+          <span class="ks-shs ks-sr" id="hwL4S"></span>
+          <span class="ks-legend" aria-hidden="true">
+            <span><i class="lg-late"></i>Έληξε</span>
+            <span><i class="lg-fr"><b style="--hw-c:var(--hw-arx)"></b><b style="--hw-c:var(--hw-ekt)"></b><b style="--hw-c:var(--hw-ist)"></b><b style="--hw-c:var(--hw-lat)"></b></i>Φρέσκο</span>
+            <span><i class="lg-no"></i>Όχι ακόμα</span>
+          </span>
         </div>
         <div id="hwL4Grid"></div>
       </section>
@@ -2091,15 +2130,7 @@
            handler (`wireTaskActs` → `toggleDone`) με τη λίστα των εργασιών.
            Δεύτερη υλοποίηση θα ήταν δεύτερη συμπεριφορά με καθυστέρηση
            (σταθ. 15). -->
-      <section class="ks-day" id="ksDay">
-        <div class="ks-sh">
-          <h2 id="ksDayN">—</h2>
-          <span class="ks-shs" id="ksDayS"></span>
-          <a class="ks-more" href="ergasies.html">Όλες οι εργασίες<b id="ksMoreN"></b><span aria-hidden="true">→</span></a>
-        </div>
-        <div class="ks-slots" id="ksSlots"></div>
-        <div id="ksLates"></div>
-      </section>
+      <!-- ⭐ als-v789 · Η ΕΠΟΜΕΝΗ ΜΕΡΑ ΖΕΙ ΤΩΡΑ ΣΤΗΝ ΠΛΑΪΝΗ ΣΤΗΛΗ (`.ks-side`). -->
 
       <!-- ══ ΓΙΑΤΙ ΤΟ ΚΑΝΕΙΣ · als-v580 ═══════════════════════════════
            Οι δύο εικόνες ήταν ΗΔΗ στη σελίδα, στα περιθώρια (`.hw-gut`), και
@@ -2111,11 +2142,26 @@
           <span class="ks-k">Mood</span>
           <p>Γιατί το κάνεις.</p>
         </div>
-        <div class="ks-moodp" aria-hidden="true">
-          <img src="hw-consistency.jpg" alt="" width="699" height="465" loading="lazy" decoding="async">
-          <img src="hw-side.jpg" alt="" width="735" height="912" loading="lazy" decoding="async">
+        <!-- ⭐ als-v789 · ΟΙ ΙΔΙΕΣ ΕΙΚΟΝΕΣ ΤΟΥ REPO, καμία νέα λήψη: η
+             `hw-side.jpg` μεγάλη και ασπρόμαυρη με το «Dream big» πάνω της, και
+             το κείμενο της `hw-consistency.jpg` στοιχειοθετημένο (η ίδια λέξη,
+             ο ίδιος ορισμός) με το πορτρέτο `hw-cover.jpg` στην υπογραφή. -->
+        <figure class="ks-dream">
+          <img src="hw-side.jpg" alt="" width="451" height="560" loading="lazy" decoding="async">
+          <figcaption>
+            <span class="ks-k">Το σχέδιο</span>
+            <p class="ks-lead" lang="en">Dream big, study hard, make it happen.</p>
+          </figcaption>
+        </figure>
+        <div class="ks-cons" lang="en">
+          <p class="ks-cw">consistency</p>
+          <p class="ks-cp"><span>[kuhn-sis-tuhn-see]</span> noun <i>English</i></p>
+          <p class="ks-ct">Consistency is the superpower that turns average into extraordinary. It's the foundation of success and the key to unlocking your potential. Keep showing up, keep pushing forward, and watch your dreams become reality.</p>
+          <div class="ks-who" lang="el">
+            <img src="hw-cover.jpg" alt="" width="200" height="200" loading="lazy" decoding="async">
+            <div><b id="ksWho"></b><span>Γ΄ Λυκείου</span></div>
+          </div>
         </div>
-        <div></div>
       </div>
 
       <!-- ══ ΤΟ ΠΡΟΓΡΑΜΜΑ · als-v485 ═══════════════════════════════
@@ -3921,6 +3967,17 @@
     var e = (SUBJ[subs[0]] || {}).exam;
     return !!e && subs.every(function(s){ return (SUBJ[s] || {}).exam === e; });
   }
+  /* ⭐ als-v789 · Το όνομα του ΓΡΑΠΤΟΥ και το όνομα του ΜΙΣΟΥ βγαίνουν από
+     την ΙΔΙΑ ετικέτα του SUBJ («Αρχαία · γνωστό»), ποτέ από αντίγραφο εδώ. */
+  function l4Exam(sub){
+    var lbl = String((SUBJ[sub] || {}).label || ''), i = lbl.indexOf('·');
+    return (i >= 0 ? lbl.slice(0, i) : lbl).trim();
+  }
+  function l4Half(sub){
+    var lbl = String((SUBJ[sub] || {}).label || ''), i = lbl.indexOf('·');
+    var t = (i >= 0 ? lbl.slice(i + 1) : lbl).trim();
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
   function l4Kicker(sub){
     var lbl = String((SUBJ[sub] || {}).label || '');
     var i = lbl.indexOf('·');
@@ -4498,21 +4555,21 @@
       cur.push({ g:g, w:w }); used += w;
     });
     if (cur.length) lanes.push(cur);
-    lanes.forEach(function(r){
-      var sum = 0; r.forEach(function(x){ sum += x.w; });
-      if (sum < COLS) r[r.length - 1].w += (COLS - sum);
-    });
 
+    /* ⭐⭐ als-v789 · ΚΑΘΕ ΣΕΙΡΑ ΕΙΝΑΙ ΜΙΑ ΛΩΡΙΔΑ (`.l4lane`), ΟΧΙ ΑΝΟΙΓΜΑ ΣΕ
+       ΠΛΕΓΜΑ 3 ΣΤΗΛΩΝ. Δική του εικόνα, 29/11: τα Αρχαία είναι ΜΙΑ κάρτα με
+       δύο μισά (ένα γραπτό), η Έκθεση δίπλα, και τα δύο εικοσάρια μισό-μισό.
+       Το σπάσιμο σε σειρές μένει ΙΔΙΟ (COLS) — άλλαξε μόνο πώς στέκονται.
+       ⚠️ Η ομάδα με ΚΟΙΝΟ γραπτό (`l4SharedExam`) γίνεται ΜΙΑ κάρτα και
+       φαρδαίνει 0.4 ανά επιπλέον μισό· κάθε άλλη ομάδα είναι `display:contents`
+       και οι κάρτες της στέκονται μόνες τους, ίσες. */
     lanes.forEach(function(r){
+      html += '<div class="l4lane">';
       r.forEach(function(x){
         var g = x.g, shared = l4SharedExam(g.subs), n = g.subs.length;
-        /* ⚠️ «ΦΑΡΔΙΑ» ΣΗΜΑΙΝΕΙ ΤΩΡΑ «ΠΗΡΕ ΠΑΡΑΠΑΝΩ ΑΠΟ ΜΙΑ ΣΤΗΛΗ», όχι «μόνη
-           της στη σειρά». Ένα πρόσωπο 124px ύψους πάνω από κάρτα 540px
-           διαβάζεται λωρίδα· στο πλάι διαβάζεται απόσπασμα βιβλίου. */
-        var faceLeft = (x.w / n) > 1;
         var cards = g.subs.map(function(sub){
           books++;
-          return l4Card(sub, byS[sub] || [], shared, faceLeft,
+          return l4Card(sub, byS[sub] || [], shared, false,
                         function(sb, pc, lt){
                           totalLate += lt; totalPieces += pc;
                           var ex = (SUBJ[sb] && SUBJ[sb].exam) || sb;
@@ -4526,13 +4583,22 @@
                         },
                         function(){ anyStarted = true; });
         }).join('');
-        html += '<div class="hw-l4g" style="grid-column:span ' + x.w + '">' +
-                  '<div class="hw-l4ghd"><span class="g-n">' + esc(g.note) + '</span></div>' +
-                  '<div class="hw-l4grid" style="grid-template-columns:repeat(' + n + ',minmax(0,1fr))">' +
-                    cards +
-                  '</div>' +
-                '</div>';
+        if (shared){
+          /* Ο συντελεστής γράφεται ΜΙΑ φορά, στην κεφαλίδα του γραπτού — δύο
+             «30%» μέσα στην ίδια κάρτα θα διαβάζονταν 60 (als-v485). */
+          var s0 = g.subs[0], m0 = SUBJ[s0] || {};
+          html += '<div class="hw-l4g is-shared" style="--c:' + subjRgb(s0) +
+                    ';flex-grow:' + (1 + 0.4 * (n - 1)) + '">' +
+                    '<div class="l4ghd"><span class="l4w">' + esc(m0.weight + '% των μορίων') + '</span>' +
+                      '<span class="l4gx">Ένα γραπτό</span></div>' +
+                    '<h3 class="l4gn">' + esc(l4Exam(s0)) + '</h3>' +
+                    '<div class="hw-l4grid">' + cards + '</div>' +
+                  '</div>';
+        } else {
+          html += '<div class="hw-l4g">' + cards + '</div>';
+        }
       });
+      html += '</div>';
     });
     host.innerHTML = html;
     /* ⭐⭐ ΜΙΑ ΜΕΤΡΗΣΗ, ΔΥΟ ΘΕΣΕΙΣ (σταθ. 15). Η ταινία του Κέντρου ΔΕΝ
@@ -4551,20 +4617,22 @@
       var rgb = subjRgb(sub);
       var cls = 'hw-l4' + (faceLeft ? ' wide' : '');
       var kick = shared ? esc(l4Kicker(sub)) : esc(meta.weight + '% των μορίων');
-      /* ⭐ als-v490 · ΤΟ ΠΡΟΣΩΠΟ ΤΗΣ ΚΑΡΤΑΣ ΕΙΝΑΙ Η ΥΛΗ ΤΟΥ ΜΑΘΗΜΑΤΟΣ, και
-         βγαίνει από το ΙΔΙΟ corpus που διαβάζει η σελίδα του. Υπάρχει και
-         όταν δεν έχει ξεκινήσει — η ύλη δεν εξαρτάται από το αν την άγγιξε.
-         ⛔ Όπου δεν υπάρχει αληθινό κείμενο, το `faceFor` γυρίζει ΚΕΝΟ και στη
-         θέση του μπαίνει ο ΣΥΝΤΕΛΕΣΤΗΣ — γεγονός, όχι διακοσμητική λέξη.
-         Είναι δική του ρητή απόρριψη: «καμία διακοσμητική λέξη πίσω από κάρτα». */
-      var face = faceFor(sub, list) || numFace(meta.weight);
+      if (shared) cls += ' half';
+      /* ⭐ als-v789 · ΤΟ ΠΡΟΣΩΠΟ ΕΓΙΝΕ ΥΠΟΓΡΑΦΗ. Η εικόνα του 29/11 δεν δείχνει
+         απόσπασμα πάνω στην κάρτα· δείχνει ΤΗ ΘΕΣΗ ΤΟΥ ΣΤΗΝ ΥΛΗ σε mono στο
+         πόδι («ΕΝΟΤΗΤΑ 1Η», «31 ΡΗΜΑΤΑ», «ΚΕΝΤΡΙΚΗ ΤΡΑΠΕΖΑ»). Βγαίνει από το
+         ΙΔΙΟ `faceFor` (ίδιο corpus, ίδιο κομμάτι που χρωστάει)· όπου δεν
+         υπάρχει, μπαίνει το ΠΛΗΘΟΣ των κομματιών — γεγονός, ποτέ τρύπα. */
+      var where = faceFor(sub, list, true);
+      /* Στο μισό μιας κοινής κάρτας το όνομα του γραπτού το λέει ήδη η
+         κεφαλίδα — μένει ΜΟΝΟ αυτό που το ξεχωρίζει («Γνωστό»). */
+      var name = shared ? l4Half(sub) : meta.label;
       function shell(inner){
-        return face +
-          '<div class="l4in">' +
+        return '<div class="l4in">' +
             '<div class="l4hd">' +
               '<div>' +
                 '<div class="l4w">' + kick + '</div>' +
-                '<h3>' + esc(meta.label) + '</h3>' +
+                '<h3>' + esc(name) + '</h3>' +
               '</div>' +
               '<span class="l4go" aria-hidden="true">↗</span>' +
             '</div>' +
@@ -4604,23 +4672,24 @@
                 shell('<span class="l4note">δεν το έχεις ξεκινήσει</span>') + '</a>';
       }
       if (started){
-        /* ⭐ Η ΜΠΑΡΑ ΕΓΙΝΕ ΚΟΜΜΑΤΙΑ (als-v580): μία παυλίτσα ανά κομμάτι ύλης,
-           αναμμένη όταν ΕΛΗΞΕ. Μετράει ΤΟ ΧΡΕΟΣ, στο χρώμα του χρέους —
-           δηλαδή το ίδιο πράγμα με την ταινία από πάνω, σε σχήμα. Το παλιό
-           συνεχές ποσοστό έκρυβε ΠΟΣΑ είναι. ⛔ Χωρίς κομμάτια δεν
-           ζωγραφίζεται: άδεια μπάρα διαβάζεται 0%, δηλαδή μέτρηση που δεν
-           έγινε (σταθ. 33). */
-        rows += dashFor(pieces, late);
-        rows += '<div class="l4rows">' +
-          '<div class="l4r"><span>Κομμάτια</span><b>' + pieces + '</b></div>' +
-          /* ⚠️ «ΞΕΚΙΝΗΜΕΝΑ», ΟΧΙ «ΤΑ ΞΕΡΕΙΣ». Το `learned` του ladders.js είναι
-             `samples > 0` ή `learnedAt` — δηλαδή ΤΟ ΑΓΓΙΞΕΣ, όχι το κατέχεις. */
-          '<div class="l4r"><span>Ξεκινημένα</span><b>' + learned + ' / ' + pieces + '</b></div>' +
-          '<div class="l4r"><span>Χρωστάς</span>' +
-            (late ? '<b class="late">' + late + (late === 1 ? ' έληξε' : ' έληξαν') + '</b>'
-                  : (next != null ? '<b>' + esc(fmtDue(dkOf(new Date(next)))) + '</b>'
-                                  : '<b>—</b>')) +
-          '</div>' +
+        /* ⭐ Η ΜΠΑΡΑ ΕΓΙΝΕ ΚΟΜΜΑΤΙΑ (als-v580): μία παυλίτσα ανά κομμάτι ύλης.
+           ⭐ als-v789 · ΤΡΕΙΣ ΚΑΤΑΣΤΑΣΕΙΣ: έληξε (ροζ, το χρέος) · φρέσκο (στο
+           χρώμα του μαθήματος = το άγγιξες και δεν έχει λήξει) · όχι ακόμα
+           (γκρι). Το «φρέσκο» δεν είναι νέα μέτρηση: είναι `learned − late`,
+           και τα δύο τα έδινε ήδη το ladders.js. ⛔ Χωρίς κομμάτια δεν
+           ζωγραφίζεται: άδεια μπάρα διαβάζεται 0% (σταθ. 33). */
+        rows += dashFor(pieces, late, Math.max(0, learned - late));
+        /* ⚠️ «ΞΕΚΙΝΗΜΕΝΑ» ΖΕΙ ΤΩΡΑ ΣΤΟ ΣΧΗΜΑ (έγχρωμα τετράγωνα), όχι σε λέξη.
+           Η ΕΠΟΜΕΝΗ προθεσμία, όταν δεν χρωστάει, μένει ΓΡΑΜΜΕΝΗ στο πόδι —
+           ήταν ο λόγος ύπαρξης του «Χρωστάς: Τρ 2/12» και δεν χάνεται. */
+        var cnt = late
+          ? '<b class="late">' + late + '</b> ' +
+            (late === 1 ? 'έληξε' : (late === pieces ? 'έληξαν όλα' : 'έληξαν'))
+          : '<b>0</b> έληξαν' +
+            (next != null ? ' · επόμενο ' + esc(fmtDue(dkOf(new Date(next)))) : '');
+        rows += '<div class="l4ft">' +
+          '<span class="l4fc">' + cnt + ' <i>/</i> ' + pieces + '</span>' +
+          '<span class="l4fu">' + esc(where || (pieces + ' κομμάτια')) + '</span>' +
         '</div>';
       }
       return '<a class="' + cls + '" href="' + esc(meta.door || meta.page) + '" style="--c:' + rgb + '">' +
@@ -4690,13 +4759,26 @@
         }).join('')
       /* ⚠️ ΤΡΕΙΣ ΚΑΤΑΣΤΑΣΕΙΣ, ΤΡΕΙΣ ΠΡΟΤΑΣΕΙΣ. «Δεν σου έβαλαν» και «δεν το
          έγραψες» είναι διαφορετικά πράγματα, και μόνο το δεύτερο το ξέρουμε. */
-      : '<div class="ks-stnone">Τίποτα γραμμένο για αυτό.</div>';
+      : '<div class="ks-stnone">Τίποτα γραμμένο.</div>';
     return '<div class="ks-slot" style="--hw-c:' + subjRgb(sub) + '">' +
       '<div class="ks-sthd">' +
         '<span class="ks-stat">' + esc(at || '—') + '</span>' +
         '<span class="ks-stsub"><i></i>' + esc(meta.label) + '</span>' +
       '</div>' + body + '</div>';
   }
+
+  /* ⭐ als-v789 · Η ΥΠΟΓΡΑΦΗ ΤΗΣ ΚΑΡΤΑΣ «consistency» ΕΙΝΑΙ ΤΟ ΟΝΟΜΑ ΤΟΥ
+     ΛΟΓΑΡΙΑΣΜΟΥ, ποτέ γραμμένο «Alex» (δύο λογαριασμοί, ένας κώδικας). Το
+     ALSProfile ενυδατώνεται αργότερα από το cloud → ξαναγράφεται στο
+     `als:profile`. Χωρίς όνομα μένει μόνο η τάξη, όχι ψεύτικο όνομα. */
+  function paintWho(){
+    var n = '';
+    try { n = (window.ALSProfile && ALSProfile.get().name) || ''; } catch (e) {}
+    n = String(n).trim().split(/\s+/)[0] || '';
+    var el = $('ksWho');
+    if (el) el.textContent = n;
+  }
+  document.addEventListener('als:profile', paintWho);
 
   function renderKentro(){
     $('ksCrumb').textContent = ksCrumb();
@@ -4712,7 +4794,7 @@
     /* Κενό αντί για «0»: ένα μηδέν δίπλα στη λέξη «Εργασίες» διαβάζεται
        ετικέτα, όχι καλό νέο. */
     $('ksTabN').textContent = open ? String(open) : '';
-    $('ksMoreN').textContent = '· ' + open;
+    $('ksMoreN').textContent = String(open);
 
     /* ── ② ΤΟ ΑΝΤΙΣΤΡΟΦΟ ΜΕΤΡΗΜΑ ── */
     var cdN = $('ksDays'), cdU = $('ksDaysU');
@@ -4733,29 +4815,24 @@
       bigU.textContent = 'δεν διάβασα τα τετράδια';
     } else {
       bigN.textContent = String(T.late);
-      bigU.textContent = (T.late === 1 ? 'κομμάτι έληξε' : 'κομμάτια έληξαν') +
+      /* als-v789 · «από 59 κομμάτια»: το σύνολο έγινε μέρος της πρότασης
+         (ήταν χωριστό κελί, «59 ΚΟΜΜΑΤΙΑ», στην ταινία που έφυγε). */
+      bigU.textContent = 'από ' + T.pieces + ' κομμάτια' +
                          (T.blind ? ' — και κάτι δεν διαβάστηκε' : '');
       if (!T.late && !T.blind) big.classList.add('is-clear');
     }
-    $('ksPieces').textContent = (T && T.ok && T.pieces) ? (T.pieces + ' κομμάτια') : '';
-
-    /* ⚠️⚠️ ΤΟ ΤΜΗΜΑ ΠΙΑΝΕΙ ΠΛΑΤΟΣ ΙΣΟ ΜΕ ΤΟΝ ΣΥΝΤΕΛΕΣΤΗ ΤΟΥ, και ο αριθμός
-       στο τέλος του είναι ΤΟ ΧΡΕΟΣ ΕΚΕΙ — δηλαδή η μπάρα λέει με το σχήμα
-       «πού αξίζει» και με το νούμερο «πού χρωστάς», στην ίδια γραμμή.
-       ⛔ «?» ΟΤΑΝ ΜΙΑ ΑΠΟΘΗΚΗ ΤΟΥ ΓΡΑΠΤΟΥ ΔΕΝ ΔΙΑΒΑΣΤΗΚΕ, ποτέ 0. */
-    var W = examWeights(), a = '', b = '';
-    W.forEach(function(x){
-      var e = (T && T.ok && T.byExam) ? T.byExam[x.ex] : null;
-      var c = !e ? '·' : (e.blind ? '?' : String(e.late));
-      a += '<i style="--hw-c:' + x.rgb + ';flex:' + x.w + '"></i>';
-      b += '<span style="--hw-c:' + x.rgb + ';flex:' + x.w + '">' +
-             '<span class="wk-n">' + esc(x.label) + '</span>' +
-             '<span class="wk-p">' + x.w + '%</span>' +
-             '<b class="wk-c">' + c + '</b>' +
-           '</span>';
-    });
-    $('ksW').innerHTML = a;
-    $('ksWk').innerHTML = b;
+    /* ⭐ Η ΜΠΑΡΑ ΤΟΥ ΧΡΕΟΥΣ = late / pieces, από το ΙΔΙΟ `L4TOT`. Χωρίς
+       μέτρηση ΚΡΥΒΕΤΑΙ, δεν δείχνει 0% (σταθ. 33). */
+    var bar = $('ksBar');
+    if (T && T.ok && T.pieces){
+      bar.hidden = false;
+      $('ksBarI').style.width = Math.min(100, 100 * T.late / T.pieces).toFixed(2) + '%';
+    } else bar.hidden = true;
+    /* ⛔ als-v789 · Η ΤΑΙΝΙΑ «ΠΩΣ ΜΟΙΡΑΖΟΝΤΑΙ ΤΑ ΜΟΡΙΑ» ΕΦΥΓΕ ΑΠΟ ΤΟ ΚΕΝΤΡΟ
+       (δική του εικόνα 29/11). Ο συντελεστής κάθε γραπτού γράφεται τώρα ΠΑΝΩ
+       στην κάρτα του («30% ΤΩΝ ΜΟΡΙΩΝ»), και το χρέος ανά μάθημα στο πόδι της.
+       Το `examWeights()` ΜΕΝΕΙ — το διαβάζει το δωμάτιο των εργασιών. */
+    paintWho();
 
     /* ── ④ Η ΕΠΟΜΕΝΗ ΜΕΡΑ ΣΤΟ ΦΡΟΝΤΙΣΤΗΡΙΟ ── */
     var host = $('ksSlots'), hd = $('ksDayN'), sb = $('ksDayS');
@@ -5832,7 +5909,7 @@
     for (i = 0; i < list.length; i++) if (list[i] && list[i].id === id) return list[i];
     return list[0];
   }
-  function faceFor(sub, list){
+  function faceFor(sub, list, capOnly){
     var pick = null, i, s, it;
     /* ποιο κομμάτι χρωστάει: το νωρίτερο `due` σε όλες τις αποθήκες του */
     for (i = 0; i < (list || []).length; i++){
@@ -5868,11 +5945,13 @@
         txt = ArxaiaData.VERBS.slice(0, 6).map(function(v){
           return String(v && v.lemma || '');
         }).filter(Boolean).join(' · ');
-        cap = ArxaiaData.VERBS.length + ' ρήματα στο φυλλάδιο';
+        cap = ArxaiaData.VERBS.length + ' ρήματα';
       }
     } catch (e) { txt = ''; cap = ''; }
 
     txt = txt.replace(/\s+/g, ' ').trim();
+    /* als-v789 · το Κέντρο θέλει ΜΟΝΟ τη λεζάντα (το πόδι της κάρτας) */
+    if (capOnly) return txt ? cap : '';
     if (!txt) return '';
     if (txt.length > 260) txt = txt.slice(0, 260).replace(/\s+\S*$/, '') + '…';
     return '<div class="hw-face"><p>' + esc(txt) + '</p>' +
@@ -5882,21 +5961,13 @@
   /* Η ΜΠΑΡΑ: ζωγραφίζεται ΜΟΝΟ όταν υπάρχει μέτρηση. ⚠️ Ένα «0%» για κάτι που
      δεν εξετάστηκε διαβάζεται ως αποτυχία ενώ σημαίνει «δεν ρωτήθηκε»
      (σταθ. 33) — γι' αυτό η απουσία μέτρησης γυρίζει ΚΕΝΟ, όχι μηδέν. */
-  function dashFor(pieces, late){
+  function dashFor(pieces, late, fresh){
     if (!pieces) return '';
-    var i, h = '';
-    for (i = 0; i < pieces; i++) h += '<i' + (i < late ? ' class="on"' : '') + '></i>';
+    var i, h = '', f = late + (fresh || 0);
+    for (i = 0; i < pieces; i++) h += '<i' + (i < late ? ' class="on"' : (i < f ? ' class="fr"' : '')) + '></i>';
     return '<div class="l4dash" title="' + late + ' από ' + pieces +
            (late === 1 ? ' κομμάτι έληξε' : ' κομμάτια έληξαν') + '">' + h + '</div>';
   }
-  /* ⛔ ΤΟ ΠΡΟΣΩΠΟ ΤΗΣ ΑΝΑΓΚΗΣ: όταν δεν υπάρχει ΑΛΗΘΙΝΟ κείμενο ύλης, η κάρτα
-     δείχνει τον ΣΥΝΤΕΛΕΣΤΗ — το μόνο γεγονός που ξέρουμε σίγουρα για το
-     μάθημα. Δεν εφευρίσκεται απόσπασμα και δεν μένει τρύπα. */
-  function numFace(w){
-    if (!w) return '';
-    return '<div class="hw-face is-num"><b>' + w + '</b><span>% των μορίων</span></div>';
-  }
-
   function paint(){
     ladders();                       /* ΜΙΑ φρέσκια ανάγνωση, πριν από όλους */
     /* ⭐⭐ ΤΟ `budget()` ΜΕΝΕΙ ΑΚΡΙΒΩΣ ΟΠΩΣ ΗΤΑΝ — ΕΦΥΓΕ ΜΟΝΟ Η ΖΩΓΡΑΦΙΚΗ ΤΟΥ.
