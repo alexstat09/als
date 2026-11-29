@@ -284,6 +284,52 @@ if (GF && GS) {
   MS.forEach(([n, f]) => { const c = clone(GS); f(c); ok(lawsGS(c).length > 0, 'γ΄ συμφ. μετάλλαξη «' + n + '» πιάνεται'); });
 }
 
+/* ── 3δ · ΑΝΩΜΑΛΑ (σελ. 20–21): κάθε ανωμαλία του βιβλίου, μία προς μία ── */
+const AN = UNITS.find(u => u.id === 'anomala');
+function lawsAN(u) {
+  const bad = [], P = c => c ? G.plain(c) : null, m = id => byId(u, id);
+  const pr = m('presveftis');
+  if (P(pr.sg[1]) !== 'πρεσβευτοῦ' || P(pr.sg[4]) !== 'πρεσβευτά') bad.push('πρεσβευτής: ενικός όχι α΄ κλίσης');
+  if (P(pr.pl[0]) !== 'πρέσβεις' || P(pr.pl[1]) !== 'πρέσβεων' || P(pr.pl[2]) !== 'πρέσβεσι') bad.push('πρεσβευτής: πληθυντικός όχι πρέσβεις/‑εων/‑εσι');
+  const yt = m('yios').table.cells;
+  if (P(yt[1][0]) !== 'υἱοῦ' || P(yt[1][1]) !== 'υἱέος' || P(yt[2][0]) !== 'υἱῷ' || P(yt[2][1]) !== 'υἱεῖ') bad.push('υἱός: λείπουν οι διπλοί τύποι γεν./δοτ.');
+  if (yt.slice(5).some(r => r[0] !== null)) bad.push('υἱός: πληθυντικός β΄ κλίσης που δεν υπάρχει');
+  if (P(m('yios').pl[0]) !== 'υἱεῖς') bad.push('υἱός: οἱ υἱεῖς');
+  const py = m('pyr'); if (P(py.pl[2]) !== 'πυροῖς' || P(py.pl[0]) !== 'πυρά') bad.push('πῦρ: πληθυντικός όχι β΄ κλίσης');
+  const gy = m('gyni'); if (P(gy.sg[4]) !== 'γύναι') bad.push('γυνή: κλητική όχι γύναι');
+  if (P(gy.pl[2]) !== 'γυναιξί') bad.push('γυνή: δοτ. πληθ. όχι γυναιξί');
+  gy.sg.concat(gy.pl).forEach((c, i) => { if ([0, 4, 7].includes(i)) return; if (!/γυναικ|γυναῖκ/.test(P(c))) bad.push('γυνή: χωρίς θέμα γυναικ‑ (' + P(c) + ')'); });
+  const ze = m('zeus'); if (P(ze.sg[1]) !== 'Διός' || P(ze.sg[4]) !== 'Ζεῦ' || ze.pl) bad.push('Ζεύς: Διός / ὦ Ζεῦ / μόνο ενικός');
+  if (P(m('apollon').sg[4]) !== 'Ἄπολλον') bad.push('Ἀπόλλων: κλητική Ἄπολλον');
+  const ky = m('kyon'); if (P(ky.sg[1]) !== 'κυνός' || P(ky.pl[2]) !== 'κυσί' || P(ky.sg[4]) !== 'κύον') bad.push('κύων: κυνός / κυσί / κύον');
+  const ch = m('cheir'); if (P(ch.pl[2]) !== 'χερσί') bad.push('χείρ: ταῖς χερσί');
+  if (ch.sg.concat(ch.pl).some((c, i) => i !== 7 && !base(P(c)).includes('χει'))) bad.push('χείρ: χάθηκε το ει έξω από τη δοτ. πληθ.');
+  const na = m('naus'); if (P(na.sg[1]) !== 'νεώς' || P(na.sg[2]) !== 'νηί' || P(na.pl[0]) !== 'νῆες' || P(na.pl[2]) !== 'ναυσί') bad.push('ναῦς: νεώς / νηί / νῆες / ναυσί');
+  ['pyr', 'cheir', 'naus'].forEach(id => { const x = m(id); [x.sg[1], x.sg[2], x.pl[1], x.pl[2]].forEach(c => { if (accPos(P(c)).pos !== 1) bad.push(id + ': μονοσύλλαβο, γεν./δοτ. όχι στη λήγουσα (' + P(c) + ')'); }); });
+  if (P(m('ipar').sg[1]) !== 'ἥπατος') bad.push('ἧπαρ: ἥπατος');
+  neutLaw(u, bad);
+  return bad;
+}
+if (AN) {
+  const a0 = lawsAN(AN);
+  ok(a0.length === 0, 'ανώμαλα: κάθε ανωμαλία του βιβλίου ισχύει → ' + a0.join(' | '));
+  ok(G.allModels(AN).map(m => m.w).join() === 'πρεσβευτής,υἱός,πῦρ,γυνή,Ζεύς,Ἀπόλλων,κύων,ἧπαρ,χείρ,ναῦς', 'ανώμαλα: τα 10 υποδείγματα των σελ. 20–21, με τη σειρά του βιβλίου');
+  ok(['λύχνος', 'ἀμνός', 'δάκρυον', 'Θαλῆς', 'Οἰδίπους', 'ὄνειρος', 'χρώς', 'ὕδωρ', 'μάρτυς', 'κλείς', 'δόρυ', 'γόνυ', 'στάδιον'].every(w => AN.rules.some(r => (r.t + r.ex + r.d).normalize('NFC').includes(w.normalize('NFC')))), 'ανώμαλα: κάθε λέξη από τις λίστες του βιβλίου έχει κανόνα');
+  const MA = [
+    ['πρεσβευτ|εῖς στον πληθυντικό', u => { byId(u, 'presveftis').pl[0] = 'πρεσβευτ|αί'; }],
+    ['υἱός χωρίς υἱέος', u => { byId(u, 'yios').table.cells[1][1] = null; }],
+    ['πυρ|σί', u => { byId(u, 'pyr').pl[2] = 'πυρ|σί'; }],
+    ['κλητική γυν|ή', u => { byId(u, 'gyni').sg[4] = 'γυν|ή'; }],
+    ['γυν|ῆς', u => { byId(u, 'gyni').sg[1] = 'γυν|ῆς'; }],
+    ['Ζην|ός', u => { byId(u, 'zeus').sg[1] = 'Ζην|ός'; }],
+    ['κυν|σί', u => { byId(u, 'kyon').pl[2] = 'κυν|σί'; }],
+    ['χειρ|σί', u => { byId(u, 'cheir').pl[2] = 'χειρ|σί'; }],
+    ['ν|αός', u => { byId(u, 'naus').sg[1] = 'ν|αός'; }],
+    ['ν|ῶν', u => { byId(u, 'naus').pl[1] = 'ν|έων'; }]
+  ];
+  MA.forEach(([n, f]) => { const c = clone(AN); f(c); ok(lawsAN(c).length > 0, 'ανώμαλα μετάλλαξη «' + n + '» πιάνεται'); });
+}
+
 /* ── 4 · κάρτες: σταθ. 27 ── */
 UNITS.forEach(u => {
   const cs = G.cards(u);
