@@ -390,45 +390,71 @@
 
   // -------- CSS --------
   const css = `
+/* ── THE BAR (als-v790, his demo «τέλειο» 29/11/26) ─────────────────────
+   The bar used to be its own near-black strip (rgba(7,7,9,.98)) laid over pages
+   that are NOT that black, with four controls in four shapes and a mint accent
+   from the old aurora palette. Now: no strip — the bar takes the PAGE's colour,
+   and only after scroll gets a 1px hairline + a blur of the page's own ground
+   (--tb-bg, read from the page by paintScrolled). One instrument group (water ·
+   + · finance), one height (36px laptop / 44px phone), amber the only accent.
+   The old bar is archive/topbar.js. */
 .topbar {
   position: sticky; top: 0; z-index: 40;
   display: flex; justify-content: flex-end; align-items: center;
-  gap: 8px;
-  padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 8px max(14px, env(safe-area-inset-left));
-  background: rgba(7,7,9,0.98);
-  border-bottom: 1px solid rgba(255,255,255,0.05);
-  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  gap: 10px;
+  padding: max(14px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 14px max(20px, env(safe-area-inset-left));
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  font-family: "Commissioner", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  transition: background-color .2s ease-out, border-color .2s ease-out;
 }
+.topbar.tb-scrolled {
+  background: var(--tb-bg, rgba(7,7,9,.88));
+  -webkit-backdrop-filter: blur(14px) saturate(1.1); backdrop-filter: blur(14px) saturate(1.1);
+  border-bottom-color: rgba(237,230,216,0.07);
+}
+.topbar-crumb {
+  position: absolute; left: 50%; top: calc(max(14px, env(safe-area-inset-top)) + 18px);
+  transform: translate(-50%, -50%); pointer-events: none; white-space: nowrap;
+  font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 10px; letter-spacing: .26em; text-transform: uppercase; color: #8A8C94;
+}
+.topbar-crumb b { font-weight: 500; color: #C9C2B5; }
+.topbar-crumb i { font-style: normal; opacity: .5; margin: 0 .55em; }
 .topbar-acct {
+  position: relative;
   display: inline-flex; align-items: center; justify-content: center;
-  width: 34px; height: 34px; flex-shrink: 0; margin-left: 8px;
-  border-radius: 11px; cursor: pointer;
-  border: 1px solid rgba(63, 224, 176, 0.18);
-  background: rgba(63, 224, 176, 0.06);
-  color: #3FE0B0;
-  font-family: ui-monospace, monospace; font-size: 11.5px; font-weight: 700; letter-spacing: .04em;
+  width: 36px; height: 36px; flex-shrink: 0;
+  border-radius: 50%; cursor: pointer;
+  border: 1px solid rgba(237,230,216,0.12);
+  background: rgba(237,230,216,0.05);
+  color: #C9C2B5;
+  font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; font-weight: 500; letter-spacing: .02em;
   -webkit-tap-highlight-color: transparent;
-  transition: background 0.15s, border-color 0.15s, transform 0.12s;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.12s;
 }
+.topbar-acct:hover { background: rgba(237,230,216,0.09); color: #EDE6D8; }
 .topbar-acct:active { transform: scale(0.94); }
+.topbar-grp {
+  display: flex; align-items: stretch; height: 36px;
+  border: 1px solid rgba(237,230,216,0.12); border-radius: 10px; overflow: hidden;
+  background: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.01));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+}
+.topbar-grp > * + * { border-left: 1px solid rgba(237,230,216,0.07) !important; }
 .topbar-water-wrap { display: flex; align-items: stretch; }
 .topbar-water-pill {
-  display: inline-flex; align-items: center; gap: 8px;
-  padding: 8px 14px;
-  background: rgba(63, 224, 176, 0.06);
-  border: 1px solid rgba(63, 224, 176, 0.16);
-  border-right: none;
-  border-radius: 12px 0 0 12px;
-  text-decoration: none; color: #3FE0B0;
+  display: inline-flex; align-items: center; gap: 9px;
+  padding: 0 12px 0 11px;
+  text-decoration: none; color: #8A8C94;
   -webkit-tap-highlight-color: transparent;
-  transition: background 0.15s, border-color 0.15s;
+  transition: background 0.15s, color 0.15s;
 }
-.topbar-water-pill .topbar-water-drop {
-  width: 14px; height: 14px; flex-shrink: 0; display: block;
-}
+.topbar-water-pill:hover { background: rgba(255,255,255,0.04); }
+.topbar-water-pill .topbar-water-drop { width: 14px; height: 14px; flex-shrink: 0; display: block; }
 .topbar-water-pill .topbar-water-drop svg { width: 100%; height: 100%; display: block; }
-.topbar-water-pill.warn { color: #F2C063; border-color: rgba(242,192,99,0.18); background: rgba(242,192,99,0.06); }
-.topbar-water-pill.miss { color: #FF8A6B; border-color: rgba(255,138,107,0.20); background: rgba(255,138,107,0.06); }
+.topbar-water-pill.warn { color: #E8B25C; }
+.topbar-water-pill.miss { color: #E8836F; }
 .topbar-water-pill.miss .topbar-water-drop {
   animation: topbar-miss-pulse 1.7s ease-in-out infinite;
 }
@@ -437,53 +463,60 @@
   50%      { opacity: 0.35; }
 }
 .topbar-pill-count {
-  font-family: var(--au-serif, "Instrument Serif", Georgia, serif);
-  font-style: italic; font-size: 18px; font-weight: 400;
-  color: #F5F2EC; line-height: 1; white-space: nowrap;
-  letter-spacing: 0.01em;
+  font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px; font-weight: 500; letter-spacing: .02em;
+  color: #EDE6D8; line-height: 1; white-space: nowrap;
 }
+.topbar-pill-count s { text-decoration: none; color: #8A8C94; }
+.topbar-water-pill.good .topbar-pill-count { color: #E8B25C; }
+.topbar-pips { display: flex; gap: 3px; }
+.topbar-pips:empty { display: none; }
+.topbar-pips i { width: 4px; height: 12px; border-radius: 2px; background: rgba(237,230,216,0.12); transition: background .25s; }
+.topbar-pips i.on { background: #E8B25C; }
+.topbar-water-pill.good .topbar-pips i.on { box-shadow: 0 0 8px rgba(232,178,92,0.35); }
+.topbar-pips i.stamp { animation: topbar-stamp .5s cubic-bezier(.16,1,.3,1); }
+@keyframes topbar-stamp { 0% { transform: scaleY(.3); } 60% { transform: scaleY(1.25); box-shadow: 0 0 10px rgba(232,178,92,0.6); } 100% { transform: none; } }
 .topbar-water-add {
-  width: 42px;
+  width: 40px;
   display: inline-flex; align-items: center; justify-content: center;
-  border: 1px solid rgba(63, 224, 176, 0.16);
-  background: rgba(63, 224, 176, 0.18);
-  color: #EAF7F1; font-family: inherit;
-  cursor: pointer; border-radius: 0 12px 12px 0;
+  border: 0; background: none;
+  color: #A7A196; font-family: inherit;
+  cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: background 0.15s, transform 0.10s;
+  transition: background 0.15s, color 0.15s, transform 0.10s;
 }
+.topbar-water-add:hover { background: rgba(255,255,255,0.04); color: #EDE6D8; }
 .topbar-water-add svg { width: 17px; height: 17px; display: block; }
 .topbar-water-add:active { transform: scale(0.94); }
-.topbar-water-add.flash {
-  background: rgba(63, 224, 176, 0.5);
-}
+.topbar-water-add.flash { background: rgba(232,178,92,0.18); color: #E8B25C; }
 .topbar-finance-btn {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 42px; height: 40px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.03);
-  border-radius: 12px; text-decoration: none;
-  color: rgba(245, 242, 236, 0.5);
+  width: 40px;
+  text-decoration: none;
+  color: #A7A196;
   -webkit-tap-highlight-color: transparent;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  transition: background 0.15s, color 0.15s;
 }
-.topbar-finance-btn:hover, .topbar-finance-btn:active {
-  background: rgba(255, 255, 255, 0.07); color: #F5F2EC;
-  border-color: rgba(255,255,255,0.14);
-}
-.topbar-finance-btn svg { width: 19px; height: 19px; display: block; }
+.topbar-finance-btn:hover, .topbar-finance-btn:active { background: rgba(255,255,255,0.04); color: #EDE6D8; }
+.topbar-finance-btn svg { width: 17px; height: 17px; display: block; }
 .topbar-back {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 8px 13px 8px 10px; border-radius: 11px;
-  background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
-  color: rgba(245,242,236,0.55);
-  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 36px; max-width: 240px; padding: 0 14px 0 10px; border-radius: 10px;
+  background: none; border: 1px solid transparent;
+  color: #A7A196;
+  font-family: inherit; font-size: 13px; font-weight: 500; letter-spacing: 0;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
-  transition: background 0.15s, color 0.15s, border-color 0.15s; white-space: nowrap;
+  transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.12s; white-space: nowrap;
 }
-.topbar-back svg { width: 15px; height: 15px; display: block; }
-.topbar-back:active { background: rgba(255,255,255,0.08); color: #F5F2EC; border-color: rgba(255,255,255,0.14); }
+.topbar-back span { overflow: hidden; text-overflow: ellipsis; }
+.topbar-back svg { width: 16px; height: 16px; display: block; flex-shrink: 0; transition: transform .2s cubic-bezier(.16,1,.3,1); }
+.topbar-back:hover { color: #EDE6D8; border-color: rgba(237,230,216,0.12); background: rgba(255,255,255,0.025); }
+.topbar-back:hover svg { transform: translateX(-2px); }
+.topbar-back:active { transform: scale(0.97); color: #EDE6D8; }
+@media (max-width: 920px) { .topbar-crumb { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .topbar, .topbar *, .topbar-pips i { transition: none !important; animation: none !important; }
+}
 /* ── THE ALL BUTTON (als-v438) ─────────────────────────────────────
    The five-tab .bottombar lived here. Alex: "code it so its only the 'all'
    button there and even if i am at the top its visible at the bottom without
@@ -574,12 +607,14 @@ body.has-alxfab {
   padding-bottom: calc(76px + env(safe-area-inset-bottom)) !important;
 }
 @media (max-width: 480px) {
-  .topbar { padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); gap: 6px; }
-  .topbar-water-pill { padding: 7px 11px; gap: 7px; }
-  .topbar-pill-count { font-size: 16px; }
-  .topbar-water-add { width: 38px; }
-  .topbar-back { padding: 7px 11px 7px 9px; }
-  .topbar-finance-btn { width: 38px; height: 38px; }
+  .topbar { padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 6px max(6px, env(safe-area-inset-left)); gap: 8px; }
+  .topbar-grp { height: 44px; }
+  .topbar-water-pill { padding: 0 10px; }
+  .topbar-pill-count { font-size: 15px; }
+  .topbar-pips { display: none; }
+  .topbar-water-add, .topbar-finance-btn { width: 44px; }
+  .topbar-back { height: 44px; padding: 0 8px 0 6px; font-size: 15px; max-width: 150px; }
+  .topbar-acct { width: 44px; height: 44px; font-size: 13px; }
 }
 html, body { -webkit-text-size-adjust: 100%; }
 @media (max-width: 768px) {
@@ -669,18 +704,22 @@ html.tb-back-in body { animation: _tbBackIn 0.62s cubic-bezier(0.25,0.1,0.25,1);
 
   const topbarHtml = `
 <header class="topbar" id="topbar" role="navigation" aria-label="Quick actions">
-  <button class="topbar-back" id="topbarBack" aria-label="Go back" type="button" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span></button>
+  <button class="topbar-back" id="topbarBack" aria-label="Go back" type="button" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span id="topbarBackLbl">Πίσω</span></button>
+  <div class="topbar-crumb" id="topbarCrumb" aria-hidden="true" hidden></div>
   <div style="flex:1"></div>
+  <div class="topbar-grp">
   <div class="topbar-water-wrap">
     <a href="po-water.html" class="topbar-water-pill" id="topbarWater" aria-label="Water progress">
       <span class="topbar-water-drop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5c3.2 3.8 5.5 6.6 5.5 9.7A5.5 5.5 0 0 1 6.5 13.2c0-3.1 2.3-5.9 5.5-9.7z"/></svg></span>
       <span class="topbar-pill-count" id="topbarWaterCount">0/0</span>
+      <span class="topbar-pips" id="topbarPips" aria-hidden="true"></span>
     </a>
     <button class="topbar-water-add" id="topbarWaterAdd" aria-label="Log one drink" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
   </div>
   <a href="finance.html" class="topbar-finance-btn" id="topbarFinance" aria-label="Finance">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M7.5 19v-5M12 19V8.5M16.5 19v-8"/></svg>
   </a>
+  </div>
   <button class="topbar-acct" id="topbarAcct" type="button" aria-label="Your account"><span id="topbarAcctIni">·</span></button>
 </header>`;
 
@@ -845,9 +884,14 @@ html.tb-back-in body { animation: _tbBackIn 0.62s cubic-bezier(0.25,0.1,0.25,1);
 
     // Show back button on every page except the hub
     const backBtn = document.getElementById('topbarBack');
+    // A page that wears the kx-exit already has its one way back (to the Κέντρο);
+    // a second «πίσω» in the bar was two buttons for one job (als-v790).
     if (backBtn) {
-      if (!isHubPage()) {
+      if (!isHubPage() && !document.querySelector('.kx-exit')) {
         backBtn.style.display = 'inline-flex';
+        const lbl = document.getElementById('topbarBackLbl');
+        if (lbl) lbl.textContent = backLabel();
+        backBtn.setAttribute('aria-label', 'Πίσω: ' + backLabel());
         backBtn.addEventListener('click', () => {
           const prev = sessionStorage.getItem('_tbPrev');
           if (prev) {
@@ -859,6 +903,57 @@ html.tb-back-in body { animation: _tbBackIn 0.62s cubic-bezier(0.25,0.1,0.25,1);
         });
       }
     }
+    paintCrumb();
+    wireScrolled();
+  }
+
+  // ── The bar's words (als-v790). The page's name is its <title> before « · ».
+  function pageName() {
+    if (isHubPage()) return 'Αρχική';
+    const t = (document.title || '').split(' · ')[0].trim();
+    return t && t !== 'MÉTRON' ? t : '';
+  }
+  // Where Back goes, by name. The name is stored WITH the url it belongs to, so
+  // a _tbPrev written or cleared by anyone else can never borrow a stale name.
+  function backLabel() {
+    let prev = null, rec = null;
+    try { prev = sessionStorage.getItem('_tbPrev'); rec = JSON.parse(sessionStorage.getItem('_tbPrevN') || 'null'); } catch (e) {}
+    if (!prev) return 'Αρχική';
+    return (rec && rec.u === prev && rec.n) ? rec.n : 'Πίσω';
+  }
+  var GR_DAYS = ['ΚΥΡΙΑΚΗ', 'ΔΕΥΤΕΡΑ', 'ΤΡΙΤΗ', 'ΤΕΤΑΡΤΗ', 'ΠΕΜΠΤΗ', 'ΠΑΡΑΣΚΕΥΗ', 'ΣΑΒΒΑΤΟ'];
+  var upNoTone = (x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+  // MÉTRON · ΣΕΛΙΔΑ · ΜΕΡΑ dd.mm — unless the page already writes its own route
+  // (School Studies .hw-brand, Nutrition #routeDay, Library #lbEyebrow).
+  function paintCrumb() {
+    const el = document.getElementById('topbarCrumb');
+    if (!el || isHubPage() || document.querySelector('.hw-brand, #routeDay, #lbEyebrow')) return;
+    const d = new Date(), esc = (x) => x.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const name = pageName();
+    el.innerHTML = 'MÉTRON' + (name ? '<i>·</i><b>' + esc(upNoTone(name)) + '</b>' : '') +
+      '<i>·</i>' + GR_DAYS[d.getDay()] + ' ' + String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0');
+    el.hidden = false;
+  }
+  // No strip at the top; after scroll, a hairline over a blur of the page's OWN ground.
+  function pageGround() {
+    const clear = (c) => !c || c === 'transparent' || /rgba\([^)]*,\s*0\)$/.test(c);
+    let c = '';
+    try { c = getComputedStyle(document.body).backgroundColor; if (clear(c)) c = getComputedStyle(document.documentElement).backgroundColor; } catch (e) {}
+    if (clear(c)) return '';
+    const m = c.match(/^rgba?\(([^)]+)\)$/);
+    if (!m) return '';
+    const p = m[1].split(',').map((x) => x.trim());
+    return 'rgba(' + p[0] + ',' + p[1] + ',' + p[2] + ',0.88)';
+  }
+  function wireScrolled() {
+    const bar = document.getElementById('topbar');
+    if (!bar) return;
+    const g = pageGround();
+    if (g) bar.style.setProperty('--tb-bg', g);
+    let on = null;
+    const check = () => { const v = (window.scrollY || document.documentElement.scrollTop || 0) > 4; if (v !== on) { on = v; bar.classList.toggle('tb-scrolled', v); } };
+    window.addEventListener('scroll', check, { passive: true });
+    check();
   }
 
   function calendarDateKey() {
@@ -884,17 +979,33 @@ html.tb-back-in body { animation: _tbBackIn 0.62s cubic-bezier(0.25,0.1,0.25,1);
     if (h >= 18 && done < total * 0.5) return 'miss';
     return 'warn';
   }
+  var lastWaterDone = null;
   function setPillStatus(pillEl, status) {
     pillEl.classList.remove('good', 'warn', 'miss');
-    if (status === 'warn' || status === 'miss') pillEl.classList.add(status);
+    if (status === 'warn' || status === 'miss' || status === 'good') pillEl.classList.add(status);
   }
   function render() {
     const waterEl = document.getElementById('topbarWater');
     if (!waterEl) return;
     const w = getWaterProgress();
     const countEl = document.getElementById('topbarWaterCount');
-    if (countEl) countEl.textContent = w.total ? w.done + '/' + w.total : '0/0';
+    if (countEl) countEl.innerHTML = (w.total ? w.done : 0) + '<s>/' + (w.total || 0) + '</s>';
     setPillStatus(waterEl, classifyStatus(w.done, w.total));
+    // One small cell per glass (only when the target is a countable number).
+    const pips = document.getElementById('topbarPips');
+    if (pips) {
+      const n = (w.total > 0 && w.total <= 12) ? w.total : 0;
+      if (pips.children.length !== n) pips.innerHTML = '<i></i>'.repeat(n);
+      for (let i = 0; i < n; i++) {
+        const c = pips.children[i], was = c.classList.contains('on'), on = i < w.done;
+        c.classList.toggle('on', on);
+        if (on && !was && lastWaterDone !== null && i >= lastWaterDone) {
+          c.classList.remove('stamp'); void c.offsetWidth; c.classList.add('stamp');
+          setTimeout(() => c.classList.remove('stamp'), 520);
+        }
+      }
+    }
+    lastWaterDone = w.done;
   }
 
   function defaultWaterState() {
@@ -1078,6 +1189,7 @@ html.tb-back-in body { animation: _tbBackIn 0.62s cubic-bezier(0.25,0.1,0.25,1);
         return;
       }
       sessionStorage.setItem('_tbPrev', window.location.href);
+      try { sessionStorage.setItem('_tbPrevN', JSON.stringify({ u: window.location.href, n: pageName() })); } catch (err) {}
       if (vtTo(href)) { window.location.href = href; return; }
       // morph cue: a tapped hub tile zooms/brightens as the page dissolves
       if (a.classList && a.classList.contains('tile')) a.classList.add('tb-tile-open');
