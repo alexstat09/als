@@ -832,15 +832,23 @@ ok('⭐ και ο συγχρονισμός ΟΝΤΩΣ ξεκινάει (initClou
 
 const C = boot('#/k1-g4/explain');     /* διαδρομή ενότητας */
 is('η διαδρομή #/k1-g4 φορτώνει την ενότητα χωρίς σφάλμα', C.error || 'NONE', 'NONE');
-is('χτίζονται 9 πάνελ (η Γ.4 έχει βίντεο ΚΑΙ αλυσίδα)', ((C.painted.panels || '').match(/role="tabpanel"/g) || []).length, 9);
-is('  και 9 καρτέλες', ((C.painted.tabs || '').match(/role="tab"/g) || []).length, 9);
+/* ⭐ als-v792: η Γ.4 έχει αλυσίδα → το «Κατάλαβέ το» ΚΡΥΒΕΤΑΙ (δική του εντολή 29/11/26). */
+is('χτίζονται 8 πάνελ (Γ.4: +βίντεο +αλυσίδα −Κατάλαβέ το)', ((C.painted.panels || '').match(/role="tabpanel"/g) || []).length, 8);
+is('  και 8 καρτέλες', ((C.painted.tabs || '').match(/role="tab"/g) || []).length, 8);
+ok('  ⛔ καμία καρτέλα/πάνελ «Κατάλαβέ το» στη Γ.4', !(C.painted.tabs || '').includes('data-tab="explain"') && !(C.painted.panels || '').includes('id="panel-explain"'));
+ok('  και η «Η αλυσίδα» είναι η ΠΡΩΤΗ καρτέλα', /^<button[^>]*data-tab="alysida"/.test(C.painted.tabs || ''));
+ok('  το #/k1-g4/explain δεν σκάει: πέφτει στην πρώτη καρτέλα', JS.includes('id = tabsFor(CH)[0].id;'));
+ok('  ⭐ η παλιά εκδοχή υπάρχει στο archive/', fs.existsSync(path.join(ALS, 'archive', 'istoria-voithima.html')));
+ok('  και τα δεδομένα grammi της Γ.4 ΜΕΝΟΥΝ (τα διαβάζουν story/εργαλεία)', !!(CHAPTERS.find(x => x.id === 'k1-g4') || {}).grammi);
+{ const C3 = boot('#/k1-g3/explain');
+  ok('  ⭐ ενότητα ΧΩΡΙΣ αλυσίδα (Γ.3) κρατάει το «Κατάλαβέ το» πρώτο', /^<button[^>]*data-tab="explain"/.test(C3.painted.tabs || '') && !(C3.painted.tabs || '').includes('data-tab="alysida"')); }
 const ALP = C.painted['panel-alysida'] || '';
 ok('⭐ «Η αλυσίδα» ζωγραφίζεται: πρόταση, 5 κρίκοι, 5 σκηνές, παγίδες', ALP.includes('al-lede') && (ALP.match(/class="al-ln"/g) || []).length === 5 && (ALP.match(/class="al-scene"/g) || []).length === 5 && ALP.includes('Μην μπερδευτείς'));
 ok('  τα **έντονα** γίνονται <b> και ΚΑΝΕΝΑ ** δεν μένει ορατό', ALP.includes('<b>άδειασε τα ταμεία</b>') && !ALP.includes('**'));
 ok('  και τα εισαγωγικά του παραδείγματος περνούν από esc()', ALP.includes('&quot;σου χρωστάω&quot;'));
 ok('ο τίτλος της ενότητας μπαίνει στο hero', (C.painted.hero || '').includes('Παγκόσμιος πόλεμος'));
 ok('το μενού ενοτήτων γεμίζει, ομαδοποιημένο ανά κεφάλαιο', (C.painted.chapterSel || '').includes('<optgroup'));
-ok('και μπαίνει Προηγούμενη/Επόμενη στο τέλος των καρτελών', (C.painted['panel-explain'] || '').includes('class="pn"'));
+ok('και μπαίνει Προηγούμενη/Επόμενη στο τέλος των καρτελών', (C.painted['panel-alysida'] || '').includes('class="pn"'));
 
 const D = boot('#/orismoi'), E = boot('#/xronologies');
 is('η διαδρομή #/orismoi ζωγραφίζει', D.error || 'NONE', 'NONE');
