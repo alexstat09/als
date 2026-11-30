@@ -330,7 +330,7 @@ h1 em{font-style:italic;color:rgb(var(--lat))}
 
    Η ΑΠΟΘΗΚΗ — `latarx:v2`, appKey `latinika-archikoi` (δικό της row: το sync
    σπρώχνει ΟΛΟ το row, άρα δεύτερη σελίδα στο ίδιο appKey θα το έσβηνε):
-     { v:2, verbs:{ λήμμα:{okDays:[ημ/νίες], miss:[4], hard, last, _ts} },
+     { v:2, verbs:{ λήμμα:{okDays:[η μέρα του τελευταίου σωστού], miss:[4], hard, last, _ts} },
             sheet:{ κείμενο:{res:[…], ok, total, cat:{}, at, _ts} } }
    Κάθε εγγραφή φέρει `_ts` (σταθ. 31) — τη βάζει το study-stamp.js στο save().
    Τίποτα δεν σβήνεται ποτέ: «φεύγει από τα δύσκολα» = hard:false στην ΙΔΙΑ
@@ -382,7 +382,7 @@ function reload(){
   if (moved && save()) lsMark();
 }
 /* ── η παλιά πρόοδος, ΜΙΑ φορά ανά συσκευή ──
-   κλειδωμένη κάρτα (i ≥ 7) → μία σωστή μέρα (η μέρα της τελευταίας επανάληψης) ·
+   κλειδωμένη κάρτα (i ≥ 7) → ένα σωστό (= ξέρω, με τη μέρα της τελευταίας επανάληψης) ·
    δύσκολο → δύσκολο. Ρήμα που υπάρχει ήδη στο v2 (π.χ. ήρθε από την άλλη
    συσκευή) ΔΕΝ πειράζεται. Τα παλιά κλειδιά μόνο διαβάζονται. */
 var MIGRATED = 0;
@@ -464,13 +464,15 @@ function parts(m){
   return [raw[0], '—', '—', '—'];
 }
 function vs(m){ return P.verbs[m] || null; }
-/* known = σωστό σε 2 διαφορετικές μέρες · λάθος → δύσκολο, φεύγει με 2 σωστές μέρες */
-function status(m){ const v = vs(m); if (!v) return 'new'; if (v.hard) return 'hard'; if (v.okDays && v.okDays.length >= 2) return 'known'; return 'seen'; }
+/* 30/11/26 δική του εντολή: ΣΚΕΤΗ ΕΞΑΣΚΗΣΗ, χωρίς μέρες.
+   σωστό → το ξέρεις · λάθος (και σε ρήμα που ήξερες) → δύσκολο · ένα σωστό σε ΑΛΛΟ γύρο → βγαίνει.
+   Μέσα στον γύρο που το έχασες μένει δύσκολο (αλλιώς η επανάληψη 4 κάρτες μετά θα το «θεράπευε» αμέσως). */
+function status(m){ const v = vs(m); if (!v) return 'new'; if (v.hard) return 'hard'; if (v.okDays && v.okDays.length) return 'known'; return 'new'; }
 function rateVerb(m, missed){
   const o = P.verbs[m] || {};
   const v = {okDays:Array.isArray(o.okDays) ? o.okDays.slice() : [], miss:Array.isArray(o.miss) && o.miss.length === 4 ? o.miss.slice() : [0,0,0,0], hard:!!o.hard, last:o.last || 0};
   if (missed.length){ v.hard = true; v.okDays = []; missed.forEach(i => v.miss[i]++); }
-  else { const d = today(); if (!v.okDays.includes(d)) v.okDays.push(d); if (v.hard && v.okDays.length >= 2) v.hard = false; if (!v.hard && v.okDays.length > 2) v.okDays = v.okDays.slice(-2); }
+  else { v.okDays = [today()]; v.hard = false; }
   v.last = Date.now(); if (o._ts) v._ts = o._ts;
   P.verbs[m] = v; save();
 }
@@ -479,16 +481,16 @@ function firstText(m){ for (const T of DATA.TEXTS) if (T.rows.some(r => r.m === 
 
 /* ═════════ ΑΡΧΙΚΗ ═════════ */
 function home(){
-  const all = Object.keys(LEX), once = all.filter(m => status(m) === 'seen').length, known = all.filter(m => status(m) === 'known').length, hard = all.filter(m => status(m) === 'hard');
+  const all = Object.keys(LEX), known = all.filter(m => status(m) === 'known').length, hard = all.filter(m => status(m) === 'hard');
   const forms = DATA.TEXTS.reduce((a, t) => a + t.rows.length, 0);
   const sh = sheetStats(LIVE);
   const lead = !Object.keys(P.verbs).length
     ? 'Δεν έχεις ξεκινήσει ακόμα. <b>Ξεκίνα από το XVI</b>: ' + textVerbs(16).length + ' ρήματα, όπως είναι μέσα στο κείμενο.'
-    : hard.length ? 'Ξέρεις <b>' + known + ' από ' + all.length + '</b> ρήματα. Σου μένουν <b>' + hard.length + ' δύσκολα</b>, πρώτο το <span class="la">' + esc(parts(hard[0])[0] === '—' ? parts(hard[0])[1] : parts(hard[0])[0]) + '</span>.'
+    : hard.length ? 'Ξέρεις <b>' + known + ' από ' + all.length + '</b> ρήματα. Σου ' + (hard.length === 1 ? 'μένει <b>1 δύσκολο</b>, το' : 'μένουν <b>' + hard.length + ' δύσκολα</b>, πρώτο το') + ' <span class="la">' + esc(parts(hard[0])[0] === '—' ? parts(hard[0])[1] : parts(hard[0])[0]) + '</span>.'
     : 'Ξέρεις <b>' + known + ' από ' + all.length + '</b> ρήματα. Κανένα δύσκολο αυτή τη στιγμή.';
   let h = '<section class="cover"><div><div class="eyebrow"><b>Λατινικά</b> · Αρχικοί χρόνοι και ρηματικοί τύποι</div>' +
     '<h1>Τα ρήματα <em>των κειμένων</em></h1><p class="lead">' + lead + '</p></div>' +
-    '<div class="face"><div class="n">' + known + '<small>/' + all.length + '</small></div><div class="l">ρήματα που ξέρεις<br>' + (once ? '+ ' + once + ' σωστά μία μέρα · ' : '') + 'κλειδώνουν σε 2 μέρες</div></div></section>';
+    '<div class="face"><div class="n">' + known + '<small>/' + all.length + '</small></div><div class="l">ρήματα που ξέρεις<br>' + (known === all.length ? 'όλα' : 'μένουν ' + (all.length - known)) + '</div></div></section>';
   h += '<section class="band"><div><div class="bl">Κείμενα</div><div class="bn">' + LIVE.length + '<small>' + ROMAN(LIVE[0]) + '–' + ROMAN(LIVE[LIVE.length - 1]) + '</small></div></div>' +
     '<div><div class="bl">Τύποι στα κείμενα</div><div class="bn">' + forms + '<small>' + all.length + ' ρήματα</small></div></div>' +
     '<div><div class="bl">Δύσκολα</div><div class="bn h">' + hard.length + '</div></div>' +
@@ -507,8 +509,8 @@ function home(){
     '<button class="btn p" id="goCards"' + (UI.sel.length ? '' : ' disabled') + '>Κάρτες αρχικών <span class="k">↵</span></button></div></section>';
 
   h += '<section class="sec"><div class="sh"><h2>Τα δύσκολα <em>— και ποιος χρόνος σου ξέφυγε</em></h2>' +
-    (hard.length ? '<div class="r"><button class="chip" id="goHard">Κάρτες μόνο με τα ' + hard.length + ' δύσκολα</button></div>' : '') + '</div>';
-  if (!hard.length) h += '<p class="empty">Ακόμα κανένα. Όταν σε μια κάρτα πατήσεις τον χρόνο που δεν ήξερες, το ρήμα έρχεται εδώ — με τον χρόνο υπογραμμισμένο — και φεύγει μόνο του όταν το βρεις σωστό δύο διαφορετικές μέρες.</p>';
+    (hard.length ? '<div class="r"><button class="chip" id="goHard">' + (hard.length === 1 ? 'Κάρτα μόνο με το 1 δύσκολο' : 'Κάρτες μόνο με τα ' + hard.length + ' δύσκολα') + '</button></div>' : '') + '</div>';
+  if (!hard.length) h += '<p class="empty">Ακόμα κανένα. Όταν σε μια κάρτα πατήσεις τον χρόνο που δεν ήξερες, το ρήμα έρχεται εδώ — με τον χρόνο υπογραμμισμένο — και φεύγει μόλις το βρεις σωστό σε επόμενο γύρο.</p>';
   else h += '<div class="hard">' + hard.map(m => { const v = vs(m), p = parts(m); const mx = Math.max(...v.miss);
       return '<div class="hr"><div class="v">' + p.map((x, i) => v.miss[i] && v.miss[i] === mx ? '<span class="miss">' + esc(x) + '</span>' : esc(x)).join('<span>, </span>') + '</div><div class="w">' + ROMAN(firstText(m)) + '</div></div>'; }).join('') + '</div>';
   h += '</section>';
@@ -534,7 +536,7 @@ function vol(name, a, b){
     const T = TX[n]; if (!T) continue;
     const vv = textVerbs(n), k = vv.filter(m => status(m) === 'known').length;
     cells += '<button class="tx" data-n="' + n + '" aria-pressed="' + UI.sel.includes(n) + '"><div class="rn"><b>' + ROMAN(n) + '</b><span class="ck"><svg viewBox="0 0 12 12"><path d="M2.2 6.4l2.4 2.3 5.2-5.4"/></svg></span></div>' +
-      '<div class="t">' + esc(T.t) + '</div><div class="m"><div class="ticks">' + vv.map(m => '<i class="' + ({known:'k', hard:'h', seen:'s'}[status(m)] || '') + '"></i>').join('') + '</div>' +
+      '<div class="t">' + esc(T.t) + '</div><div class="m"><div class="ticks">' + vv.map(m => '<i class="' + ({known:'k', hard:'h'}[status(m)] || '') + '"></i>').join('') + '</div>' +
       '<div class="s">' + k + ' / ' + vv.length + ' ρήματα' + sheetLine(n) + '</div></div></button>';
   }
   return '<div class="vol"><div class="lbl">' + name + '<span>' + (b - a + 1) + ' κείμενα</span></div><div class="tg">' + cells + '</div></div>';
@@ -542,7 +544,7 @@ function vol(name, a, b){
 function sheetLine(n){ const r = P.sheet[n]; return r && r.total ? ' · φύλλο ' + r.ok + '/' + r.total : ''; }
 
 /* ═════════ ΚΑΡΤΕΣ ═════════ */
-var Q = [], qi = 0, rev = false, marked = new Set(), round = [], deckName = '';
+var Q = [], qi = 0, rev = false, marked = new Set(), round = [], deckName = '', missedNow = new Set();
 function startCards(verbs, name){
   /* μία κάρτα ανά ΕΜΦΑΝΙΣΗ στο κείμενο: ο τύπος όπως πέφτει στο διαγώνισμα */
   Q = [];
@@ -550,7 +552,7 @@ function startCards(verbs, name){
   for (const T of texts) for (const r of T.rows) if (verbs.includes(r.m)) Q.push(Object.assign({}, r, {n:T.n}));
   if (name){ const seen = new Set(); Q = Q.filter(c => !seen.has(c.m) && seen.add(c.m)); }
   deckName = name || selName(UI.sel).replace(/, /g, ' · ');
-  qi = 0; round = []; rev = false; marked = new Set();
+  qi = 0; round = []; rev = false; marked = new Set(); missedNow = new Set();
   if (!Q.length){ home(); return; }
   card(); scrollTo({top:0});
 }
@@ -602,7 +604,10 @@ function toggleP(i){
   m.firstChild.textContent = 'Έχασα ' + (marked.size ? (marked.size === 1 ? '1 χρόνο' : marked.size + ' χρόνους') : 'τους σημαδεμένους') + ' ';
 }
 function answer(missed){
-  const c = Q[qi]; rateVerb(c.m, missed); round[qi] = missed.length ? missed : null;
+  const c = Q[qi];
+  if (missed.length){ missedNow.add(c.m); rateVerb(c.m, missed); }
+  else if (!missedNow.has(c.m)) rateVerb(c.m, []);      /* χαμένο σε ΑΥΤΟΝ τον γύρο: η επανάληψη είναι εξάσκηση, δεν το βγάζει */
+  round[qi] = missed.length ? missed : null;
   if (missed.length) Q.splice(Math.min(qi + 4, Q.length), 0, Object.assign({}, c, {again:true}));  /* ξανάρχεται σε λίγο, στον ίδιο γύρο */
   qi++; rev = false; marked = new Set(); card();
 }
@@ -611,8 +616,8 @@ function roundEnd(){
   const tot = first.size, ok = [...first.values()].filter(v => !v).length, missV = [...first.entries()].filter(([, v]) => v).map(([m]) => m);
   let h = '<div class="view"><div class="vh"><button class="back" id="bk">Κείμενα</button><div class="ttl"><b>Κάρτες αρχικών</b> · ' + esc(deckName) + '</div></div>' +
     railHTML(true) +
-    '<div class="done"><div class="sc">' + ok + '<small>/' + tot + '</small></div><p>' + (ok === tot ? 'Όλα σωστά με την πρώτη. Καθαρός γύρος.' : 'Με την πρώτη ήξερες ' + ok + '. Τα ' + (tot - ok) + ' που έχασες είναι πια στα δύσκολα.') + '</p>' +
-    '<div class="acts">' + (missV.length ? '<button class="btn p" id="again">Ξανά μόνο τα ' + missV.length + '</button>' : '') + '<button class="btn s" id="sheet">Τώρα το φύλλο γραμματικής</button><button class="btn s" id="bk2">Πίσω στα κείμενα</button></div>';
+    '<div class="done"><div class="sc">' + ok + '<small>/' + tot + '</small></div><p>' + (ok === tot ? 'Όλα σωστά με την πρώτη. Καθαρός γύρος.' : 'Με την πρώτη ήξερες ' + ok + '. ' + (tot - ok === 1 ? 'Το 1 που έχασες είναι' : 'Τα ' + (tot - ok) + ' που έχασες είναι') + ' πια στα δύσκολα.') + '</p>' +
+    '<div class="acts">' + (missV.length ? '<button class="btn p" id="again">Ξανά ' + (missV.length === 1 ? 'μόνο το 1' : 'μόνο τα ' + missV.length) + '</button>' : '') + '<button class="btn s" id="sheet">Τώρα το φύλλο γραμματικής</button><button class="btn s" id="bk2">Πίσω στα κείμενα</button></div>';
   if (missV.length) h += '<div class="list">' + missV.map(m => { const p = parts(m), r = round[Q.findIndex(c => c.m === m && !c.again)] || []; return '<div class="hr"><div class="v">' + p.map((x, i) => r.includes(i) ? '<span class="miss">' + esc(x) + '</span>' : esc(x)).join('<span>, </span>') + '</div><div class="w">' + ROMAN(firstText(m)) + '</div></div>'; }).join('') + '</div>';
   h += '</div></div>';
   app.innerHTML = h;

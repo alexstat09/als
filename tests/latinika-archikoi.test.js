@@ -128,18 +128,25 @@ function boot(store, opt){
   const saved = JSON.parse(b.store['latarx:v2'] || '{}');
   ok(saved.v === 2 && saved.verbs && saved.verbs.mitto && typeof saved.verbs.mitto._ts === 'number' && saved.verbs.mitto._ts > 0, 'σώθηκε στο latarx:v2 ΜΕ _ts (σταθ. 31)');
   ok(A.Q.length === 23 && A.Q[4].m === 'mitto' && A.Q[4].again, 'το χαμένο ξανάρχεται 4 κάρτες μετά, στον ίδιο γύρο');
-  /* δύσκολο φεύγει με 2 σωστές ΔΙΑΦΟΡΕΤΙΚΕΣ μέρες */
-  A.P.verbs.mitto.okDays = ['2026-11-01']; A.rateVerb('mitto', []);
-  ok(A.status('mitto') === 'known' && A.P.verbs.mitto.hard === false, 'δύσκολο + 2η σωστή μέρα → ξέρω, φεύγει από τα δύσκολα');
-  const n0 = A.P.verbs.mitto.okDays.length; A.rateVerb('mitto', []);
-  ok(A.P.verbs.mitto.okDays.length === n0, 'δεύτερο σωστό την ίδια μέρα δεν μετράει για 2η μέρα');
-  A.rateVerb('gero', []);
-  ok(A.status('gero') === 'seen', 'μία σωστή μέρα = «σωστά μία μέρα», όχι ακόμα «ξέρω»');
-  ok('mitto' in JSON.parse(b.store['latarx:v2']).verbs, 'το ρήμα που έφυγε από τα δύσκολα ΜΕΝΕΙ στην αποθήκη (κανένα σβήσιμο)');
-  /* τέλος γύρου */
+  /* τέλος γύρου: το χαμένο ξαναήρθε και το βρήκα — ΜΕΝΕΙ δύσκολο ως τον επόμενο γύρο */
   while (A.qi < A.Q.length) { A.flip(); A.answer([]); }
   const u16 = A.textVerbs(16).length;
   ok(/class="done"/.test(b.els.app.innerHTML) && new RegExp('<div class="sc">' + (u16 - 1) + '<small>/' + u16 + '</small>').test(b.els.app.innerHTML), 'τέλος γύρου: ' + (u16 - 1) + '/' + u16 + ' ρήματα με την πρώτη (' + ((b.els.app.innerHTML.match(/class="sc">[^/]*\/\d+/) || [''])[0]) + ')');
+  ok(/Το 1 που έχασες είναι πια στα δύσκολα\./.test(b.els.app.innerHTML) && /Ξανά μόνο το 1</.test(b.els.app.innerHTML) && !/\b1 δύσκολα|τα 1\b|Τα 1\b/.test(b.els.app.innerHTML), 'ενικός: «Το 1 που έχασες» · «Ξανά μόνο το 1» (σταθ. 41)');
+  ok(A.status('mitto') === 'hard' && /είναι πια στα δύσκολα/.test(b.els.app.innerHTML), 'η επανάληψη μέσα στον ίδιο γύρο ΔΕΝ το βγάζει από τα δύσκολα (και το «είναι πια στα δύσκολα» λέει αλήθεια)');
+  ok(A.status('gero') === 'known', 'ΣΚΕΤΗ ΕΞΑΣΚΗΣΗ: ένα σωστό = το ξέρεις, χωρίς μέρες');
+  /* επόμενος γύρος: τα δύσκολα — ένα σωστό το βγάζει */
+  A.startCards(['mitto'], 'Τα δύσκολα'); A.flip(); A.answer([]);
+  ok(A.status('mitto') === 'known' && A.P.verbs.mitto.hard === false, 'σε επόμενο γύρο ένα σωστό → βγαίνει από τα δύσκολα, το ξέρεις');
+  ok('mitto' in JSON.parse(b.store['latarx:v2']).verbs, 'το ρήμα που έφυγε από τα δύσκολα ΜΕΝΕΙ στην αποθήκη (κανένα σβήσιμο)');
+  /* «ναι»: ρήμα που το ήξερες και το χάνεις → ξανά δύσκολο */
+  A.rateVerb('gero', [3]);
+  ok(A.status('gero') === 'hard' && A.P.verbs.gero.miss[3] === 1, 'το ήξερες και το έχασες → ξανά δύσκολο');
+  A.home();
+  ok(/Σου μένει <b>1 δύσκολο<\/b>, το /.test(b.els.app.innerHTML) && /Κάρτα μόνο με το 1 δύσκολο/.test(b.els.app.innerHTML), 'ενικός στην αρχική: «Σου μένει 1 δύσκολο» · «Κάρτα μόνο με το 1 δύσκολο»');
+  ok(!/μέρ[αε]/.test(b.els.app.innerHTML), 'καμία «μέρα/μέρες» στην αρχική');
+  const kn = Object.keys(data.DATA.LEX).filter(m => A.status(m) === 'known').length;
+  ok(new RegExp('<div class="n">' + kn + '<small>/338</small></div><div class="l">ρήματα που ξέρεις<br>μένουν ' + (338 - kn) + '</div>').test(b.els.app.innerHTML), 'πρόσωπο: ' + kn + '/338 · μένουν ' + (338 - kn));
   /* όλα τα 35: η μπάρα δεν σπάει */
   A.UI = {sel:WANT.slice(), onlyNew:false};
   A.startCards(Object.keys(A.P.verbs).concat(Object.keys(data.DATA.LEX)));
@@ -187,7 +194,7 @@ function boot(store, opt){
   const oldH = JSON.stringify({cerno:1764000000000});
   const st = {latarx_cards_v1:oldC, latarx_hard_v1:oldH};
   const b = boot(st), P0 = b.A.P;
-  ok(P0.verbs.mitto && P0.verbs.mitto.okDays.join() === new Date(20388 * 864e5).toISOString().slice(0, 10) && !P0.verbs.mitto.hard, 'κλειδωμένη (i≥7) → μία σωστή μέρα, η μέρα της επανάληψης');
+  ok(P0.verbs.mitto && P0.verbs.mitto.okDays.join() === new Date(20388 * 864e5).toISOString().slice(0, 10) && !P0.verbs.mitto.hard, 'κλειδωμένη (i≥7) → ένα σωστό (το ξέρεις)');
   ok(!P0.verbs.gero, 'i<7 → δεν περνάει');
   ok(P0.verbs.cerno && P0.verbs.cerno.hard === true, 'δύσκολο → δύσκολο');
   ok(!P0.verbs.nonexistent, 'λήμμα που δεν υπάρχει πια → αγνοείται');
@@ -195,7 +202,7 @@ function boot(store, opt){
   ok(sv.verbs && sv.verbs.mitto._ts === 20388 * 864e5 && sv.verbs.cerno._ts === 1764000000000, '_ts = ο ΑΛΗΘΙΝΟΣ παλιός χρόνος, όχι το τώρα (σταθ. 31 κανόνας 3)');
   ok(st.latarx_cards_v1 === oldC && st.latarx_hard_v1 === oldH, 'τα παλιά κλειδιά δεν αγγίχτηκαν');
   ok(!!st.latarx_mig_v2, 'σημάδι μεταφοράς');
-  ok(b.A.status('mitto') === 'seen' && b.A.status('cerno') === 'hard', 'στην αρχική: mitto «μία μέρα», cerno στα δύσκολα');
+  ok(b.A.status('mitto') === 'known' && b.A.status('cerno') === 'hard', 'στην αρχική: mitto το ξέρεις, cerno στα δύσκολα');
   /* δεύτερο άνοιγμα: ΔΕΝ ξαναπερνάει (π.χ. ο cerno βγήκε από τα δύσκολα) */
   b.A.P.verbs.cerno.hard = false; b.A.rateVerb('gero', []);
   const st2 = Object.assign({}, st); st2.latarx_hard_v1 = JSON.stringify({cerno:1, volo:2});
