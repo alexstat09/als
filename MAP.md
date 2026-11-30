@@ -111,7 +111,7 @@ button (als-v438). The page sizes itself to the bar via `--tbh` / `setTbh()`.
 
 **Study** — `latinika.html` (Λατινικά, **als-v587 — ΤΟ ΕΞΩΦΥΛΛΟ · + `latinika-eisagogi.html` /
 `latinika-lectio16.html` / `latinika-lectio17.html` / `latinika-lectio18.html` /
-`latinika-lectio19.html` / `latinika-lectio20.html` / `latinika-lectio21.html` / `latinika-lectio22.html` / `latinika-lectio23.html` / `latinika-lectio24.html` / `latinika-lectio25.html` / `latinika-lectio26.html` / `latinika-lectio27.html` / `latinika-lectio28.html` / `latinika-lectio29.html` / `latinika-lectio31.html` / `latinika-lectio32.html`**), `tonos.html` (Τονισμός,
+`latinika-lectio19.html` / `latinika-lectio20.html` / `latinika-lectio21.html` / `latinika-lectio22.html` / `latinika-lectio23.html` / `latinika-lectio24.html` / `latinika-lectio25.html` / `latinika-lectio26.html` / `latinika-lectio27.html` / `latinika-lectio28.html` / `latinika-lectio29.html` / `latinika-lectio30.html` / `latinika-lectio31.html` / `latinika-lectio32.html`**), `tonos.html` (Τονισμός,
 als-v450), `istoria.html` (Ιστορία, als-v451, **+ `istoria-voithima.html`
 (als-v542) + `istoria-themata.html` (als-v573) + `istoria-grapto.html`
 (als-v575) + `istoria-sarosi.html` (als-v576)**), `arxaia.html` (Αρχαία, **ΓΝΩΣΤΟ = ΤΟ ΕΞΩΦΥΛΛΟ, als-v588**,
@@ -1238,6 +1238,16 @@ wire → test → render) ζει στο `~/.claude/skills/latinika-lectio/SKILL.
 ξαναχτίστηκαν, diff = μόνο οι γραμμές του φακού. ΤΥΠΟΓΡΑΦΙΚΟ: δεν βρέθηκε. mitto/fugio/comprehendo/trado/possum βγήκαν από το
 `archikoi.xvi-xx.json`. ⚠️ Το test της βιβλιοθήκης έψαχνε «τέσσερις ενότητες» ως κομμάτι λέξης (σκάει στο «Δεκατέσσερις»)·
 τώρα ελέγχει ολόκληρη λέξη.
+
+⭐⭐ **als-v803 (30/11/26) — `latinika-lectio30.html` (Ο Λικίνιος Μουρήνας και τα ήθη της Ανατολής) + ΦΑΚΟΣ «Δοτικές».**
+`tools/latinika/lectio30.json` (+ `lectio30.s4e.json`, study4exams course **165**): 3 σκηνές / 8 ενότητες / 11 προτάσεις /
+8 κάρτες / 6 παγίδες, 64 λήμματα, μάθημα = `seq` «η δοτική» (έμμ. αντικ. · χαριστική · του σκοπού). Μετάφραση = «Translatio» της
+φωτογραφίας αυτολεξεί· η υποσημ. 18 («πολυτέλεια, χλιδή») στο d του luxuriae. Οι σημειώσεις του: Asiā visā / habente Asiā ·
+quod susceptum/deportātum est/erat · patre imperatōre → dum … est · cum … erat · cum … esset · ex quā προσθετική · Meruisse/fuisse
+υποκ. του fuit · in eo bello χρόνου · libenter/libentius · qui-quae-quod = is-ea-id (Quam ob rem). Δύο «Να ρωτήσεις τον καθηγητή»
+(ex quā προσθετική vs s4e προσδιοριστική · σε ποια πρόταση πάει το habente Asiā + το λευκό σημείο). Οι 7 αστερίσκοι = δοτικές →
+νέος φακός `dat` (σημάδι «(δοτ. …)» στο `f`). ΤΥΠΟΓΡΑΦΙΚΟ: «in Asia susceptum» → Asiā. Το XXX βγήκε από το `archikoi-data.json`
+(φύλλο 749 → 750: το πακέτο δίνει έναν τύπο παραπάνω)· τα 2 tests των Αρχικών χρόνων δεν κρατάνε πια το laudo/texts[30] καρφωμένα.
 
 ⭐⭐ **als-v802 (30/11/26) — `latinika-lectio32.html` (Ένας πανηγυρικός της λογοτεχνίας) + ΦΑΚΟΣ «Γερούνδια».**
 `tools/latinika/lectio32.json` (+ `lectio32.s4e.json`, study4exams course **171**): 3 σκηνές / 6 ενότητες / 9 προτάσεις /

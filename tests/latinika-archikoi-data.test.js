@@ -24,9 +24,10 @@ const NEW = ALL20.filter(n => !PACK(n)), PACKED = ALL20.filter(PACK);
 ok(JSON.stringify(Object.keys(D0.texts).map(Number).sort((a, b) => a - b)) === JSON.stringify(NEW), 'ΑΚΡΙΒΩΣ τα XXX, XXXII–L χωρίς πακέτο στο json (' + NEW.length + ')');
 ok(R.TEXTS.length === 35 && R.TEXTS.map(t => t.n).join() === Array.from({ length: 35 }, (_, i) => 16 + i).join(), 'όλα τα 35 κείμενα XVI–L, με τη σειρά');
 const packRows = R.TEXTS.filter(t => PACKED.includes(t.n)).reduce((a, t) => a + t.rows.length, 0);
-ok(R.nRows + packRows === 424, 'τύποι στα 20 κείμενα XXX, XXXII–L (json ' + R.nRows + ' + πακέτα ' + packRows + ', περιμένω 424)');
+/* XXX (30/11/26): το πακέτο XXX βγάζει έναν τύπο παραπάνω από το παλιό json (424 → 425 · φύλλο 749 → 750). */
+ok(R.nRows + packRows === 425, 'τύποι στα 20 κείμενα XXX, XXXII–L (json ' + R.nRows + ' + πακέτα ' + packRows + ', περιμένω 425)');
 ok(Object.keys(D0.LEX).length <= 150 && Object.keys(D0.LEX).length >= 100, 'νέα ρήματα: ' + Object.keys(D0.LEX).length + ' (150 στην αρχή· μόνο λιγοστεύουν όσο μπαίνουν πακέτα)');
-ok(R.nEx === 749 && R.nEx === R.TEXTS.reduce((a, t) => a + t.rows.length, 0), 'ασκήσεις φύλλου: ' + R.nEx + ' = μία ανά τύπο, 35 κείμενα');
+ok(R.nEx === 750 && R.nEx === R.TEXTS.reduce((a, t) => a + t.rows.length, 0), 'ασκήσεις φύλλου: ' + R.nEx + ' = μία ανά τύπο, 35 κείμενα');
 ok(SH.CATS.every(c => R.cats[c] >= 40), 'και οι 9 κατηγορίες με ≥ 40 ασκήσεις: ' + JSON.stringify(R.cats));
 for (const n of NEW) ok(D0.texts[n].rows.length >= 10, D0.texts[n].r + ': ≥ 10 ρηματικοί τύποι (' + D0.texts[n].rows.length + ')');
 ok(Object.values(D0.texts).every(t => t.t && /^[Α-ΩΆ-Ώ ,«»'.-]+$/.test(t.t)), 'κάθε κείμενο έχει τον τίτλο του βιβλίου');
@@ -38,21 +39,24 @@ ok(notes.length === 6, 'δηλωμένες γραμμές (4 περιφραστ�
 ok(D0.typos.length >= 3 && D0.s4e.length >= 5, 'οι λίστες τυπογραφικών/s4e υπάρχουν');
 
 /* 2 · μεταλλάξεις — η καθεμία ΠΡΕΠΕΙ να ρίξει ✗ */
+/* XXX (30/11/26): το laudo έφυγε με το πακέτο XXX → ένα ρήμα α΄ συζυγίας που μένει στο json, ίδιο σε κάθε clone */
+const A1 = Object.keys(D0.LEX).find(k => /^\w+o, \w+āvi, \w+ātum, \w+āre$/.test(D0.LEX[k].l));
+const T0 = Object.keys(D0.texts)[0];
 const MUT = [
-  ['τύπος που δεν είναι στο κείμενο', d => { d.texts[30].rows[2].w = 'habuit'; }],
+  ['τύπος που δεν είναι στο κείμενο', d => { d.texts[T0].rows[2].w = 'habuit'; }],
   ['λάθος θέση μηχανής (παρακ. αντί ενεστ.)', d => { d.texts[45].rows[0].slot = 'ind.perf.act.2'; }],
   ['ετικέτα «τι τύπος» ≠ θέση', d => { d.texts[45].rows[0].f = 'γ΄ ενικ. οριστ. παρατ. ενεργ.'; }],
   ['φράση που δεν είναι του βιβλίου', d => { const t = (d => d.texts[Object.keys(d.texts).map(Number).find(n => n >= 32)])(d); t.rows[0].ctx = 'Quisquamzz ' + t.rows[0].ctx; }],
   ['φράση που δεν σημαδεύει τον τύπο', d => { const t = (d => d.texts[Object.keys(d.texts).map(Number).find(n => n >= 32)])(d); t.rows[0].ctx = t.rows[0].ctx.replace(/<\/?b>/g, ''); }],
-  ['α΄ συζυγία με απαρέμφατο β΄', d => { d.LEX.laudo.l = 'laudo, laudāvi, laudātum, laudēre'; }],
-  ['1ος χρόνος ≠ λήμμα', d => { d.LEX.laudo.l = d.LEX.laudo.l.replace(/^laudo/, 'lando'); }],
+  ['α΄ συζυγία με απαρέμφατο β΄', d => { d.LEX[A1].l = d.LEX[A1].l.replace(/āre$/, 'ēre'); }],
+  ['1ος χρόνος ≠ λήμμα', d => { d.LEX[A1].l = 'x' + d.LEX[A1].l; }],
   ['αποθετικό χωρίς «… sum»', d => { d.LEX.adhortor.l = 'adhortor, adhortāvi, adhortāri'; }],
   ['αποθετικό ΜΕ σουπίνο', d => { d.LEX.adhortor.l = 'adhortor, adhortātus sum, adhortātum, adhortāri'; }],
   ['λήμμα που υπάρχει ήδη στα XVI–XXXI', d => { d.LEX.mitto = { l: 'mitto, misi, missum, mittĕre', k: 'γ΄ συζυγία', tr: '', from: 45 }; }],
   ['λάθος παρακείμενος (λάθος σάρωσης)', d => { d.LEX.taceo.l = 'taceo, tacui, taciturn, tacēre'; }],
-  ['ελληνικό γράμμα στους χρόνους', d => { d.LEX.laudo.l = d.LEX.laudo.l.replace('laudāre', 'laudārε'); }],
+  ['ελληνικό γράμμα στους χρόνους', d => { d.LEX[A1].l = d.LEX[A1].l.replace(/āre$/, 'ārε'); }],
   ['το φύλλο αλλαγμένο με το χέρι', d => { d.sheet[16][0][1] = ['miserunt']; }],
-  ['λήμμα χωρίς σημασία', d => { d.texts[30].rows[2].d = ''; }]
+  ['λήμμα χωρίς σημασία', d => { d.texts[T0].rows[2].d = ''; }]
 ];
 for (const [name, f] of MUT) {
   const d = clone(); f(d);
