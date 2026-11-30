@@ -16,11 +16,16 @@ const clone = () => JSON.parse(JSON.stringify(D0));
 const R = SH.check(A.LEX, A.TEXTS, clone());
 R.fails.slice(0, 10).forEach(f => console.log('   ' + f));
 ok(R.fails.length === 0, 'καθαρά δεδομένα → 0 ✗ (βρέθηκαν ' + R.fails.length + ')');
-const NEW = [30].concat(Array.from({ length: 19 }, (_, i) => 32 + i));
-ok(JSON.stringify(Object.keys(D0.texts).map(Number).sort((a, b) => a - b)) === JSON.stringify(NEW), 'ΑΚΡΙΒΩΣ τα XXX, XXXII–L στο json');
+/* XXXII (30/11/26): ένα κείμενο που γίνεται πακέτο (lectioNN.json) ΦΕΥΓΕΙ από το json
+   (archikoi-prune.js του skill). Άρα «στο json» = XXX, XXXII–L ΧΩΡΙΣ όσα έχουν πακέτο. */
+const PACK = n => fs.existsSync(path.join(ROOT, 'tools/latinika/lectio' + n + '.json'));
+const ALL20 = [30].concat(Array.from({ length: 19 }, (_, i) => 32 + i));
+const NEW = ALL20.filter(n => !PACK(n)), PACKED = ALL20.filter(PACK);
+ok(JSON.stringify(Object.keys(D0.texts).map(Number).sort((a, b) => a - b)) === JSON.stringify(NEW), 'ΑΚΡΙΒΩΣ τα XXX, XXXII–L χωρίς πακέτο στο json (' + NEW.length + ')');
 ok(R.TEXTS.length === 35 && R.TEXTS.map(t => t.n).join() === Array.from({ length: 35 }, (_, i) => 16 + i).join(), 'όλα τα 35 κείμενα XVI–L, με τη σειρά');
-ok(R.nRows === 424, 'τύποι στα 20 νέα κείμενα: ' + R.nRows + ' (περιμένω 424)');
-ok(Object.keys(D0.LEX).length === 150, 'νέα ρήματα: ' + Object.keys(D0.LEX).length + ' (περιμένω 150)');
+const packRows = R.TEXTS.filter(t => PACKED.includes(t.n)).reduce((a, t) => a + t.rows.length, 0);
+ok(R.nRows + packRows === 424, 'τύποι στα 20 κείμενα XXX, XXXII–L (json ' + R.nRows + ' + πακέτα ' + packRows + ', περιμένω 424)');
+ok(Object.keys(D0.LEX).length <= 150 && Object.keys(D0.LEX).length >= 100, 'νέα ρήματα: ' + Object.keys(D0.LEX).length + ' (150 στην αρχή· μόνο λιγοστεύουν όσο μπαίνουν πακέτα)');
 ok(R.nEx === 749 && R.nEx === R.TEXTS.reduce((a, t) => a + t.rows.length, 0), 'ασκήσεις φύλλου: ' + R.nEx + ' = μία ανά τύπο, 35 κείμενα');
 ok(SH.CATS.every(c => R.cats[c] >= 40), 'και οι 9 κατηγορίες με ≥ 40 ασκήσεις: ' + JSON.stringify(R.cats));
 for (const n of NEW) ok(D0.texts[n].rows.length >= 10, D0.texts[n].r + ': ≥ 10 ρηματικοί τύποι (' + D0.texts[n].rows.length + ')');
@@ -37,8 +42,8 @@ const MUT = [
   ['τύπος που δεν είναι στο κείμενο', d => { d.texts[30].rows[2].w = 'habuit'; }],
   ['λάθος θέση μηχανής (παρακ. αντί ενεστ.)', d => { d.texts[45].rows[0].slot = 'ind.perf.act.2'; }],
   ['ετικέτα «τι τύπος» ≠ θέση', d => { d.texts[45].rows[0].f = 'γ΄ ενικ. οριστ. παρατ. ενεργ.'; }],
-  ['φράση που δεν είναι του βιβλίου', d => { d.texts[32].rows[0].ctx = d.texts[32].rows[0].ctx.replace('libri', 'libros'); }],
-  ['φράση που δεν σημαδεύει τον τύπο', d => { d.texts[32].rows[0].ctx = d.texts[32].rows[0].ctx.replace(/<\/?b>/g, ''); }],
+  ['φράση που δεν είναι του βιβλίου', d => { const t = (d => d.texts[Object.keys(d.texts).map(Number).find(n => n >= 32)])(d); t.rows[0].ctx = 'Quisquamzz ' + t.rows[0].ctx; }],
+  ['φράση που δεν σημαδεύει τον τύπο', d => { const t = (d => d.texts[Object.keys(d.texts).map(Number).find(n => n >= 32)])(d); t.rows[0].ctx = t.rows[0].ctx.replace(/<\/?b>/g, ''); }],
   ['α΄ συζυγία με απαρέμφατο β΄', d => { d.LEX.laudo.l = 'laudo, laudāvi, laudātum, laudēre'; }],
   ['1ος χρόνος ≠ λήμμα', d => { d.LEX.laudo.l = d.LEX.laudo.l.replace(/^laudo/, 'lando'); }],
   ['αποθετικό χωρίς «… sum»', d => { d.LEX.adhortor.l = 'adhortor, adhortāvi, adhortāri'; }],

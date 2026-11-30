@@ -111,7 +111,7 @@ button (als-v438). The page sizes itself to the bar via `--tbh` / `setTbh()`.
 
 **Study** — `latinika.html` (Λατινικά, **als-v587 — ΤΟ ΕΞΩΦΥΛΛΟ · + `latinika-eisagogi.html` /
 `latinika-lectio16.html` / `latinika-lectio17.html` / `latinika-lectio18.html` /
-`latinika-lectio19.html` / `latinika-lectio20.html` / `latinika-lectio21.html` / `latinika-lectio22.html` / `latinika-lectio23.html` / `latinika-lectio24.html` / `latinika-lectio25.html` / `latinika-lectio26.html` / `latinika-lectio27.html` / `latinika-lectio28.html` / `latinika-lectio29.html` / `latinika-lectio31.html`**), `tonos.html` (Τονισμός,
+`latinika-lectio19.html` / `latinika-lectio20.html` / `latinika-lectio21.html` / `latinika-lectio22.html` / `latinika-lectio23.html` / `latinika-lectio24.html` / `latinika-lectio25.html` / `latinika-lectio26.html` / `latinika-lectio27.html` / `latinika-lectio28.html` / `latinika-lectio29.html` / `latinika-lectio31.html` / `latinika-lectio32.html`**), `tonos.html` (Τονισμός,
 als-v450), `istoria.html` (Ιστορία, als-v451, **+ `istoria-voithima.html`
 (als-v542) + `istoria-themata.html` (als-v573) + `istoria-grapto.html`
 (als-v575) + `istoria-sarosi.html` (als-v576)**), `arxaia.html` (Αρχαία, **ΓΝΩΣΤΟ = ΤΟ ΕΞΩΦΥΛΛΟ, als-v588**,
@@ -1238,6 +1238,16 @@ wire → test → render) ζει στο `~/.claude/skills/latinika-lectio/SKILL.
 ξαναχτίστηκαν, diff = μόνο οι γραμμές του φακού. ΤΥΠΟΓΡΑΦΙΚΟ: δεν βρέθηκε. mitto/fugio/comprehendo/trado/possum βγήκαν από το
 `archikoi.xvi-xx.json`. ⚠️ Το test της βιβλιοθήκης έψαχνε «τέσσερις ενότητες» ως κομμάτι λέξης (σκάει στο «Δεκατέσσερις»)·
 τώρα ελέγχει ολόκληρη λέξη.
+
+⭐⭐ **als-v802 (30/11/26) — `latinika-lectio32.html` (Ένας πανηγυρικός της λογοτεχνίας) + ΦΑΚΟΣ «Γερούνδια».**
+`tools/latinika/lectio32.json` (+ `lectio32.s4e.json`, study4exams course **171**): 3 σκηνές / 6 ενότητες / 9 προτάσεις /
+8 κάρτες / 6 παγίδες, 68 λήμματα, μάθημα = `seq` «το γερούνδιο» (γεν. · δοτ. · αιτ. · αφαιρ.). Μετάφραση = «Translatio» της
+φωτογραφίας (Πυθαγόρας σελ. 95) αυτολεξεί με το «(ή: στην επιθυμία μου)»· οι σημειώσεις του: *1* nisi … accederet → non litterarum
+lumine accedente · τα 8 γερούνδια ανά πτώση · plures/plurimas · fortium/fortiorum · melius/optime. Δύο «Να ρωτήσεις τον καθηγητή»
+(litterārum γεν. αντικ. vs s4e υποκειμενική · το σημάδι του περιθωρίου του *1*). Οι 8 αστερίσκοι = γερούνδια → νέος φακός `ger`
+(σημάδι «γερούνδ.» στο `f`), `lib.clean` βγάζει και τις παύλες –—. ΤΥΠΟΓΡΑΦΙΚΟ: «verurn» → verum + οι κολλημένες παύλες
+(virorum-non κ.λπ.) με κενό. Το XXXII βγήκε από το `archikoi-data.json` (texts + 12 ρήματα, skill `archikoi-prune.js`)· το
+`tests/latinika-archikoi-data.test.js` βγάζει πια τα «χωρίς πακέτο» από τα αρχεία. Skill: `crop-photo` σε Swift (το sips έκοβε λάθος).
 
 ⭐⭐ **als-v786 (26/11/26) — `latinika-lectio31.html` (Η γενναιότητα δε βγαίνει πάντα σε καλό) + ΦΑΚΟΣ «Αφαιρετικές».**
 `tools/latinika/lectio31.json` (+ `lectio31.s4e.json`, study4exams course **170**): 3 σκηνές / 9 ενότητες / 16 προτάσεις /
