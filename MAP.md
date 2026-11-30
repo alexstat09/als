@@ -1176,13 +1176,16 @@ XIX, «Η συνωμοσία του Κατιλίνα», 3 σκηνές / **10 ε
   επινοήθηκε νούμερο για να το γεμίσει (σταθ. 33). Η σκάλα των Λατινικών στο
   School Studies παγώνει με τον ίδιο τρόπο — αν χρειαστεί να ξαναζωντανέψει,
   θέλει **νέο `kind` στο `ladders.js`**, όχι μαντεψιά από το «το ξέρω».
-⭐⭐ **ΑΡΧΙΚΟΙ ΧΡΟΝΟΙ — `latinika-archikoi.html`, als-v691 (31/10/26).** Κάθε ρήμα XVI–XXVII (255 τύποι, 156 ρήματα):
-ανά κείμενο (ίδιος πίνακας με τη Γραμματική των κειμένων) · κατά κατηγορία (α΄/β΄/γ΄/γ΄-io/δ΄/αποθετικά/ανώμαλα, ένα ρήμα μία γραμμή) ·
-κάρτες ✗↻✓ (ένα ρήμα = μία κάρτα, τράπουλες ανά κατηγορία ΚΑΙ ανά κείμενο, `latarx_cards_v1`, μόνο συσκευή). ⛔ ΠΑΡΑΓΕΤΑΙ:
-`node tools/latinika/archikoi.js` (CSS = αυτούσιο το `lectio.tpl`, σώμα = `archikoi.tpl`). XXI–XXVII από τα `lectioNN.json`·
-XVI–XX από `tools/latinika/archikoi.xvi-xx.json` (study4exams «γραμματική αναγνώριση»· κοινό λήμμα → η μορφή των XXI+·
-αποθετικά χωρίς σουπίνο, του s4e στο `tr`). Νέο κείμενο σε JSON → ξανατρέξε τον builder (μπαίνει μόνο του· κι ένα XVI–XX που περνάει σε JSON
-παίρνεται από το JSON του, το xvi-xx αγνοείται). Φρουρός: `tests/latinika-archikoi.test.js` (build === αρχείο + τρέχει σε vm).
+⭐⭐ **ΑΡΧΙΚΟΙ ΧΡΟΝΟΙ — `latinika-archikoi.html`, als-v800 (30/11/26) = η εγκεκριμένη μακέτα `design-mockups/latinika-archikoi-v2`
+(«είναι τέλειο, το λατρεύω»), ΟΛΑ τα 35 κείμενα XVI–L: 749 τύποι · 338 ρήματα · φύλλο 749 ασκήσεων.** Κάρτες: μπροστά ο τύπος ΟΠΩΣ ΕΙΝΑΙ
+ΣΤΟ ΚΕΙΜΕΝΟ + η φράση, πίσω 4 χρόνοι (πατάς όποιον έχασες)· «ξέρω» = σωστό σε 2 διαφορετικές μέρες, λάθος → δύσκολο. Φύλλο γραμματικής
+(μόνο ρήματα), απαντήσεις από τη `latin-engine.js` μέσω `tools/latinika/archikoi-sheet.js`. ⛔ ΠΑΡΑΓΕΤΑΙ: `node tools/latinika/archikoi.js`
+(πρότυπο `tools/latinika/archikoi.tpl`, δεδομένα XVI–XXXI από lectioNN.json/xvi-xx.json + XXX, XXXII–L από `archikoi-data.json`· τίτλοι
+XXX–L με τόνους στο `TITLE` του builder, φρουρός ↔ ΚΕΦΑΛΑΙΑ του βιβλίου). Γράφει ΚΑΙ την κάρτα της latinika.html (μετρημένα νούμερα).
+ΣΥΓΧΡΟΝΙΣΜΟΣ: `latarx:v2`, appKey `latinika-archikoi` (δικό του row), `_ts` ανά ρήμα/κείμενο από `study-stamp.js`, BUNDLES στο backup.html.
+Επιλογή κειμένων = `latarx_ui_v2` (μόνο συσκευή). Τα παλιά `latarx_cards_v1`/`latarx_hard_v1` διαβάζονται ΜΙΑ φορά (`latarx_mig_v2`).
+Παλιά σελίδα (πίνακες + κάρτες ✗↻✓): `archive/latinika-archikoi.html` + `archive/archikoi.tpl`. Φρουρός: `tests/latinika-archikoi.test.js`
+(build === αρχείο + τρέχει σε vm με το αληθινό study-stamp.js).
 
 ⭐⭐ **ΣΥΝΤΑΞΕ ΜΟΝΟΣ ΣΟΥ v2 — `latinika-syntaxi-v2.html`, als-v787 (28/11/26) — ΜΟΝΟ ΤΟ XXIX.**
 Συντομογραφίες χαρτιού + πάτημα στον όρο → αυτόματη κρίση ✓/½/✗/«κρίνε εσύ» (άγραφη = ουδέτερη,

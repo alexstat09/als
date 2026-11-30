@@ -1441,11 +1441,13 @@ AUTO.forEach(function (nn) {
    και «156 ρήματα · XVI–XXVII» ενώ είχαν γίνει 14 και 173 — σταθ. 33 ξανά). */
 var SYN = R('latinika-syntaxi.html'), synN = (/var TEXTS = \[\n([\s\S]*?)\n\];/.exec(SYN)[1].match(/file:'/g) || []).length;
 ok(HUB.indexOf('<span class="g" id="synN">' + synN + '</span>') > 0, '«Σύνταξε μόνος σου» λέει ' + synN + ' κείμενα, όσα έχει το TEXTS της');
-var ARX = R('latinika-archikoi.html'), arxLast = LIB.roman(Math.max.apply(null, (ARX.match(/"r":"[IVXL]+"/g) || []).map(function (x) {
-  var r = x.slice(5, -1), v = { I: 1, V: 5, X: 10, L: 50 }, n = 0;
-  for (var q = 0; q < r.length; q++) n += (v[r[q + 1]] > v[r[q]] ? -1 : 1) * v[r[q]];
-  return n; })));
-ok(HUB.indexOf('των κειμένων XVI–' + arxLast + ' με') > 0, '«Αρχικοί χρόνοι» λέει XVI–' + arxLast + ', όσα κείμενα έχει η σελίδα του');
+/* 30/11/26: η σελίδα των αρχικών = η μακέτα με ΟΛΑ τα κείμενα· η κάρτα λέει ΠΟΣΑ ρήματα,
+   ΠΟΣΑ κείμενα, ως ΠΟΙΟ, και ΠΟΣΕΣ ασκήσεις — μετρημένα ΑΠΟ ΤΗ ΣΕΛΙΔΑ, όχι αντιγραμμένα. */
+var ARX = R('latinika-archikoi.html'), ARXD = new Function(ARX.slice(ARX.lastIndexOf('<script>') + 8).split('const LIVE')[0] + '; return {DATA:DATA, TARGETS:TARGETS};')();
+var arxNs = ARXD.DATA.TEXTS.map(function (t) { return t.n; }), arxLast = LIB.roman(Math.max.apply(null, arxNs));
+var arxLem = Object.keys(ARXD.DATA.LEX).length, arxEx = Object.keys(ARXD.TARGETS).reduce(function (a, k) { return a + ARXD.TARGETS[k].length; }, 0);
+ok(HUB.indexOf('<span class="g">' + arxLem + '</span>') > 0 && HUB.indexOf('Τα ' + arxLem + ' ρήματα των ' + arxNs.length + ' κειμένων XVI–' + arxLast + ':') > 0 && HUB.indexOf('με ' + arxEx + ' ασκήσεις.') > 0,
+  '«Αρχικοί χρόνοι» λέει ' + arxLem + ' ρήματα · ' + arxNs.length + ' κείμενα XVI–' + arxLast + ' · ' + arxEx + ' ασκήσεις, όσα έχει η σελίδα του');
 ok(R('tools/latinika/lectio.tpl').indexOf("['keimeno','grammatiki','simeioseis','kartes'].includes(h0)") > 0,
   '   (το πακέτο ανοίγει όντως την καρτέλα από το #hash)');
 

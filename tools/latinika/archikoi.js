@@ -1,16 +1,16 @@
-/* ══ ΑΡΧΙΚΟΙ ΧΡΟΝΟΙ XVI–XXVII → latinika-archikoi.html ════════════════════
-   Μία σελίδα με ΚΑΘΕ ρήμα των κειμένων: ανά κείμενο, ανά κατηγορία, και
-   κάρτες (ένα ρήμα = μία κάρτα) ως να τα ξέρει όλα απέξω.
+/* ══ ΑΡΧΙΚΟΙ ΧΡΟΝΟΙ XVI–L → latinika-archikoi.html ════════════════════════
+   30/11/26 (συνεδρία 2/2): η σελίδα = η εγκεκριμένη μακέτα latinika-archikoi-v2
+   («είναι τέλειο, το λατρεύω»), πρότυπο tools/latinika/archikoi.tpl, με ΟΛΑ τα 35
+   κείμενα. Η παλιά (πίνακες + κάρτες ✗↻✓): archive/latinika-archikoi.html + archive/archikoi.tpl.
 
    Πηγές — καμία δεύτερη αντιγραφή:
-     XXI–XXVII  tools/latinika/lectioNN.json → οι λέξεις με M[w.m].p === 'v',
-                ΑΚΡΙΒΩΣ όπως ο πίνακας «Αρχικοί χρόνοι» της σελίδας τους
-                (ίδιο φίλτρο με το buildGram() του lectio.tpl).
+     XXI–XXXI   tools/latinika/lectioNN.json → οι λέξεις με M[w.m].p === 'v'.
      XVI–XX     tools/latinika/archikoi.xvi-xx.json (study4exams· δες το «_»).
-   Λήμμα που υπάρχει και στα δύο → η μορφή των XXI–XXVII (ένα ρήμα, μία μορφή).
-   Το look = το CSS του lectio.tpl, αυτούσιο (κόβεται από εκεί σε κάθε build).
+     XXX, XXXII–L + το φύλλο όλων: tools/latinika/archikoi-data.json (archikoi-sheet.js,
+                οι απαντήσεις από τη latin-engine.js).
+   Λήμμα που υπάρχει και στα δύο → η μορφή των XXI+ (ένα ρήμα, μία μορφή).
 
-     node tools/latinika/archikoi.js           → γράφει τη σελίδα
+     node tools/latinika/archikoi.js           → γράφει τη σελίδα + την κάρτα της latinika.html
      node tools/latinika/archikoi.js --check   → μόνο έλεγχοι, exit 1 σε ✗     */
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -115,26 +115,76 @@ for (const t of TEXTS.filter(t => HAS(t.n))){
 const nForms = TEXTS.reduce((a, t) => a + t.rows.length, 0), nLem = Object.keys(LEX).length;
 if (fails.length){ fails.forEach(f => console.log('✗ ' + f)); console.log(fails.length + ' ✗'); process.exit(1); }
 console.log('✓ ' + TEXTS.length + ' κείμενα · ' + nForms + ' τύποι · ' + nLem + ' ρήματα');
-/* XXX, XXXII–L + οι ασκήσεις φύλλου όλων των κειμένων (tools/latinika/archikoi-data.json).
-   ΜΟΝΟ έλεγχος — η σελίδα δεν τα δείχνει ακόμα (συνεδρία 2). */
-{ const SH = require('./archikoi-sheet').check(LEX, TEXTS);
-  if (SH.fails.length) { SH.fails.forEach(f => console.log('✗ ' + f)); console.log(SH.fails.length + ' ✗ (archikoi-data)'); process.exit(1); }
-  console.log(SH.line); }
+/* ── 5 · XXX, XXXII–L + το φύλλο όλων των κειμένων (tools/latinika/archikoi-data.json) ──
+   check() = οι έλεγχοι της συνεδρίας 1 (η μηχανή βγάζει κάθε τύπο στη θέση του, το
+   `sheet` = η γεννήτρια). Από εδώ και κάτω η σελίδα δείχνει ΟΛΑ τα 35. */
+const SH = require('./archikoi-sheet').check(LEX, TEXTS);
+if (SH.fails.length) { SH.fails.forEach(f => console.log('✗ ' + f)); console.log(SH.fails.length + ' ✗ (archikoi-data)'); process.exit(1); }
+console.log(SH.line);
+
+/* ── 6 · οι τίτλοι XXX, XXXII–L ──
+   Το json τους έχει όπως τα τυπώνει το βιβλίο: ΚΕΦΑΛΑΙΑ χωρίς τόνους — και τα XLV, XLVI
+   κομμένα στην αλλαγή γραμμής («ΤΩΝ ΠΟΛΙΟΡΚΗΜΕΝΩΝ»). Εδώ ο τίτλος του βιβλίου ΟΛΟΚΛΗΡΟΣ
+   (ebooks.edu.gr indexB_NN.html, 30/11/26) σε πεζά με τόνους, όπως οι XVI–XXXI.
+   Φρουρός: χωρίς τόνους + κεφαλαία = ο τίτλος του json, ή τελειώνει σε αυτόν. */
+const TITLE = {
+  30:'Ο Λικίνιος Μουρήνας και τα ήθη της Ανατολής',
+  32:'Ένας πανηγυρικός της λογοτεχνίας',
+  33:'Καιρός για ανασυγκρότηση',
+  34:'Ο Σκιπίωνας ο Αφρικανός και οι λήσταρχοι',
+  35:'Ο φιλόσοφος μπροστά στα δεινά της εξορίας',
+  36:'Μια απόπειρα δωροδοκίας',
+  37:'Η κατάρα των εμφύλιων πολέμων',
+  38:'Η μοίρα της Καικιλίας',
+  39:'Ένα πρότυπο ιδανικού ανθρώπου',
+  40:'Ακλόνητη αποφασιστικότητα μπροστά στις απειλές του δικτάτορα',
+  41:'Μίλα για να σε καταλαβαίνουν, όχι για να μιλάς',
+  42:'Ο Κικέρωνας και η συνωμοσία του Κατιλίνα',
+  43:'Η οργή της μάνας',
+  44:'Η ζωή των τυράννων',
+  45:'Μια επιστολή στα ελληνικά αναπτερώνει το ηθικό των πολιορκημένων',
+  46:'Το γενικό συμφέρον μπαίνει πριν από το ατομικό',
+  47:'Ο Αύγουστος και η φιλαρέσκεια της κόρης του Ιουλίας',
+  48:'Το ελάφι του Σερτώριου',
+  49:'Η Πορκία και ο Βρούτος',
+  50:'Η φτώχεια και η απληστία είναι κακοί σύμβουλοι της εξουσίας'
+};
+const CAPS = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/ς/g, 'Σ').replace(/\s+/g, ' ').trim();
+const ALL = SH.TEXTS.map(t => {
+  let title = t.t;
+  if (t.json) {
+    need(TITLE[t.n], t.r + ': λείπει ο τίτλος με τόνους (TITLE)');
+    need(TITLE[t.n] && CAPS(TITLE[t.n]).endsWith(CAPS(t.t)), t.r + ': ο τίτλος «' + TITLE[t.n] + '» ≠ του βιβλίου «' + t.t + '»');
+    title = TITLE[t.n] || t.t;
+  }
+  return { n:t.n, t:title, rows:t.rows.map(r => ({ w:r.w, m:r.m, f:r.f, d:r.d, ctx:r.ctx })) };
+});
+/* μόνο τα πεδία που διαβάζει η σελίδα */
+const PLEX = {};
+for (const t of ALL) for (const r of t.rows) if (!PLEX[r.m]) { const L = SH.LEX[r.m]; PLEX[r.m] = { l:L.l, k:L.k, tr:L.tr || '' }; }
+const TARGETS = {};
+for (const t of ALL) {
+  const sh = SH.sheet[t.n] || [];
+  need(sh.length === t.rows.length && sh.every(Boolean), LIB.roman(t.n) + ': το φύλλο δεν έχει άσκηση για κάθε τύπο');
+  TARGETS[t.n] = sh.map(x => x ? [x[0], x[1], x[2]] : null);
+}
+const N_TX = ALL.length, N_FORMS = ALL.reduce((a, t) => a + t.rows.length, 0), N_LEM = Object.keys(PLEX).length, N_EX = Object.values(TARGETS).reduce((a, x) => a + x.length, 0);
+const R = n => LIB.roman(n), PRANGE = R(ALL[0].n) + '–' + R(ALL[ALL.length - 1].n);
+if (fails.length){ fails.forEach(f => console.log('✗ ' + f)); console.log(fails.length + ' ✗'); process.exit(1); }
+console.log('✓ σελίδα: ' + N_TX + ' κείμενα ' + PRANGE + ' · ' + N_FORMS + ' τύποι · ' + N_LEM + ' ρήματα · φύλλο ' + N_EX + ' ασκήσεις');
 if (process.argv.includes('--check')) process.exit(0);
 
-/* ── 5 · η σελίδα ── */
-const tpl = rd('tools/latinika/lectio.tpl');
-const head = tpl.slice(0, tpl.indexOf('</style>')).replace('{{TITLE}}', 'Λατινικά · Αρχικοί χρόνοι ' + RANGE);
+/* ── 7 · η σελίδα: tools/latinika/archikoi.tpl (= η εγκεκριμένη μακέτα, 30/11/26) ── */
 const page = rd('tools/latinika/archikoi.tpl')
-  .replace('{{HEAD}}', () => head)
-  .replaceAll('{{N_LEM}}', String(nLem)).replaceAll('{{N_FORMS}}', String(nForms)).replaceAll('{{N_TEXTS}}', String(TEXTS.length)).replaceAll('{{RANGE}}', RANGE).replaceAll('{{LAST}}', ROMAN[LAST])
-  .replace('{{DATA}}', () => 'const LEX = ' + JSON.stringify(LEX) + ';\nconst TEXTS = ' + JSON.stringify(TEXTS) + ';');
+  .replace('{{TITLE}}', () => 'Λατινικά · Αρχικοί χρόνοι ' + PRANGE)
+  .replace('{{DATA}}', () => 'const DATA = ' + JSON.stringify({ LEX:PLEX, TEXTS:ALL }) + ';\nconst TARGETS = ' + JSON.stringify(TARGETS) + ';');
 if (/\{\{[A-Z_]+\}\}/.test(page)){ console.log('✗ έμεινε placeholder: ' + page.match(/\{\{[A-Z_]+\}\}/)[0]); process.exit(1); }
 fs.writeFileSync(path.join(ROOT, 'latinika-archikoi.html'), page);
 console.log('→ latinika-archikoi.html (' + Math.round(page.length / 1024) + ' KB)');
-/* XXXI: η κάρτα «Αρχικοί χρόνοι» της βιβλιοθήκης λέει πόσα ρήματα και ως ποιο κείμενο (το test το ελέγχει) */
+
+/* ── 8 · η κάρτα «Αρχικοί χρόνοι» της βιβλιοθήκης: ΜΕΤΡΗΜΕΝΑ νούμερα (το test τα ξαναμετράει) ── */
 { const hp = path.join(ROOT, 'latinika.html'), h0 = fs.readFileSync(hp, 'utf8');
-  const re = /Τα \d+ ρήματα των κειμένων XVI–[IVXL]+ με/;
-  if (!re.test(h0)) { console.log('✗ δεν βρέθηκε «Τα N ρήματα των κειμένων XVI–…» στη latinika.html'); process.exit(1); }
-  const h = h0.replace(re, 'Τα ' + nLem + ' ρήματα των κειμένων XVI–' + ROMAN[LAST] + ' με');
-  if (h !== h0) { fs.writeFileSync(hp, h); console.log('→ latinika.html: ' + nLem + ' ρήματα · XVI–' + ROMAN[LAST]); } }
+  const re = /(<a class="ac" href="latinika-archikoi\.html">\s*<span class="g">)\d+(<\/span>\s*<b>Αρχικοί χρόνοι<\/b>\s*<small>)[^<]*(<\/small>)/;
+  if (!re.test(h0)) { console.log('✗ δεν βρέθηκε η κάρτα «Αρχικοί χρόνοι» στη latinika.html'); process.exit(1); }
+  const h = h0.replace(re, (_, a, b, c) => a + N_LEM + b + 'Τα ' + N_LEM + ' ρήματα των ' + N_TX + ' κειμένων ' + PRANGE + ': κάρτες με τον τύπο όπως είναι στο κείμενο, και φύλλο γραμματικής με ' + N_EX + ' ασκήσεις.' + c);
+  if (h !== h0) { fs.writeFileSync(hp, h); console.log('→ latinika.html: ' + N_LEM + ' ρήματα · ' + N_TX + ' κείμενα · ' + N_EX + ' ασκήσεις'); } }
