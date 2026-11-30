@@ -292,5 +292,112 @@ section('ο κανόνας: VERIFIED == όσα έχουν χειρόγραφο �
   is('κανένα μοτίβο της μηχανής δεν μένει χωρίς έλεγχο', missing, []);
 }
 
+/* ══════════════════════════════════════════════════════════════════
+   §Γ · ΟΛΟΚΛΗΡΟ ΤΟ ΡΗΜΑ — ΓΕΙΩΣΗ ΣΤΟ study4exams (σταθ. 54), 30/11/26
+   tests/latin-engine.s4e.json = ΚΑΘΕ ρηματικός τύπος της «Ερμηνείας και γραμματικής
+   αναγνώρισης» των 35 κειμένων XVI–L. Η μηχανή παίρνει ΜΟΝΟ τους αρχικούς χρόνους που
+   κρατάει η σελίδα και πρέπει να ξαναβγάλει τον αληθινό τύπο σε θέση συμβατή με την
+   αναγνώριση. Μετά τη σπάμε επίτηδες και απαιτούμε να ουρλιάξει.
+   ══════════════════════════════════════════════════════════════════ */
+const fsG = require('fs'), vmG = require('vm');
+section('§Γ · Γείωση: κάθε τύπος του s4e (XVI–L) από τους αρχικούς χρόνους');
+const FX = JSON.parse(fsG.readFileSync(ALS + '/tests/latin-engine.s4e.json', 'utf8')).fx;
+function compatG(slot, sp, dep) {
+  const s = slot.split('.');
+  if (sp.k === 'fin') return ['ind', 'sub', 'imp'].includes(s[0]) && (!sp.M || s[0] === sp.M) && (!sp.T || s[1] === sp.T) && (!sp.V || dep || s[2] === sp.V) && (sp.Pn == null || +s[3] === sp.Pn);
+  if (sp.k === 'inf') return s[0] === 'inf' && (!sp.T || s[1] === sp.T) && (!sp.V || dep || s[2] === sp.V);
+  if (sp.k === 'ptc') return s[0] === 'ptc' && (!sp.T || s[1] === sp.T) && (!sp.C || s[2] === sp.C) && (!sp.N || s[3] === sp.N) && (!sp.G || s[4] === sp.G);
+  if (sp.k === 'grv') return s[0] === 'grv' && (!sp.C || s[1] === sp.C) && (!sp.N || s[2] === sp.N) && (!sp.G || s[3] === sp.G);
+  if (sp.k === 'ger') return s[0] === 'ger' && (!sp.C || s[1] === sp.C);
+  if (sp.k === 'sup') return s[0] === 'sup';
+  return false;
+}
+const AUX3 = ['sum', 'es', 'est', 'sumus', 'estis', 'sunt'];
+function groundG(Eng, fx) {
+  const miss = [];
+  for (const x of fx) {
+    const P = Eng.principal(x.l, x.k), F = Eng.forms(P, null, x.opts || {});
+    const w = Eng.bare(x.w).replace(/^non /, '').replace(/\s*\([^)]*\)\s*/g, ' ').trim();
+    let sl = Eng.slotsOf(F, w);
+    if (!sl.length && x.sp.k === 'fin' && /^(perf|plup|futp)$/.test(x.sp.T)) sl = Eng.slotsOf(F, w + ' ' + AUX3[x.sp.Pn == null ? 2 : x.sp.Pn]).concat(Eng.slotsOf(F, w + ' est'), Eng.slotsOf(F, w + ' sunt'));
+    const good = x.label ? sl.filter(s => s === x.label) : sl.filter(s => compatG(s, x.sp, P.type !== 'act'));
+    if (!good.length) miss.push(x.n + ' ' + x.w + ' (' + x.m + ') → ' + (sl.join(',') || '∅'));
+  }
+  return miss;
+}
+const missG = groundG(L, FX);
+missG.slice(0, 15).forEach(m => console.log('    ✗ ' + m));
+is('ΚΑΘΕ τύπος του s4e ξαναβγαίνει (' + FX.length + ' τύποι, 35 κείμενα)', missG.length, 0);
+ok('τα fixtures καλύπτουν και τα 35 κείμενα', new Set(FX.map(x => x.n)).size === 35);
+const kinds = {}; FX.forEach(x => kinds[x.sp.k] = (kinds[x.sp.k] || 0) + 1);
+ok('fixtures σε ΟΛΑ τα είδη (fin/inf/ptc/grv/ger/sup): ' + JSON.stringify(kinds), ['fin', 'inf', 'ptc', 'grv', 'ger', 'sup'].every(k => kinds[k] > 0));
+ok('μόνο ΔΥΟ δηλωμένες ετικέτες του s4e ≠ γραμματική (scitote, mementote)', FX.filter(x => x.label).length === 2);
+
+section('§Γ · Μεταλλάξεις: ο έλεγχος ΔΑΓΚΩΝΕΙ (σπασμένη μηχανή ή σπασμένα δεδομένα → ✗)');
+const SRC = fsG.readFileSync(ALS + '/latin-engine.js', 'utf8');
+function mutant(from, to) {
+  if (!SRC.includes(from)) return null;
+  const m = { exports: {} };
+  vmG.runInNewContext(SRC.replace(from, to), { module: m, self: undefined });
+  return m.exports;
+}
+const MUT = [
+  ['υποτ. ενεστ. β΄ συζ. -eam → -iam', "c === 2 ? 'ea'", "c === 2 ? 'ia'"],
+  ['παθ. καταλήξεις -ntur → -ntor', "'mini', 'ntur']", "'mini', 'ntor']"],
+  ['υποτ. υπερσ. -issem → -essem', "'sub.plup': ['issem'", "'sub.plup': ['essem'"],
+  ['αποθετικά = ενεργητικά', "if (/or$/.test(pres)) P.type", "if (/^$/.test(pres)) P.type"],
+  ['υποτ. παρατ. χωρίς το απαρέμφατο (mitterem → mittem)', 'var iAct = st + S.iAct;', 'var iAct = st;'],
+  ['μετοχή ενεστώτα αιτ. -ntem → -ntum (exulantem, assidentem)', "st + 'i', st + 'em'", "st + 'i', st + 'um'"],
+  ['eo: απαρέμφατο -ire → -iri (adīre, XLV)', "add(F, 'inf.pres.act', p + 'ire')", "add(F, 'inf.pres.act', p + 'iri')"],
+  ['σύντομη προστακτική (deduc) σβησμένη', '/duco$/.test(P.pres) ? P.pres.slice(0, -1)', '/^$/.test(P.pres) ? P.pres.slice(0, -1)']
+];
+for (const [name, a, b] of MUT) {
+  const M = mutant(a, b);
+  ok('η μετάλλαξη βρίσκει τον κώδικα: ' + name, !!M);
+  if (M) { const n = groundG(M, FX).length; ok('μετάλλαξη «' + name + '» → ' + n + ' ✗ (πρέπει > 0)', n > 0); }
+}
+/* δεδομένα: λάθος παρακείμενος / λάθος τύπος → ✗ */
+const fxBadPerf = FX.map(x => x.m === 'mitto' ? Object.assign({}, x, { l: x.l.replace('misi', 'missi') }) : x);
+ok('λάθος αρχικός χρόνος (mitto: missi) → ✗', groundG(L, fxBadPerf).length > 0);
+const fxBadForm = FX.map((x, i) => i === 0 ? Object.assign({}, x, { w: x.w + 'x' }) : x);
+ok('ένα γράμμα λάθος στον τύπο → ✗', groundG(L, fxBadForm).length === 1);
+
+section('§Γ · Διπλοί σωστοί τύποι γίνονται δεκτοί');
+const F1 = L.forms('amo, amavi, amatum, amāre', 'α΄ συζυγία');
+ok('amaverunt / amavere / amarunt', ['amaverunt', 'amavere', 'amarunt'].every(f => F1['ind.perf.act.5'].includes(f)));
+ok('amavisse / amasse', ['amavisse', 'amasse'].every(f => F1['inf.perf.act'].includes(f)));
+ok('occurri / occucurri', ['occurri', 'occucurri'].every(f => L.forms('occurro, occurri/occucurri, occursum, occurrĕre', 'γ΄ συζυγία')['ind.perf.act.0'].includes(f)));
+ok('essent / forent', ['essent', 'forent'].every(f => L.forms('sum, fui, -, esse', 'βοηθητικό')['sub.impf.act.5'].includes(f)));
+ok('perisse / periisse', ['perisse', 'periisse'].every(f => L.forms('pereo, perii, peritum, perīre', '')['inf.perf.act'].includes(f)));
+
+section('§Γ · Χειρόγραφοι τύποι (ανώμαλα, αποθετικά, ημιαποθετικά)');
+const chk = (l, k, slot, want, o) => is(l.split(',')[0] + ' ' + slot, (L.forms(l, k, o)[slot] || [])[0], want);
+chk('capio, cepi, captum, capĕre', 'γ΄ συζυγία (σε -io)', 'sub.pres.pass.2', 'capiatur');
+chk('capio, cepi, captum, capĕre', 'γ΄ συζυγία (σε -io)', 'imp.pres.act.1', 'cape');
+chk('moneo, monui, monitum, monēre', 'β΄ συζυγία', 'sub.impf.act.0', 'monerem');
+chk('audio, audivi, auditum, audīre', 'δ΄ συζυγία', 'ger.gen', 'audiendi');
+chk('amo, amavi, amatum, amāre', 'α΄ συζυγία', 'inf.fut.pass', 'amatum iri');
+chk('fero, tuli, latum, ferre', 'ανώμαλο', 'ind.pres.pass.1', 'ferris');
+chk('fero, tuli, latum, ferre', 'ανώμαλο', 'imp.pres.act.1', 'fer');
+chk('volo, volui, velle', 'ανώμαλο', 'sub.pres.act.2', 'velit');
+chk('nolo, nolui, nolle', 'ανώμαλο', 'imp.pres.act.1', 'noli');
+chk('malo, malui, malle', 'ανώμαλο', 'ind.pres.act.1', 'mavis');
+chk('fio, factus sum, fieri', 'ανώμαλο', 'sub.impf.act.2', 'fieret');
+chk('possum, potui, -, posse', 'βοηθητικό', 'sub.pres.act.5', 'possint');
+chk('prosum, profui, -, prodesse', 'βοηθητικό', 'ind.pres.act.2', 'prodest');
+chk('abeo, abii, abitum, abīre', 'ανώμαλο', 'ptc.pres.gen.sg.m', 'abeuntis');
+chk('hortor, hortatus sum, hortari', 'α΄ συζυγία · αποθετικό', 'imp.pres.act.1', 'hortare');
+chk('hortor, hortatus sum, hortari', 'α΄ συζυγία · αποθετικό', 'ind.fut.act.1', 'hortaberis');
+chk('loquor, locutus sum, loqui', 'γ΄ συζυγία · αποθετικό', 'ptc.fut.nom.sg.m', 'locuturus');
+chk('morior, mortuus sum, mori', 'γ΄ συζυγία (σε -io) · αποθετικό', 'ptc.fut.nom.sg.m', 'moriturus', { fut: 'morit' });
+chk('audeo, ausus sum, audēre', 'β΄ συζυγία · ημιαποθετικό', 'ind.perf.act.2', 'ausus est');
+chk('dedūco, dedūxi, deductum, dedūcĕre', 'γ΄ συζυγία', 'imp.pres.act.1', 'deduc');
+chk('interest, interfuit, —, interesse', 'απρόσωπο', 'ind.perf.act.2', 'interfuit');
+ok('αποθετικό: ΚΑΜΙΑ παθητική θέση', !Object.keys(L.forms('hortor, hortatus sum, hortari', 'αποθετικό')).some(k => /\.pass\./.test(k)));
+ok('χωρίς σουπίνο (remaneo): ούτε μτχ. μέλλ. ούτε σουπίνο', !Object.keys(L.forms('remaneo, remansi, -, remanēre', 'β΄ συζυγία')).some(k => /^(ptc\.fut|sup|inf\.fut)/.test(k)));
+is('ετικέτα φύλλου', L.slotLabel('sub.pres.act.2', false), 'γ΄ ενικό υποτακτικής ενεστώτα ενεργητικής');
+is('ετικέτα στήλης', L.slotLabel('ptc.perf.nom.sg.m', true), 'μτχ. παρακ., ονομ. ενικ. αρσ.');
+is('ετικέτα αποθετικού (χωρίς φωνή)', L.slotLabel('ind.pres.act.2', true, true), 'γ΄ ενικ. οριστ. ενεστ.');
+
 console.log('\n' + (fail === 0 ? `LATIN_OK — ${pass}/${pass} έλεγχοι πέρασαν` : `LATIN_FAIL — ${fail} από ${pass + fail} απέτυχαν`));
 process.exit(fail === 0 ? 0 : 1);

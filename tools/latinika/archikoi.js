@@ -86,6 +86,10 @@ for (let n = 16; n <= 20; n++){
   TEXTS.push({n, r:ROMAN[n], t:titleOf(n), rows});
 }
 TEXTS.sort((a, b) => a.n - b.n);
+/* 30/11/26: όταν τα ζητάει άλλο εργαλείο (archikoi-sheet.js, emit), δίνει LEX/TEXTS των XVI–XXXI
+   και ΣΤΑΜΑΤΑΕΙ εδώ — ούτε έλεγχοι ούτε σελίδα. (Το sheet ΔΕΝ το κάνει require όταν το καλεί
+   αυτό το αρχείο: του δίνονται ως ορίσματα, για να μη γίνει κύκλος — σταθ. 25.) */
+if (require.main !== module) { module.exports = { LEX, TEXTS }; return; }
 
 /* ── 4 · έλεγχοι ── */
 for (const t of TEXTS){
@@ -111,6 +115,11 @@ for (const t of TEXTS.filter(t => HAS(t.n))){
 const nForms = TEXTS.reduce((a, t) => a + t.rows.length, 0), nLem = Object.keys(LEX).length;
 if (fails.length){ fails.forEach(f => console.log('✗ ' + f)); console.log(fails.length + ' ✗'); process.exit(1); }
 console.log('✓ ' + TEXTS.length + ' κείμενα · ' + nForms + ' τύποι · ' + nLem + ' ρήματα');
+/* XXX, XXXII–L + οι ασκήσεις φύλλου όλων των κειμένων (tools/latinika/archikoi-data.json).
+   ΜΟΝΟ έλεγχος — η σελίδα δεν τα δείχνει ακόμα (συνεδρία 2). */
+{ const SH = require('./archikoi-sheet').check(LEX, TEXTS);
+  if (SH.fails.length) { SH.fails.forEach(f => console.log('✗ ' + f)); console.log(SH.fails.length + ' ✗ (archikoi-data)'); process.exit(1); }
+  console.log(SH.line); }
 if (process.argv.includes('--check')) process.exit(0);
 
 /* ── 5 · η σελίδα ── */
