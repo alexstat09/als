@@ -640,7 +640,7 @@ const FIXED = TABS.filter(t => !t.needs);
 section('5β · «Η ΑΛΥΣΙΔΑ» (als-v791)');
 const ALY = CHAPTERS.filter(C => C.alysida);
 ok('⭐ η Γ.4 έχει αλυσίδα', ALY.some(C => C.id === 'k1-g4'));
-is('⭐ als-v804: ΟΛΟ το Κεφ.1 έχει αλυσίδα', CHAPTERS.filter(C => /^k1-/.test(C.id) && !C.alysida).map(C => C.id).join(', '), '');
+is('⭐ als-v805: ΟΛΕΣ οι ενότητες (Κεφ.1–3) έχουν αλυσίδα', CHAPTERS.filter(C => !C.alysida).map(C => C.id).join(', '), '');
 ok('  ο renderer κάνει esc() ΠΡΙΝ το **…** → <b>', JS_RAW.includes('const alB = s => esc(s).replace(') && JS_RAW.includes('"<b>$1</b>")'));
 ok('  οι κρίκοι είναι κουμπιά, ΟΧΙ href="#…" (hash router)', JS.includes('class="al-ln" data-al=') && !/class="al-ln"[^>]*href=/.test(JS));
 ALY.forEach(C => {
@@ -747,8 +747,8 @@ is('ένα <body>, ένα </body>', (PAGE.match(/\n<body>/g) || []).length + '/'
 section('9 · ⭐ ΤΟ BOOT ΤΡΕΧΕΙ, ΔΕΝ ΤΟ ΔΙΑΒΑΖΟΥΜΕ');
 const vm = require('vm');
 
-function boot(hash, seed){
-  const src = [...PAGE.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+function boot(hash, seed, page){
+  const src = [...(page || PAGE).matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
   const painted = {}, cache = {};
   const el = id => ({
     id, _html: '', hidden: false, disabled: false, dataset: {}, style: {},
@@ -841,12 +841,19 @@ ok('  και η «Η αλυσίδα» είναι η ΠΡΩΤΗ καρτέλα', 
 ok('  το #/k1-g4/explain δεν σκάει: πέφτει στην πρώτη καρτέλα', JS.includes('id = tabsFor(CH)[0].id;'));
 ok('  ⭐ η παλιά εκδοχή υπάρχει στο archive/', fs.existsSync(path.join(ALS, 'archive', 'istoria-voithima.html')));
 ok('  και τα δεδομένα grammi της Γ.4 ΜΕΝΟΥΝ (τα διαβάζουν story/εργαλεία)', !!(CHAPTERS.find(x => x.id === 'k1-g4') || {}).grammi);
-{ const C3 = boot('#/k2-a1/explain');   /* als-v804: όλο το Κεφ.1 έχει πια αλυσίδα → ο έλεγχος πάει σε ενότητα του Κεφ.2 */
-  ok('  ⭐ ενότητα ΧΩΡΙΣ αλυσίδα (Κεφ.2 Α.1) κρατάει το «Κατάλαβέ το» πρώτο', /^<button[^>]*data-tab="explain"/.test(C3.painted.tabs || '') && !(C3.painted.tabs || '').includes('data-tab="alysida"')); }
+{ /* als-v805: ΟΛΕΣ οι ενότητες έχουν πια αλυσίδα → ο μηχανισμός hideIf ελέγχεται σε ΑΝΤΙΓΡΑΦΟ της σελίδας
+     όπου η Κεφ.2 Α.1 χάνει την αλυσίδα της (μια μελλοντική ενότητα χωρίς αλυσίδα πρέπει να κρατά το «Κατάλαβέ το»). */
+  const at = PAGE.indexOf('\n  id: "k2-a1",'), a0 = PAGE.indexOf('\n  alysida: {', at), a1 = PAGE.indexOf('\n  paragraphs: [', at);
+  ok('  (το αντίγραφο βρίσκει την αλυσίδα της Κεφ.2 Α.1 πριν τις παραγράφους της)', at > 0 && a0 > at && a1 > a0);
+  const NOALY = PAGE.slice(0, a0) + PAGE.slice(PAGE.indexOf('\n', a0 + 1));
+  const C3 = boot('#/k2-a1/explain', undefined, NOALY);
+  ok('  ⭐ ενότητα ΧΩΡΙΣ αλυσίδα κρατάει το «Κατάλαβέ το» πρώτο', /^<button[^>]*data-tab="explain"/.test(C3.painted.tabs || '') && !(C3.painted.tabs || '').includes('data-tab="alysida"')); }
 { const G1 = boot('#/k1-g1/explain');   /* als-v804: και μια ΝΕΑ αλυσίδα ζωγραφίζεται, με δικά της σημάδια */
   const GP = G1.painted['panel-alysida'] || '';
   is('  η Γ.1 φορτώνει χωρίς σφάλμα', G1.error || 'NONE', 'NONE');
   ok('  ⭐ η Γ.1: αλυσίδα πρώτη, χωρίς «Κατάλαβέ το», 6 κρίκοι, Κιλελέρ, παγίδες', /^<button[^>]*data-tab="alysida"/.test(G1.painted.tabs || '') && !(G1.painted.tabs || '').includes('data-tab="explain"') && (GP.match(/class="al-scene"/g) || []).length === 6 && GP.includes('<b>Κιλελέρ (1910)</b>') && GP.includes('Μην μπερδευτείς')); }
+{ const K3 = boot('#/k3-a2/explain'), KP = K3.painted['panel-alysida'] || '';
+  ok('⭐ als-v805: η Κεφ.3 Α.2 ζωγραφίζει αλυσίδα πρώτη, 4 σκηνές, Ζαπάντι', !K3.error && /^<button[^>]*data-tab="alysida"/.test(K3.painted.tabs || '') && (KP.match(/class="al-scene"/g) || []).length === 4 && KP.includes('<b>Ζαπάντι</b>')); }
 const ALP = C.painted['panel-alysida'] || '';
 ok('⭐ «Η αλυσίδα» ζωγραφίζεται: πρόταση, 5 κρίκοι, 5 σκηνές, παγίδες', ALP.includes('al-lede') && (ALP.match(/class="al-ln"/g) || []).length === 5 && (ALP.match(/class="al-scene"/g) || []).length === 5 && ALP.includes('Μην μπερδευτείς'));
 ok('  τα **έντονα** γίνονται <b> και ΚΑΝΕΝΑ ** δεν μένει ορατό', ALP.includes('<b>άδειασε τα ταμεία</b>') && !ALP.includes('**'));
