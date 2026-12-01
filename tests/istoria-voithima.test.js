@@ -627,7 +627,11 @@ is('  + μία προαιρετική: «Βίντεο», τελευταία, μ�
    29/11/26) — προαιρετική: φαίνεται ΜΟΝΟ σε ενότητα με πεδίο `alysida`. */
 is('  + μία προαιρετική: «Η αλυσίδα», δεύτερη, μόνο με `alysida`',
    JSON.stringify(TABS[1]), JSON.stringify({ id: 'alysida', label: 'Η αλυσίδα', needs: 'alysida' }));
-is('  και καμία άλλη', TABS.length, 9);
+/* ⭐ als-v806: «Ο χάρτης» ΑΜΕΣΩΣ μετά την «Η αλυσίδα» (δική του εντολή 01/12/26, demo) —
+   προαιρετική: φαίνεται ΜΟΝΟ σε ενότητα που έχει χάρτη (XUNITS → c.xartis). */
+is('  + μία προαιρετική: «Ο χάρτης», τρίτη, μόνο με `xartis`',
+   JSON.stringify(TABS[2]), JSON.stringify({ id: 'xartis', label: 'Ο χάρτης', needs: 'xartis' }));
+is('  και καμία άλλη', TABS.length, 10);
 const FIXED = TABS.filter(t => !t.needs);
 [['explain','Κατάλαβέ το'],['diagram','Σχεδιάγραμμα'],['timeline','Χρονολόγιο'],
  ['glossary','Λεξικό'],['facts','Fun facts'],['text','Κείμενο'],['sources','Πηγές']]
@@ -834,8 +838,8 @@ ok('⭐ και ο συγχρονισμός ΟΝΤΩΣ ξεκινάει (initClou
 const C = boot('#/k1-g4/explain');     /* διαδρομή ενότητας */
 is('η διαδρομή #/k1-g4 φορτώνει την ενότητα χωρίς σφάλμα', C.error || 'NONE', 'NONE');
 /* ⭐ als-v792: η Γ.4 έχει αλυσίδα → το «Κατάλαβέ το» ΚΡΥΒΕΤΑΙ (δική του εντολή 29/11/26). */
-is('χτίζονται 8 πάνελ (Γ.4: +βίντεο +αλυσίδα −Κατάλαβέ το)', ((C.painted.panels || '').match(/role="tabpanel"/g) || []).length, 8);
-is('  και 8 καρτέλες', ((C.painted.tabs || '').match(/role="tab"/g) || []).length, 8);
+is('χτίζονται 9 πάνελ (Γ.4: +βίντεο +αλυσίδα +χάρτης −Κατάλαβέ το)', ((C.painted.panels || '').match(/role="tabpanel"/g) || []).length, 9);
+is('  και 9 καρτέλες', ((C.painted.tabs || '').match(/role="tab"/g) || []).length, 9);
 ok('  ⛔ καμία καρτέλα/πάνελ «Κατάλαβέ το» στη Γ.4', !(C.painted.tabs || '').includes('data-tab="explain"') && !(C.painted.panels || '').includes('id="panel-explain"'));
 ok('  και η «Η αλυσίδα» είναι η ΠΡΩΤΗ καρτέλα', /^<button[^>]*data-tab="alysida"/.test(C.painted.tabs || ''));
 ok('  το #/k1-g4/explain δεν σκάει: πέφτει στην πρώτη καρτέλα', JS.includes('id = tabsFor(CH)[0].id;'));
@@ -901,7 +905,7 @@ ok('⛔ ΚΑΜΙΑ «undefined» στις τρεις νέες οθόνες (εδ
   ok('  και το αρχείο του υπάρχει', g4.video && fs.existsSync(path.join(ALS, g4.video.src)) && fs.existsSync(path.join(ALS, g4.video.poster)));
   const n = boot('#/k1-g3/video');
   is('Γ.3 (χωρίς βίντεο) · #/…/video φορτώνει χωρίς σφάλμα', n.error || 'NONE', 'NONE');
-  is('  με 7 καρτέλες', ((n.painted.tabs || '').match(/role="tab"/g) || []).length, 7);
+  is('  με 8 καρτέλες (+χάρτης, als-v806)', ((n.painted.tabs || '').match(/role="tab"/g) || []).length, 8);
   ok('  και κανένα πάνελ βίντεο', !(n.painted.panels || '').includes('panel-video'));
   ok('  και πέφτει στο «Κατάλαβέ το» (γραμμή γραμμή, als-v720)', (n.painted['panel-explain'] || '').includes('class="gr-map"'));
 }
@@ -4773,6 +4777,42 @@ ok('η αρχική έχει κάρτα προς το κεφάλαιο', (boot('
        !(K3A2.sl || []).length && !(K3A2.b || []).length && !K3A2.sides);
     ok('⭐ Κεφ.3 Α.2 · η grammi έχει έξι κρίκους = οι έξι παράγραφοι του έντυπου', !!K3A2.grammi && K3A2.grammi.acts.length === 6);
   }
+}
+
+/* ══ ΟΙ ΧΑΡΤΕΣ (als-v806, δική του εντολή 01/12/26) ══
+   Ο χάρτης κάθε ενότητας = καρτέλα «Ο χάρτης»· οι χάρτες του κεφαλαίου = #/kefalaio-N-xartes.
+   Οι εικόνες ζουν στο xartes/istoria/<id>-{t,m,f}.webp — ένας χάρτης στο XUNITS/XCH χωρίς αρχείο = κόκκινο. */
+section('ΟΙ ΧΑΡΤΕΣ — καρτέλα ενότητας + σελίδα κεφαλαίου');
+{
+  const XU = (PAGE.match(/const XUNITS = new Set\(\[([\s\S]*?)\]\);/) || [])[1] || '';
+  const ids = [];
+  (XU.match(/\[([^\]]*)\]\.map\(x => "(k\d)-" \+ x\)/g) || []).forEach(m => {
+    const [, list, k] = m.match(/\[([^\]]*)\]\.map\(x => "(k\d)-" \+ x\)/);
+    list.match(/"([a-z0-9]+)"/g).forEach(q => ids.push(k + '-' + q.replace(/"/g, '')));
+  });
+  is('⭐ 37 ενότητες έχουν χάρτη (Κεφ.1 21 · Κεφ.2 16)', ids.length, 37);
+  ok('  και κάθε μία είναι ΠΡΑΓΜΑΤΙΚΗ ενότητα του βοηθήματος', ids.every(id => CHAPTERS.some(c => c.id === id)));
+  const chIds = [...PAGE.matchAll(/\{ id: "(k\d-(?:dromos|praxeis|idio|syndesi|listes)[a-z-]*)"/g)].map(m => m[1]);
+  is('  + 9 χάρτες κεφαλαίου (Κεφ.1 3 δρόμοι + 2 · Κεφ.2 δρόμος + 3)', chIds.length, 9);
+  const miss = [];
+  [...ids, ...chIds].forEach(id => ['t', 'm', 'f'].forEach(z => { if (!fs.existsSync(path.join(ALS, 'xartes/istoria', id + '-' + z + '.webp'))) miss.push(id + '-' + z); }));
+  is('⛔ κανένα αρχείο εικόνας δεν λείπει (3 μεγέθη ο καθένας)', miss.join(',') || 'NONE', 'NONE');
+  const u = boot('#/k2-b1/xartis'), X = u.painted['panel-xartis'] || '';
+  is('Κεφ.2 Β.1 · η καρτέλα «Ο χάρτης» ζωγραφίζει χωρίς σφάλμα', u.error || 'NONE', 'NONE');
+  ok('  με τον χάρτη της ΙΔΙΑΣ ενότητας και τον δρόμο του κεφαλαίου', X.includes('data-xs="k2-b1-m"') && X.includes('5 από 16') && X.includes('href="#/kefalaio-2-xartes"'));
+  ok('  και η τελεία της ενότητας ανάβει (μία μόνο)', (X.match(/class="xm-pip on"/g) || []).length === 1);
+  ok('  ⛔ κανένα src μέσα στο template (το smoke-test τα διαβάζει ως συνδέσμους)', !/<img[^>]*\ssrc=/.test(X));
+  const e = boot('#/k2-e1/xartis');
+  ok('Κεφ.2 Ε.1 (χωρίς χάρτη) · καμία καρτέλα «Ο χάρτης», και δεν σκάει', !e.error && !(e.painted.tabs || '').includes('data-tab="xartis"'));
+  [1, 2].forEach(n => {
+    const c = boot('#/kefalaio-' + n + '-xartes'), V = c.painted.viewList || '';
+    is('#/kefalaio-' + n + '-xartes · ζωγραφίζει χωρίς σφάλμα', c.error || 'NONE', 'NONE');
+    is('  με έναν χάρτη ανά ενότητα', (V.match(/class="xc-u"/g) || []).length, ids.filter(id => id.startsWith('k' + n + '-')).length);
+    ok('  και τον δρόμο πρώτο', V.indexOf('data-xv="road"') > -1 && V.indexOf('data-xv="road"') < V.indexOf('data-xv="units"'));
+  });
+  const h = boot('#/'), HM = h.painted.viewHome || '';
+  is('⭐ η αρχική έχει τη στοίβα «Οι χάρτες» στα Κεφ.1 και Κεφ.2', (HM.match(/class="hm-maps" href="#\/kefalaio-[12]-xartes"/g) || []).length, 2);
+  ok('⭐ η παλιά εκδοχή υπάρχει στο archive/', fs.existsSync(path.join(ALS, 'archive/istoria-voithima.html')));
 }
 
 console.log('\n' + (fail ? '✗' : '✓') + ' ' + pass + ' πέρασαν · ' + fail + ' απέτυχαν');
