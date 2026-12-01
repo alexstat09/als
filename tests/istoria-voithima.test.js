@@ -640,6 +640,7 @@ const FIXED = TABS.filter(t => !t.needs);
 section('5β · «Η ΑΛΥΣΙΔΑ» (als-v791)');
 const ALY = CHAPTERS.filter(C => C.alysida);
 ok('⭐ η Γ.4 έχει αλυσίδα', ALY.some(C => C.id === 'k1-g4'));
+is('⭐ als-v804: ΟΛΟ το Κεφ.1 έχει αλυσίδα', CHAPTERS.filter(C => /^k1-/.test(C.id) && !C.alysida).map(C => C.id).join(', '), '');
 ok('  ο renderer κάνει esc() ΠΡΙΝ το **…** → <b>', JS_RAW.includes('const alB = s => esc(s).replace(') && JS_RAW.includes('"<b>$1</b>")'));
 ok('  οι κρίκοι είναι κουμπιά, ΟΧΙ href="#…" (hash router)', JS.includes('class="al-ln" data-al=') && !/class="al-ln"[^>]*href=/.test(JS));
 ALY.forEach(C => {
@@ -840,8 +841,12 @@ ok('  και η «Η αλυσίδα» είναι η ΠΡΩΤΗ καρτέλα', 
 ok('  το #/k1-g4/explain δεν σκάει: πέφτει στην πρώτη καρτέλα', JS.includes('id = tabsFor(CH)[0].id;'));
 ok('  ⭐ η παλιά εκδοχή υπάρχει στο archive/', fs.existsSync(path.join(ALS, 'archive', 'istoria-voithima.html')));
 ok('  και τα δεδομένα grammi της Γ.4 ΜΕΝΟΥΝ (τα διαβάζουν story/εργαλεία)', !!(CHAPTERS.find(x => x.id === 'k1-g4') || {}).grammi);
-{ const C3 = boot('#/k1-g3/explain');
-  ok('  ⭐ ενότητα ΧΩΡΙΣ αλυσίδα (Γ.3) κρατάει το «Κατάλαβέ το» πρώτο', /^<button[^>]*data-tab="explain"/.test(C3.painted.tabs || '') && !(C3.painted.tabs || '').includes('data-tab="alysida"')); }
+{ const C3 = boot('#/k2-a1/explain');   /* als-v804: όλο το Κεφ.1 έχει πια αλυσίδα → ο έλεγχος πάει σε ενότητα του Κεφ.2 */
+  ok('  ⭐ ενότητα ΧΩΡΙΣ αλυσίδα (Κεφ.2 Α.1) κρατάει το «Κατάλαβέ το» πρώτο', /^<button[^>]*data-tab="explain"/.test(C3.painted.tabs || '') && !(C3.painted.tabs || '').includes('data-tab="alysida"')); }
+{ const G1 = boot('#/k1-g1/explain');   /* als-v804: και μια ΝΕΑ αλυσίδα ζωγραφίζεται, με δικά της σημάδια */
+  const GP = G1.painted['panel-alysida'] || '';
+  is('  η Γ.1 φορτώνει χωρίς σφάλμα', G1.error || 'NONE', 'NONE');
+  ok('  ⭐ η Γ.1: αλυσίδα πρώτη, χωρίς «Κατάλαβέ το», 6 κρίκοι, Κιλελέρ, παγίδες', /^<button[^>]*data-tab="alysida"/.test(G1.painted.tabs || '') && !(G1.painted.tabs || '').includes('data-tab="explain"') && (GP.match(/class="al-scene"/g) || []).length === 6 && GP.includes('<b>Κιλελέρ (1910)</b>') && GP.includes('Μην μπερδευτείς')); }
 const ALP = C.painted['panel-alysida'] || '';
 ok('⭐ «Η αλυσίδα» ζωγραφίζεται: πρόταση, 5 κρίκοι, 5 σκηνές, παγίδες', ALP.includes('al-lede') && (ALP.match(/class="al-ln"/g) || []).length === 5 && (ALP.match(/class="al-scene"/g) || []).length === 5 && ALP.includes('Μην μπερδευτείς'));
 ok('  τα **έντονα** γίνονται <b> και ΚΑΝΕΝΑ ** δεν μένει ορατό', ALP.includes('<b>άδειασε τα ταμεία</b>') && !ALP.includes('**'));

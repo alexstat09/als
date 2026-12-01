@@ -20502,13 +20502,16 @@ const IC = {
 };
 const CATS = { pol: "Πολιτικά", mil: "Στρατιωτικά", eco: "Οικονομικά", ally: "Σύμμαχοι", gen: "Γενικά" };
 const TABS = [
-  { id: "explain", label: "Κατάλαβέ το" }, { id: "alysida", label: "Η αλυσίδα", needs: "alysida" }, { id: "diagram", label: "Σχεδιάγραμμα" },
+  { id: "explain", label: "Κατάλαβέ το", hideIf: "alysida" }, { id: "alysida", label: "Η αλυσίδα", needs: "alysida" }, { id: "diagram", label: "Σχεδιάγραμμα" },
   { id: "timeline", label: "Χρονολόγιο" }, { id: "glossary", label: "Λεξικό" },
   { id: "facts", label: "Fun facts" }, { id: "text", label: "Κείμενο" }, { id: "sources", label: "Πηγές" },
   { id: "video", label: "Βίντεο", needs: "video" }
 ];
 /* Οι καρτέλες ΑΥΤΗΣ της ενότητας: μια καρτέλα με `needs` εμφανίζεται μόνο αν η ενότητα έχει το πεδίο. */
-const tabsFor = c => TABS.filter(t => !t.needs || (c && c[t.needs]));
+/* ⭐ als-v792 (δική του εντολή 29/11/26: «δεν το διαβάζω ποτέ»): όπου υπάρχει «Η αλυσίδα», το «Κατάλαβέ το»
+   ΚΡΥΒΕΤΑΙ (`hideIf`). Τα δεδομένα του (grammi: ερωτήσεις, πλαγιότιτλοι, story) ΜΕΝΟΥΝ — τα διαβάζουν άλλα εργαλεία.
+   Αρχείο πριν την αλλαγή: archive/istoria-voithima.html. */
+const tabsFor = c => TABS.filter(t => (!t.needs || (c && c[t.needs])) && !(t.hideIf && c && c[t.hideIf]));
 
 /* ─── helpers ─── */
 const $ = (s, r = document) => r.querySelector(s);
@@ -20585,7 +20588,7 @@ function renderTabs() {
   $$(".tab").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
 }
 function switchTab(id, silent) {
-  if (!tabsFor(CH).some(t => t.id === id)) id = "explain";
+  if (!tabsFor(CH).some(t => t.id === id)) id = tabsFor(CH)[0].id;
   tab = id; store.set("istoria:tab", id);
   $$("video").forEach(v => { if (!v.closest("#panel-" + id)) v.pause(); });
   $$(".tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === id)));
@@ -20605,7 +20608,8 @@ document.addEventListener("keydown", e => {
 
 function renderPanels() {
   $("#panels").innerHTML = tabsFor(CH).map(t => `<section class="panel" id="panel-${t.id}" role="tabpanel" aria-labelledby="tab-${t.id}" hidden></section>`).join("");
-  renderExplain(); renderDiagram(); renderTimeline(); renderGlossary(); renderFacts(); renderText(); renderSources();
+  if ($("#panel-explain")) renderExplain();
+  renderDiagram(); renderTimeline(); renderGlossary(); renderFacts(); renderText(); renderSources();
   if (CH.alysida) renderAlysida();
   if (CH.video) renderVideo();
   stampNav(); applyJump();
