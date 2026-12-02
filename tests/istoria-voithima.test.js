@@ -637,7 +637,10 @@ is('  + μία προαιρετική: «Η αλυσίδα», δεύτερη, μ
    προαιρετική: φαίνεται ΜΟΝΟ σε ενότητα που έχει χάρτη (XUNITS → c.xartis). */
 is('  + μία προαιρετική: «Ο χάρτης», τρίτη, μόνο με `xartis`',
    JSON.stringify(TABS[2]), JSON.stringify({ id: 'xartis', label: 'Ο χάρτης', needs: 'xartis' }));
-is('  και καμία άλλη', TABS.length, 10);
+/* ⭐ als-v809: «Στον χάρτη» ΑΜΕΣΩΣ μετά τον «Ο χάρτης» (δική του εντολή 02/12/26) — προαιρετική: μόνο με `taxidi`. */
+is('  + μία προαιρετική: «Στον χάρτη», τέταρτη, μόνο με `taxidi`',
+   JSON.stringify(TABS[3]), JSON.stringify({ id: 'taxidi', label: 'Στον χάρτη', needs: 'taxidi' }));
+is('  και καμία άλλη', TABS.length, 11);
 const FIXED = TABS.filter(t => !t.needs);
 [['explain','Κατάλαβέ το'],['diagram','Σχεδιάγραμμα'],['timeline','Χρονολόγιο'],
  ['glossary','Λεξικό'],['facts','Fun facts'],['text','Κείμενο'],['sources','Πηγές']]
@@ -4919,6 +4922,68 @@ ok('η αρχική έχει κάρτα προς το κεφάλαιο', (boot('
        && (() => { const at = PAGE.indexOf('\n  id: "k3-a4",'), a0 = PAGE.indexOf('\n  alysida: {', at), a1 = PAGE.indexOf('\n  paragraphs: [', at); return a0 > at && PAGE.slice(a0 + 1, a1).split('\n').length === 1; })());
     ok('⭐⭐ Κεφ.3 · ΤΟ ΤΜΗΜΑ Α ΚΛΕΙΣΕ: Εισαγωγή + Α.1–Α.4 όλες στη σελίδα', ['k3-eis', 'k3-a1', 'k3-a2', 'k3-a3', 'k3-a4'].every(id => CHAPTERS.some(c => c.id === id)));
   }
+}
+
+/* ══ «ΣΤΟΝ ΧΑΡΤΗ» (als-v809, δική του εντολή 02/12/26: «θέλω να βλέπω μόνο χάρτη, να βλέπω τι γίνεται») ══
+   Η σκηνή κάθε ενότητας βήμα βήμα, στο στυλ Β+ που διάλεξε. Ο φρουρός: κάθε λεζάντα ΑΥΤΟΛΕΞΕΙ του βιβλίου,
+   κάθε διαδρομή ανάμεσα σε ΔΗΛΩΜΕΝΟΥΣ τόπους, κανένας τόπος/διαδρομή ορφανός, το ανάγλυφο υπάρχει ΚΑΙ ταιριάζει στις γωνίες του. */
+section('ΣΤΟΝ ΧΑΡΤΗ — η σκηνή κάθε ενότητας');
+{
+  const m = PAGE.match(/\nconst TAXIDI = (\{[\s\S]*?\n\});\nCHAPTERS\.forEach\(c => \{ if \(TAXIDI\[c\.id\]\) c\.taxidi = TAXIDI\[c\.id\]; \}\);/);
+  ok('υπάρχει ο πίνακας TAXIDI και δένεται στις ενότητες', !!m);
+  const TX = m ? eval('(' + m[1] + ')') : {};
+  const rm = PAGE.match(/const TXRELIEF = (\[[\s\S]*?\]);/), RL = rm ? eval(rm[1]) : [];
+  is('⭐ τέσσερις ενότητες έχουν σκηνή (Κεφ.3 Εισαγωγή, Α.1, Α.2, Α.3)', Object.keys(TX).join(','), 'k3-eis,k3-a1,k3-a2,k3-a3');
+  const bad = [];
+  Object.entries(TX).forEach(([id, T]) => {
+    const C = CHAPTERS.find(c => c.id === id);
+    if (!C) return bad.push(id + ': δεν υπάρχει ενότητα');
+    const P = T.places, R = T.routes, usedR = new Set(), usedP = new Set();
+    if (!(T.title && T.sub && T.home && T.home.length === 4)) bad.push(id + ': λείπει τίτλος/αρχική κάμερα');
+    Object.entries(P).forEach(([k, p]) => { if (!(typeof p[0] === 'string' && p[1] > 15 && p[1] < 38 && p[2] > 32 && p[2] < 43 && /^[rltb]$/.test(p[3]))) bad.push(id + ': τόπος ' + k + ' χαλασμένος'); });
+    Object.entries(R).forEach(([k, r]) => {
+      if (!P[r[0]] || !P[r[1]]) bad.push(id + ': διαδρομή ' + k + ' σε άγνωστο τόπο');
+      if (!['main', 'few', 'back'].includes(r[3])) bad.push(id + ': διαδρομή ' + k + ' άγνωστο είδος');
+      if (r[4] && r[4] !== 'land') bad.push(id + ': διαδρομή ' + k + ' άγνωστο μέσο');
+    });
+    T.steps.forEach((s, i) => {
+      const tag = id + ' βήμα ' + (i + 1);
+      if (!(s.cam && s.cam.length === 4 && s.cam.every(Number.isFinite))) bad.push(tag + ': κάμερα');
+      if (!(s.q && s.q.length >= 1 && s.q.length <= 2)) bad.push(tag + ': 1–2 λεζάντες');
+      (s.q || []).forEach(q => { if (!C.paragraphs.some(p => p.includes(q))) bad.push(tag + ': ΟΧΙ ΑΥΤΟΛΕΞΕΙ «' + q + '»'); });
+      (s.go || []).forEach(r => { if (!R[r]) bad.push(tag + ': άγνωστη διαδρομή ' + r); else { usedR.add(r); usedP.add(R[r][0]); usedP.add(R[r][1]); } });
+      Object.entries(s.mk || {}).forEach(([p, v]) => { if (!P[p]) bad.push(tag + ': σημάδι σε άγνωστο τόπο ' + p); if (!['ok', 'no', 'fire', 'home'].includes(v)) bad.push(tag + ': άγνωστο σημάδι ' + v); usedP.add(p); });
+    });
+    Object.keys(R).forEach(r => { if (!usedR.has(r)) bad.push(id + ': διαδρομή που δεν παίζει ποτέ: ' + r); });
+    Object.keys(P).forEach(p => { if (!usedP.has(p)) bad.push(id + ': τόπος που δεν φαίνεται ποτέ: ' + p); });
+  });
+  is('⛔⛔ κάθε λεζάντα αυτολεξεί, κάθε διαδρομή/σημάδι σε δηλωμένο τόπο, τίποτα ορφανό', bad.join(' | '), '');
+  ok('⛔ καμία λεζάντα με HTML (περνούν ως textContent)', !/[<>]/.test(JSON.stringify(Object.values(TX).map(T => T.steps.map(s => s.q)))));
+  /* το ανάγλυφο: τα αρχεία υπάρχουν, και η αναλογία της εικόνας = η αναλογία Mercator των γωνιών της (αλλιώς τα βουνά φεύγουν από τις ακτές) */
+  const mercY = la => Math.log(Math.tan(Math.PI / 4 + la * Math.PI / 360)) * 180 / Math.PI;
+  is('⭐ τρεις εικόνες ανάγλυφου (βάση · Μεσόγειος · Αιγαίο), από τη φαρδύτερη στη λεπτομερέστερη', RL.map(x => x.f.split('-').pop()).join(','), 'vasi.webp,mesogeios.webp,aigaio.webp');
+  RL.forEach(r => {
+    const f = path.join(ALS, r.f), ex = fs.existsSync(f);
+    ok('  ' + r.f + ' υπάρχει', ex);
+    if (!ex) return;
+    const b = fs.readFileSync(f), vp8x = b.toString('ascii', 12, 16) === 'VP8X';
+    ok('  …και είναι webp με διαφάνεια (VP8X)', b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP' && vp8x);
+    if (!vp8x) return;
+    const w = 1 + b.readUIntLE(24, 3), h = 1 + b.readUIntLE(27, 3);
+    const want = (r.lon1 - r.lon0) / (mercY(r.lat1) - mercY(r.lat0));
+    ok('  …με αναλογία ίδια με τις γωνίες του TXRELIEF (' + w + '×' + h + ')', Math.abs(w / h / want - 1) < .01);
+  });
+  ok('⛔ κανένα href/src ανάγλυφου μέσα σε template (μπαίνει με setAttribute, όπως το xHydrate)', !/href="xartes\/istoria\/anaglyfo/.test(PAGE));
+  const r = boot('#/k3-a3/taxidi'), TP = r.painted['panel-taxidi'] || '';
+  is('Κεφ.3 Α.3 · η καρτέλα «Στον χάρτη» ζωγραφίζει χωρίς σφάλμα', r.error || 'NONE', 'NONE');
+  ok('  …με τον χάρτη, την πινακίδα, τα κουμπιά και ΕΝΑ σημάδι ανά βήμα', TP.includes('class="tx-box"') && TP.includes('ΠΡΟΣΦΥΓΕΣ ΑΠΟ ΤΑ ΝΗΣΙΑ ΚΑΙ ΤΗΝ ΚΡΗΤΗ') && TP.includes('Δες τι έγινε') && (TP.match(/class="tx-pip[ "]/g) || []).length === (TX['k3-a3'] || { steps: [] }).steps.length);
+  ok('  …και το κουμπί της καρτέλας υπάρχει', (r.painted.tabs || '').includes('data-tab="taxidi"'));
+  const e = boot('#/k3-eis/taxidi');
+  is('Κεφ.3 Εισαγωγή · ζωγραφίζει χωρίς σφάλμα', e.error || 'NONE', 'NONE');
+  const k2 = boot('#/k2-e1/explain');
+  ok('Κεφ.2 Ε.1 (χωρίς σκηνή) · καμία καρτέλα «Στον χάρτη», και δεν σκάει', !k2.error && !(k2.painted.tabs || '').includes('data-tab="taxidi"'));
+  const txCss = PAGE.slice(PAGE.indexOf('/* ═══ «Στον χάρτη» (als-v809)'), PAGE.indexOf('.tx *{animation:none'));
+  ok('⛔ το CSS του χάρτη: υπάρχει, κανένα @media(min-width), κανένα position:fixed', txCss.length > 2000 && !/@media\s*\(min-width/.test(txCss) && !/position:fixed/.test(txCss));
 }
 
 /* ══ ΟΙ ΧΑΡΤΕΣ (als-v806, δική του εντολή 01/12/26) ══
