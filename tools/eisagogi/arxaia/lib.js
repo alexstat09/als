@@ -138,7 +138,16 @@ function items(d) {
       add(w + '.παγίδα' + (i + 1) + '.σωστή', t.t, t.a, { reading: true });
     });
     if (st.match) st.match.rows.forEach((r, i) => add(w + '.αντιστοίχιση' + (i + 1), r.k + ' ' + r.d, r.a, { reading: true, short: true }));
+    /* ⭐ 03/12/26 «Κατάλαβέ το» (al): ΔΙΚΑ ΜΟΥ απλά λόγια → καμία άγκυρα, δεν μετράει στην κάλυψη·
+       αλλά αριθμοί / ονόματα / αρχαία / HTML / παγίδες ελέγχονται όπως παντού (expl). */
+    if (st.al) {
+      add(w + '.κατάλαβέ.μία', st.al.one, [], { expl: true });
+      (st.al.why || []).forEach((x, i) => add(w + '.κατάλαβέ.γιατί' + (i + 1), x, [], { expl: true }));
+      if (st.al.like) add(w + '.κατάλαβέ.σαν', st.al.like, [], { expl: true });
+      (st.al.terms || []).forEach((x, i) => add(w + '.κατάλαβέ.όρος' + (i + 1), x[0] + ' ' + x[1], [], { expl: true }));
+    }
   });
+  if (d.alOne) add('κατάλαβέ.όλη', d.alOne, [], { expl: true });
   (d.acts || []).forEach((a, i) => { if (a.head) add('ενότητα ' + (i + 1), a.head.t, a.head.a, { reading: true, short: true }); });
   if (d.outline) diagramTexts(d.outline).forEach((x, i) => add('σχεδιάγραμμα ' + (i + 1), x.t, x.a, { reading: true, short: true }));
   (d.outlineKey || []).forEach((x, i) => add('σχεδιάγραμμα.χρώμα ' + (i + 1), x.t, x.a, { reading: true, short: true }));
@@ -255,7 +264,7 @@ function validate(d, src) {
     /* ⭐ Το πολυτονικό ΕΞΩ από *όρο* τυλίγεται από τη σελίδα σε GFS Didot
        λέξη-λέξη (το Commissioner δεν έχει πολυτονικό)· ο φρουρός ζει στο test. */
     /* (β1) οι άγκυρες είναι αυτολεξεί στο βιβλίο */
-    if (!it.mnem && !it.term && !it.a.length && !/^cover\.title/.test(w)) E(w, 'καμία άγκυρα — κάθε κομμάτι δένεται σε φράση του βιβλίου');
+    if (!it.mnem && !it.term && !it.expl && !it.a.length && !/^cover\.title/.test(w)) E(w, 'καμία άγκυρα — κάθε κομμάτι δένεται σε φράση του βιβλίου');
     it.a.forEach(a => {
       if (S.indexOf(norm(a)) < 0) E(w, 'η άγκυρα ΔΕΝ είναι αυτολεξεί στο βιβλίο: «' + a + '»');
       else if (!it.term && norm(a).length < 10 && !it.short) E(w, 'πολύ κοντή άγκυρα «' + a + '» — δεν δένει τίποτα');
@@ -392,7 +401,14 @@ function validateV2(d, E, all, src) {
     });
   });
   d.stations.forEach(st => {
-    const w = 'στάση ' + st.n, f = st.fig;
+    const w = 'στάση ' + st.n, f = st.fig, al = st.al;
+    if (al) {
+      if (!(al.one || '').trim() || al.one.length > 260) E(w + '.al', 'το one θέλει 1–260 χαρακτήρες');
+      if (!Array.isArray(al.why) || al.why.length < 2 || al.why.length > 5) E(w + '.al', 'το why θέλει 2–5 κρίκους');
+      (al.why || []).forEach((x, i) => { if (x.length > 330) E(w + '.al.why' + i, 'κρίκος ≤330 χαρακτήρες'); });
+      if (al.like != null && (al.like.length < 30 || al.like.length > 330)) E(w + '.al', 'το like θέλει 30–330 χαρακτήρες');
+      (al.terms || []).forEach((x, i) => { if (!Array.isArray(x) || x.length !== 2 || !x[0] || !x[1]) E(w + '.al.terms' + i, 'όρος = [όρος, τι σημαίνει]'); });
+    }
     if (st.bridge && st.bridge.length > 90) E(w, 'η γέφυρα είναι μία σύντομη γραμμή (≤90)');
     (st.sl || []).forEach((t, i) => { if (!t.f || !t.t) E(w + '.sl' + i, 'θέλει f (ψευδής) και t (σωστή)');
       if (t.tf && !(d.check.tf || []).some(x => x.id === t.tf && x.ok === false)) E(w + '.sl' + i, 'το tf «' + t.tf + '» δεν είναι ψευδές Σ/Λ του Ελέγχου'); });

@@ -25,7 +25,8 @@ const plain = s => String(s || '').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\*
 const dataOf = html => { const m = html.match(/var D = (\{[\s\S]*?\});\n/); return m ? JSON.parse(m[1]) : null; };
 
 const NAMES = fs.readdirSync(DIR).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5))
-  .filter(n => { try { return !!JSON.parse(fs.readFileSync(path.join(DIR, n + '.json'), 'utf8')).acts; } catch (e) { return false; } });
+  .filter(n => { try { return !!JSON.parse(fs.readFileSync(path.join(DIR, n + '.json'), 'utf8')).acts; } catch (e) { return false; } })
+  .filter(n => !process.env.EIS_ONLY || n === process.env.EIS_ONLY);   /* EIS_ONLY=sokratis-d2 → μόνο ένα (το καλεί το test του Δ2) */
 
 (async () => {
   ok('υπάρχει τουλάχιστον ένα κεφάλαιο v2', NAMES.length > 0);
@@ -93,11 +94,16 @@ const NAMES = fs.readdirSync(DIR).filter(f => f.endsWith('.json')).map(f => f.sl
           }
           return { text: read.innerText, bad,
             secs: [...document.querySelectorAll('#stops .sec')].map(s => [s.id, s.querySelector('h2').textContent, [...s.querySelectorAll('.txt u')].map(u => u.textContent)]),
-            scenes: [...document.querySelectorAll('#stops .sec')].map(s => [s.id, s.querySelectorAll('[data-scene] .num').length]) };
+            scenes: [...document.querySelectorAll('#stops .sec')].map(s => [s.id, s.querySelectorAll('[data-scene] .num').length]),
+            al: [...document.querySelectorAll('#stops .sec')].filter(s => s.querySelector('.al .al-one')).map(s => s.id),
+            qt: [...document.querySelectorAll('#stops .sec')].filter(s => s.querySelector('.qt blockquote')).map(s => s.id) };
         });
         ok(w + ': κάθε πολυτονικό σε GFS Didot (σταθ. 43)' + (R.bad.length ? ' — ' + R.bad.slice(0, 3).join(' · ') : ''), R.bad.length === 0);
         ok(w + ': κανένα «πηγή:» στο Διάβασμα', !/πηγή\s*:/i.test(R.text));
         ok(w + ': κανένα «Το διάβασα» / υπενθύμιση στο Διάβασμα', !/Το διάβασα|Το ξαναδιάβασα|ξανά σε \d|εδώ\s*$/m.test(R.text));
+        /* 03/12/26: «Κατάλαβέ το» σε κάθε στάση που το έχει · κάθε απόσπασμα του βιβλίου ζωγραφίζεται (τα Πολιτικά το έχαναν στη v793) */
+        ok(w + ': «Κατάλαβέ το» σε όσες στάσεις το έχουν (' + R.al.length + ')', R.al.join() === d.stations.filter(s => s.al).map(s => 's' + s.n).join());
+        ok(w + ': κάθε απόσπασμα του βιβλίου φαίνεται (' + R.qt.length + ')', R.qt.join() === d.stations.filter(s => s.quote).map(s => 's' + s.n).join());
         d.stations.forEach(s => {
           const sec = R.secs.find(x => x[0] === 's' + s.n);
           ok(w + ': η στάση ' + s.n + ' ζωγραφίζεται με τον τίτλο της', !!sec && sec[1] === plain(s.title));

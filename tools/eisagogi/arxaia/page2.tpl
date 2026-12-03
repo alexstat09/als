@@ -180,6 +180,31 @@ mark{color:var(--ink);background:linear-gradient(180deg,transparent 54%,var(--hl
 .mn p{font-size:15.5px;color:var(--dim);margin-top:4px}
 .bridge{font-style:italic;font-size:17.5px;color:var(--faint);margin-top:40px;max-width:60ch}
 
+/* ⭐ 03/12/26 · «Κατάλαβέ το»: πρώτα καταλαβαίνεις (απλά λόγια, το γιατί, «σαν να…»), μετά διαβάζεις το βιβλίο.
+   Δικά μου λόγια, χωρίς άγκυρες· ο validator ελέγχει μόνο αριθμούς/ονόματα/αρχαία/παγίδες (lib.js, expl). */
+.al{margin-top:34px;max-width:860px;background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:24px clamp(18px,3vw,32px);display:grid;gap:20px}
+.al .lbl,.al-top .lbl{color:var(--acc)}
+.al-one{font-family:var(--title);font-weight:500;font-size:21px;line-height:1.5;color:var(--ink);max-width:52ch;margin-top:8px;text-wrap:pretty}
+.al-why{list-style:none}
+.al-why li{position:relative;padding:0 0 16px 32px;font-size:17px;line-height:1.65;color:var(--dim);max-width:64ch}
+.al-why li:last-child{padding-bottom:0}
+.al-why li::before{content:"";position:absolute;left:5px;top:.5em;width:12px;height:12px;border-radius:50%;border:2px solid var(--acc);background:var(--bg)}
+.al-why li:not(:last-child)::after{content:"";position:absolute;left:12px;top:calc(.5em + 15px);bottom:2px;width:2px;background:var(--line2)}
+.al-why li mark,.al-one mark,.al-like mark{color:var(--ink)}
+.al-like{background:color-mix(in srgb,var(--acc) 9%,transparent);border-radius:12px;padding:15px 18px;max-width:72ch}
+.al-like small,.al-top small{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--acc);margin-bottom:5px}
+.al-like p{font-size:16px;line-height:1.65;color:var(--dim)}
+.al-terms{display:flex;flex-wrap:wrap;gap:8px}
+.al-terms span{border:1px solid var(--line2);border-radius:9px;padding:8px 12px;font-size:14.5px;line-height:1.45;color:var(--dim);max-width:100%}
+.al-terms b{color:var(--ink);font-weight:600;margin-right:4px}
+.al-top{margin-top:30px;max-width:860px;padding:20px 24px;border-left:3px solid var(--acc);background:var(--surf);border-radius:0 14px 14px 0}
+.al-top p{font-size:18px;line-height:1.65;color:var(--ink);max-width:66ch;margin-top:6px}
+/* τα αποσπάσματα του βιβλίου (Ἀπολογία, Αριστοτέλης…): ζωντανά από την πηγή, μέσα στο κείμενο της στάσης */
+.qt{margin:18px 0;padding:4px 0 4px 22px;border-left:2px solid var(--line2);max-width:66ch}
+.qt .lbl{display:block;margin-bottom:8px}
+.qt blockquote{font-size:17.5px;line-height:1.72;color:var(--ink);font-style:italic}
+.qt cite{display:block;margin-top:10px;font-size:13.5px;color:var(--faint);font-style:normal}
+
 /* τέλος της σελίδας: πέντε λεπτά πριν το διαγώνισμα */
 .rev{padding-top:96px;scroll-margin-top:-24px}
 .rev h2{margin-bottom:8px}
@@ -314,6 +339,7 @@ a.oc:hover{border-color:var(--c)}
 
 @media (max-width:900px){
   .two{grid-template-columns:minmax(0,1fr)}
+  .al-one{font-size:19px}.al-why li{font-size:16.5px}
   .rd{display:none}.acts{display:grid}
   .tiers{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
   .tiers .sel{grid-column:1/-1;padding:4px 0 0}.tiers .sel i{display:none}
@@ -384,6 +410,7 @@ a.oc:hover{border-color:var(--c)}
       <p class="eye" id="eye"></p>
       <h1 id="h1"></h1>
       <p class="motto gr" id="motto" lang="grc"></p>
+      <div class="al-top" id="altop" hidden></div>
       <div class="road" id="road"></div>
     </header>
     <div id="stops"></div>
@@ -613,12 +640,28 @@ function matchHTML(m, n, withLink) {
   }).join('') + '</div></div>';
 }
 
+/* απόσπασμα του βιβλίου: το κείμενο (q.t) το κόβει το build από την πηγή — ποτέ πληκτρολογημένο */
+function quoteHTML(q) {
+  if (!q || !q.t) return '';
+  return '<figure class="qt">' + (q.lead ? '<span class="lbl">' + esc(q.lead) + '</span>' : '') +
+    '<blockquote>' + (q.close ? '«' : '') + md(q.t + (q.close ? '»' : '')) + '</blockquote>' + (q.cite ? '<cite>' + md(q.cite) + '</cite>' : '') + '</figure>';
+}
+/* «Κατάλαβέ το»: one (μία πρόταση) · why (οι κρίκοι, με τη σειρά) · like («σαν να…») · terms ([όρος, τι σημαίνει]) */
+function alHTML(a, n) {
+  if (!a) return '';
+  return '<div class="al" role="group" aria-label="Κατάλαβέ το, στάση ' + n + '"><div><p class="lbl">Κατάλαβέ το</p><p class="al-one">' + md(a.one) + '</p></div>' +
+    (a.why && a.why.length ? '<ol class="al-why">' + a.why.map(function (w) { return '<li>' + md(w) + '</li>'; }).join('') + '</ol>' : '') +
+    (a.like ? '<div class="al-like"><small>ΣΑΝ ΝΑ…</small><p>' + md(a.like) + '</p></div>' : '') +
+    (a.terms && a.terms.length ? '<div class="al-terms">' + a.terms.map(function (x) { return '<span><b>' + md(x[0]) + '</b>· ' + md(x[1]) + '</span>'; }).join('') + '</div>' : '') +
+    '</div>';
+}
+
 /* ── μία στάση ───────────────────────────────────────────────────────── */
 function stopHTML(s) {
   var f = s.fig, nums = {};
   if (f && f.type === 'scene') (f.steps || []).forEach(function (p) { (nums[p.at] = nums[p.at] || []).push(p.n); });
   var u = function (id) { return (nums[id] || []).map(function (n) { return '<u>' + n + '</u>'; }).join(''); };
-  var txt = (s.prose || []).map(function (p, i) { return '<p id="s' + s.n + '-p' + (i + 1) + '">' + u('p' + (i + 1)) + md(p.t) + '</p>'; }).join('') +
+  var txt = (s.prose || []).map(function (p, i) { return '<p id="s' + s.n + '-p' + (i + 1) + '">' + u('p' + (i + 1)) + md(p.t) + '</p>'; }).join('') + quoteHTML(s.quote) +
     (s.points || []).map(function (p, i) {
       var t = p.t, m = /^([^:]{2,40}):\s+/.exec(t), cue = '';
       if (m && m[1].indexOf('*') < 0) { cue = '<b>' + esc(m[1]) + '.</b>'; t = up1(t.slice(m[0].length)); }
@@ -632,7 +675,7 @@ function stopHTML(s) {
   if (s.mnem) side += '<div class="mn"><span class="lbl">Να το θυμάσαι</span><span class="k">' + md(s.mnem.k) + '</span><p>' + md(s.mnem.t) + '</p></div>';
   return '<section class="sec" id="s' + s.n + '" aria-labelledby="s' + s.n + '-h">' +
     '<p class="lbl"><b>Στάση ' + s.n + '</b> · ' + esc(plain(s.label)) + '</p><h2 id="s' + s.n + '-h">' + md(s.title) + '</h2>' +
-    (f && FIG[f.type] ? FIG[f.type](f, s) : '') +
+    (f && FIG[f.type] ? FIG[f.type](f, s) : '') + alHTML(s.al, s.n) +
     '<div class="two' + (side ? '' : ' solo') + '"><div class="txt">' + txt + '</div>' + (side ? '<aside class="side" aria-label="Δίπλα στη στάση ' + s.n + '">' + side + '</aside>' : '') + '</div>' +
     (s.bridge ? '<p class="bridge">' + md(s.bridge) + '</p>' : '') + '</section>';
 }
@@ -930,6 +973,7 @@ window.addEventListener('hashchange', route);
 $('eye').textContent = D.eye || '';
 $('h1').innerHTML = md(D.title);
 $('motto').innerHTML = md(D.cover.motto.gr);
+if (D.alOne) { $('altop').innerHTML = '<p class="lbl">Όλη η εισαγωγή με μια ματιά</p><p>' + md(D.alOne) + '</p>'; $('altop').hidden = false; }
 $('road').innerHTML = '<p class="lbl">Ο δρόμος της εισαγωγής · ' + N + ' στάσεις, ' + D.acts.length + ' ενότητες</p>' + roadSVG() + actsHTML();
 $('stops').innerHTML = ST.map(stopHTML).join('');
 $('review').innerHTML = reviewHTML();

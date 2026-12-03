@@ -225,7 +225,8 @@ ok(plates[0] && plates[0].indexOf('href="' + PAGE_F + '"') >= 0, 'η ΠΡΩΤΗ 
 /* ══ ΚΑΙ ΤΟ ΓΕΝΙΚΟ, ΓΙΑ ΤΟ Δ2: build, validator + μεταλλάξεις, αποθήκη, καλώδιο, Chrome ══ */
 (function generic() {
   section('Το γενικό test του καλουπιού, για το sokratis-d2');
-  const r = require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'arxaia-eisagogi.test.js')],
+  /* 03/12/26: ο Δ2 ζει στο νέο καλούπι (tpl:2) → το γενικό του test είναι το v2 */
+  const r = require('child_process').spawnSync(process.execPath, [path.join(__dirname, D.tpl === 2 ? 'arxaia-eisagogi-v2.test.js' : 'arxaia-eisagogi.test.js')],
     { env: Object.assign({}, process.env, { EIS_ONLY: 'sokratis-d2' }), encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
   const out = (r.stdout || '') + (r.stderr || '');
   out.split('\n').filter(l => /^\s*✗/.test(l)).forEach(l => console.error(l));
