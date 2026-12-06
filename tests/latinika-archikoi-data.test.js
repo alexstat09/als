@@ -25,9 +25,10 @@ ok(JSON.stringify(Object.keys(D0.texts).map(Number).sort((a, b) => a - b)) === J
 ok(R.TEXTS.length === 35 && R.TEXTS.map(t => t.n).join() === Array.from({ length: 35 }, (_, i) => 16 + i).join(), 'όλα τα 35 κείμενα XVI–L, με τη σειρά');
 const packRows = R.TEXTS.filter(t => PACKED.includes(t.n)).reduce((a, t) => a + t.rows.length, 0);
 /* XXX (30/11/26): το πακέτο XXX βγάζει έναν τύπο παραπάνω από το παλιό json (424 → 425 · φύλλο 749 → 750). */
-ok(R.nRows + packRows === 425, 'τύποι στα 20 κείμενα XXX, XXXII–L (json ' + R.nRows + ' + πακέτα ' + packRows + ', περιμένω 425)');
+/* XXXIII (06/12/26): το πακέτο XXXIII βγάζει 4 τύπους παραπάνω από το παλιό json (425 → 429 · φύλλο 750 → 754): 26 ρηματικοί τύποι, μαζί τα γερουνδιακά της ΠΠΣ και τα sum. */
+ok(R.nRows + packRows === 429, 'τύποι στα 20 κείμενα XXX, XXXII–L (json ' + R.nRows + ' + πακέτα ' + packRows + ', περιμένω 429)');
 ok(Object.keys(D0.LEX).length <= 150 && Object.keys(D0.LEX).length >= 100, 'νέα ρήματα: ' + Object.keys(D0.LEX).length + ' (150 στην αρχή· μόνο λιγοστεύουν όσο μπαίνουν πακέτα)');
-ok(R.nEx === 750 && R.nEx === R.TEXTS.reduce((a, t) => a + t.rows.length, 0), 'ασκήσεις φύλλου: ' + R.nEx + ' = μία ανά τύπο, 35 κείμενα');
+ok(R.nEx === 754 && R.nEx === R.TEXTS.reduce((a, t) => a + t.rows.length, 0), 'ασκήσεις φύλλου: ' + R.nEx + ' = μία ανά τύπο, 35 κείμενα');
 ok(SH.CATS.every(c => R.cats[c] >= 40), 'και οι 9 κατηγορίες με ≥ 40 ασκήσεις: ' + JSON.stringify(R.cats));
 for (const n of NEW) ok(D0.texts[n].rows.length >= 10, D0.texts[n].r + ': ≥ 10 ρηματικοί τύποι (' + D0.texts[n].rows.length + ')');
 ok(Object.values(D0.texts).every(t => t.t && /^[Α-ΩΆ-Ώ ,«»'.-]+$/.test(t.t)), 'κάθε κείμενο έχει τον τίτλο του βιβλίου');

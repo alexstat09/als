@@ -111,7 +111,7 @@ button (als-v438). The page sizes itself to the bar via `--tbh` / `setTbh()`.
 
 **Study** — `latinika.html` (Λατινικά, **als-v587 — ΤΟ ΕΞΩΦΥΛΛΟ · + `latinika-eisagogi.html` /
 `latinika-lectio16.html` / `latinika-lectio17.html` / `latinika-lectio18.html` /
-`latinika-lectio19.html` / `latinika-lectio20.html` / `latinika-lectio21.html` / `latinika-lectio22.html` / `latinika-lectio23.html` / `latinika-lectio24.html` / `latinika-lectio25.html` / `latinika-lectio26.html` / `latinika-lectio27.html` / `latinika-lectio28.html` / `latinika-lectio29.html` / `latinika-lectio30.html` / `latinika-lectio31.html` / `latinika-lectio32.html`**), `tonos.html` (Τονισμός,
+`latinika-lectio19.html` / `latinika-lectio20.html` / `latinika-lectio21.html` / `latinika-lectio22.html` / `latinika-lectio23.html` / `latinika-lectio24.html` / `latinika-lectio25.html` / `latinika-lectio26.html` / `latinika-lectio27.html` / `latinika-lectio28.html` / `latinika-lectio29.html` / `latinika-lectio30.html` / `latinika-lectio31.html` / `latinika-lectio32.html` / `latinika-lectio33.html`**), `tonos.html` (Τονισμός,
 als-v450), `istoria.html` (Ιστορία, als-v451, **+ `istoria-voithima.html`
 (als-v542) + `istoria-themata.html` (als-v573) + `istoria-grapto.html`
 (als-v575) + `istoria-sarosi.html` (als-v576)**), `arxaia.html` (Αρχαία, **ΓΝΩΣΤΟ = ΤΟ ΕΞΩΦΥΛΛΟ, als-v588**,
@@ -1258,6 +1258,16 @@ quod susceptum/deportātum est/erat · patre imperatōre → dum … est · cum 
 (ex quā προσθετική vs s4e προσδιοριστική · σε ποια πρόταση πάει το habente Asiā + το λευκό σημείο). Οι 7 αστερίσκοι = δοτικές →
 νέος φακός `dat` (σημάδι «(δοτ. …)» στο `f`). ΤΥΠΟΓΡΑΦΙΚΟ: «in Asia susceptum» → Asiā. Το XXX βγήκε από το `archikoi-data.json`
 (φύλλο 749 → 750: το πακέτο δίνει έναν τύπο παραπάνω)· τα 2 tests των Αρχικών χρόνων δεν κρατάνε πια το laudo/texts[30] καρφωμένα.
+
+⭐⭐ **als-v813 (06/12/26) — `latinika-lectio33.html` (Καιρός για ανασυγκρότηση) + ΦΑΚΟΣ «Γερουνδιακά».**
+`tools/latinika/lectio33.json` (+ `lectio33.s4e.json`, study4exams course **174**): 3 σκηνές / 7 ενότητες / 15 προτάσεις /
+6 κάρτες / 5 παγίδες, 64 λήμματα, μάθημα = `seq` «η παθητική περιφραστική συζυγία» (προσωπική με/χωρίς sum · απρόσωπη · ποιητικό
+αίτιο σε δοτική). Μετάφραση = κείμενο του chat, ελεγμένο με τη φωτογραφία (Πυθαγόρας σελ. 100), αυτολεξεί με «ριγμένα» και «(πολλά)».
+Σημειώσεις του: ΠΠΣ/ΚΡ στα γερουνδιακά · tibi = δοτ. ενεργούντος προσώπου · dilapsa χρονική («postquam dilapsa sunt / ή cum dilapsa
+essent») · quassata = quae quassata est. Τρία «Να ρωτήσεις»: «ΔΠΕ tibi;» στο subveniendum · impetu Π.Α. (s4e) vs αφαιρ. του μέσου
+(Βιβλίο Καθηγητή)· το prohibuisset ΣΥΜΦΩΝΟΥΝ (βιβλίο: απραγματοποίητο · s4e: δυνητική, λανθάνων υποθ. λόγος). Οι 8 αστερίσκοι =
+γερουνδιακά → νέος φακός `pps` (σημάδι «(ΠΠΣ · προσωπική|απρόσωπη)» στο `f`, ⛔ όχι «γερούνδ.»). ΤΥΠΟΓΡΑΦΙΚΟ: ΔΕΝ ΒΡΕΘΗΚΕ.
+Archikoi 750 → 754 (τα 2 tests)· το `archikoi.js` δέχεται πλέον ελλειπτικό αποθετικό με 2 τύπους (medeor, medēri).
 
 ⭐⭐ **als-v802 (30/11/26) — `latinika-lectio32.html` (Ένας πανηγυρικός της λογοτεχνίας) + ΦΑΚΟΣ «Γερούνδια».**
 `tools/latinika/lectio32.json` (+ `lectio32.s4e.json`, study4exams course **171**): 3 σκηνές / 6 ενότητες / 9 προτάσεις /

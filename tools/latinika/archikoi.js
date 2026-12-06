@@ -104,7 +104,7 @@ for (const k in LEX){
   const L = LEX[k];
   need(L.k, k + ': χωρίς συζυγία/είδος');
   need(strip(L.l.split(/[,\s]/)[0]) === strip(k), k + ': ο 1ος αρχικός χρόνος δεν είναι το λήμμα (' + L.l + ')');
-  if (/αποθετικό/.test(L.k) && !/ημιαποθετικό/.test(L.k)) need(/ sum,/.test(L.l), k + ': αποθετικό χωρίς «… sum»');
+  if (/αποθετικό/.test(L.k) && !/ημιαποθετικό/.test(L.k)) need(/ sum,/.test(L.l) || L.l.split(',').length === 2, k + ': αποθετικό χωρίς «… sum»');   /* XXXIII: ελλειπτικό χωρίς παρακείμενο = 2 τύποι, όπως στο βιβλίο (medeor, medēri) */
 }
 /* XXI–XXVII: ίδιο πλήθος με τον πίνακα της σελίδας τους (το «tcG») */
 for (const t of TEXTS.filter(t => HAS(t.n))){

@@ -13,7 +13,7 @@ const before = read('latinika-archikoi.html'), libBefore = read('latinika.html')
 let out = '';
 try { out = cp.execFileSync(process.execPath, [path.join(ROOT, 'tools/latinika/archikoi.js')], {encoding:'utf8'}); ok(true, ''); }
 catch (e) { ok(false, 'ο builder έσκασε: ' + (e.stdout || e.message)); }
-ok(/✓ σελίδα: 35 κείμενα XVI–L · 750 τύποι · 338 ρήματα · φύλλο 750 ασκήσεις/.test(out), 'ο builder: 35 κείμενα · 750 τύποι · 338 ρήματα · 750 ασκήσεις (' + (out.match(/✓ σελίδα[^\n]*/) || [''])[0] + ')');
+ok(/✓ σελίδα: 35 κείμενα XVI–L · 754 τύποι · 338 ρήματα · φύλλο 754 ασκήσεις/.test(out), 'ο builder: 35 κείμενα · 754 τύποι · 338 ρήματα · 754 ασκήσεις (' + (out.match(/✓ σελίδα[^\n]*/) || [''])[0] + ')');
 const PAGE = read('latinika-archikoi.html');
 ok(PAGE === before, 'η σελίδα στο repo = το build (μην την αγγίζεις με το χέρι)');
 ok(read('latinika.html') === libBefore, 'η κάρτα της latinika.html = ό,τι γράφει ο builder');
@@ -53,10 +53,10 @@ for (const t of data.DATA.TEXTS){
   if (!T || T.length !== t.rows.length) { tgOk = false; continue; }
   T.forEach((x, i) => { nT++; if (!x || JSON.stringify(x) !== JSON.stringify(S0[i].slice(0, 3))) tgOk = false; });
 }
-ok(tgOk && nT === 750, 'οι 750 απαντήσεις του φύλλου = της γεννήτριας (latin-engine.js), καμία με το χέρι (' + nT + ')');
+ok(tgOk && nT === 754, 'οι 754 απαντήσεις του φύλλου = της γεννήτριας (latin-engine.js), καμία με το χέρι (' + nT + ')');
 ok(Object.keys(data.DATA.LEX).length === 338, '338 ρήματα');
 const lib = read('latinika.html');
-ok(/<span class="g">338<\/span>\s*<b>Αρχικοί χρόνοι<\/b>\s*<small>Τα 338 ρήματα των 35 κειμένων XVI–L: κάρτες με τον τύπο όπως είναι στο κείμενο, και φύλλο γραμματικής με 750 ασκήσεις\.<\/small>/.test(lib), 'κάρτα «Αρχικοί χρόνοι»: 338 · 35 κείμενα · XVI–L · 750 (μετρημένα)');
+ok(/<span class="g">338<\/span>\s*<b>Αρχικοί χρόνοι<\/b>\s*<small>Τα 338 ρήματα των 35 κειμένων XVI–L: κάρτες με τον τύπο όπως είναι στο κείμενο, και φύλλο γραμματικής με 754 ασκήσεις\.<\/small>/.test(lib), 'κάρτα «Αρχικοί χρόνοι»: 338 · 35 κείμενα · XVI–L · 754 (μετρημένα)');
 
 /* ── 4 · η σελίδα ΤΡΕΧΕΙ — στουμπωμένο DOM + το ΑΛΗΘΙΝΟ study-stamp.js ── */
 const STAMP_SRC = read('study-stamp.js');
@@ -97,7 +97,7 @@ function boot(store, opt){
   ok(/Δεν έχεις ξεκινήσει ακόμα\. <b>Ξεκίνα από το XVI<\/b>/.test(h), 'άδεια: «Δεν έχεις ξεκινήσει ακόμα. Ξεκίνα από το XVI»');
   ok((h.match(/class="tx" data-n="/g) || []).length === 35, '35 κάρτες κειμένων, όλες ζωντανές (' + (h.match(/class="tx" data-n="/g) || []).length + ')');
   ok(!/tx off|μετά το demo/.test(h), 'καμία «μετά το demo» κάρτα');
-  ok(/<div class="bn">35<small>XVI–L<\/small>/.test(h) && /<div class="bn">750<small>338 ρήματα<\/small>/.test(h), 'ταινία: 35 XVI–L · 750 τύποι · 338 ρήματα');
+  ok(/<div class="bn">35<small>XVI–L<\/small>/.test(h) && /<div class="bn">754<small>338 ρήματα<\/small>/.test(h), 'ταινία: 35 XVI–L · 754 τύποι · 338 ρήματα');
   ok(/<b>XVI<\/b> · 22 ρήματα|<b>XVI<\/b> · \d+ ρήματα · 22 ασκήσεις/.test(h), 'προεπιλογή: το XVI, με τις 22 ασκήσεις του');
   ok(b.els.saveT.textContent === 'Σώθηκε εδώ · συγχρονισμός…', 'πριν απαντήσει το cloud ΔΕΝ λέει «σε κάθε συσκευή»');
   ok(!('latarx:v2' in b.store), 'η αρχική ΔΙΑΒΑΖΕΙ μόνο — καμία εγγραφή (σταθ. 31 κανόνας 1)');
@@ -150,7 +150,7 @@ function boot(store, opt){
   /* όλα τα 35: η μπάρα δεν σπάει */
   A.UI = {sel:WANT.slice(), onlyNew:false};
   A.startCards(Object.keys(A.P.verbs).concat(Object.keys(data.DATA.LEX)));
-  ok(/class="rails many dense"/.test(b.els.app.innerHTML) && A.Q.length === 750, 'Όλα: 750 κάρτες, μπάρα «many dense» (ετικέτα μόνο του τρέχοντος)');
+  ok(/class="rails many dense"/.test(b.els.app.innerHTML) && A.Q.length === 754, 'Όλα: 754 κάρτες, μπάρα «many dense» (ετικέτα μόνο του τρέχοντος)');
   /* «μόνο τα καινούργια»: πρώτη εμφάνιση με σειρά βιβλίου */
   A.UI = {sel:[17], onlyNew:true}; A.home();
   const m17 = A.textVerbs(17).filter(m => !A.textVerbs(16).includes(m)).length;
