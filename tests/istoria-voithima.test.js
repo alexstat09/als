@@ -150,7 +150,10 @@ const SOURCES = { 'k1-g4': 'istoria-voithima.source.txt',
                   'k3-g1': 'istoria-voithima-k3g1.source.txt',
                   /* ίδιο αρχείο βιβλίου (index3_4), ίδιο sha, ως το ΤΕΛΟΣ του (end ""): τρεις εξαγωγείς 6/6
                      (το έντυπο 5: η 2η του ebook συνεχίζει την 1η) — ο τίτλος της Γ.2, τα box_cyan 5 και 6 ΕΞΩ */
-                  'k3-g2': 'istoria-voithima-k3g2.source.txt' };
+                  'k3-g2': 'istoria-voithima-k3g2.source.txt',
+                  /* ⭐ ΠΡΩΤΗ ΕΙΣΑΓΩΓΗ ΤΜΗΜΑΤΟΣ (als-v816): ΝΕΟ αρχείο index3_5, η ΜΙΑ παράγραφος ανάμεσα
+                     στον τίτλο του Δ και στο «1. Θεσσαλία…» — τρεις εξαγωγείς 1/1, PDF 111 = 111 λέξεις */
+                  'k3-d0': 'istoria-voithima-k3d0.source.txt' };
 
 /* ══ 1 · Η ΓΕΙΩΣΗ ════════════════════════════════════════════════════ */
 section('1 · ΤΟ ΚΕΙΜΕΝΟ ΕΙΝΑΙ ΤΟΥ ΒΙΒΛΙΟΥ, ΧΑΡΑΚΤΗΡΑ ΠΡΟΣ ΧΑΡΑΚΤΗΡΑ');
@@ -2952,7 +2955,8 @@ if (G9) {
   const yli = JSON.parse((PAGE.match(/const YLI = (\[[\s\S]*?\]);\n<\/script>/) || [])[1] || '[]');
   const label = {};
   /* ⭐ εισαγωγή κεφαλαίου (intro:true, χωρίς γράμμα/αριθμό) → «Κεφ. N · Εισαγωγή» */
-  yli.forEach(k => k.secs.forEach(s => s.units.forEach(u => { label[u.id] = s.intro ? 'Κεφ. ' + k.n + ' · Εισαγωγή' : s.L + '.' + u.n; })));
+  /* ⭐ εισαγωγή ΤΜΗΜΑΤΟΣ (u.intro, n:0 μέσα σε τμήμα με γράμμα) → «Δ · Εισαγωγή», ποτέ «Δ.0» */
+  yli.forEach(k => k.secs.forEach(s => s.units.forEach(u => { label[u.id] = s.intro ? 'Κεφ. ' + k.n + ' · Εισαγωγή' : u.intro ? s.L + ' · Εισαγωγή' : s.L + '.' + u.n; })));
   const missing = CHAPTERS.map(c => label[c.id])
     .filter(l => !l || !new RegExp(l.replace('.', '\\.') + '(?!\\d)').test(HOME));
   is('⭐⭐ η κάρτα «Το βοήθημα» ονομάζει ΚΑΘΕ έτοιμη ενότητα', missing.join(',') || 'ΚΑΜΙΑ ΛΕΙΠΕΙ', 'ΚΑΜΙΑ ΛΕΙΠΕΙ');
@@ -4221,14 +4225,23 @@ is('πέντε κεφάλαια', Y.length, 5);
 /* ⭐ als-v783: οι ΕΙΣΑΓΩΓΕΣ κεφαλαίων ζουν σε δικό τους τμήμα (intro:true). Τα
    105/69 είναι οι ΑΡΙΘΜΗΜΕΝΕΣ ενότητες του βιβλίου και μένουν· οι εισαγωγές
    μετριούνται χωριστά, ώστε μια νέα να μη «διορθώνει» τον σκελετό. */
-const allU = Y.flatMap(c => c.secs.filter(sx => !sx.intro).flatMap(sx => sx.units));
-const introU = Y.flatMap(c => c.secs.filter(sx => sx.intro).flatMap(sx => sx.units));
+/* ⭐ als-v816: και οι ΕΙΣΑΓΩΓΕΣ ΤΜΗΜΑΤΩΝ (u.intro, n:0, πρώτη μονάδα τμήματος με γράμμα)
+   μετριούνται χωριστά — ΔΕΝ είναι αριθμημένες ενότητες του βιβλίου. */
+const allU = Y.flatMap(c => c.secs.filter(sx => !sx.intro).flatMap(sx => sx.units.filter(u => !u.intro)));
+const secIntroU = Y.flatMap(c => c.secs.filter(sx => !sx.intro).flatMap(sx => sx.units.filter(u => u.intro)));
+const introU = Y.flatMap(c => c.secs.filter(sx => sx.intro).flatMap(sx => sx.units)).concat(secIntroU);
 is('105 ενότητες συνολικά', allU.length, 105);
 ok('⭐ κάθε εισαγωγή: id «-eis», n 0, L κενό, δική της σελίδα, ΠΡΩΤΟ τμήμα του μέρους της',
    Y.every(c => c.secs.every((sx, i) => !sx.intro || (sx.L === '' && sx.units.length === 1 && sx.units[0].n === 0
      && /-eis$/.test(sx.units[0].id) && /^index\d+_\d+$/.test(sx.src) && (i === 0 || c.secs[i - 1].p20 !== sx.p20)))));
 ok('  …και η k3-eis είναι ΠΡΙΝ από την k3-a1', (() => { const c3 = Y.find(c => c.n === 3); return c3 && c3.secs[0].units[0].id === 'k3-eis' && c3.secs[1].units[0].id === 'k3-a1'; })());
 ok('  …και κανένα id εισαγωγής δεν συγκρούεται με ενότητα', introU.every(u => !allU.some(x => x.id === u.id)));
+ok('⭐ κάθε εισαγωγή ΤΜΗΜΑΤΟΣ: id «-<λατ>0», n 0, ΠΡΩΤΗ μονάδα του τμήματος, τμήμα ΜΕ γράμμα, και η μόνη του',
+   Y.every(c => c.secs.every(sx => sx.units.every((u, i) => !u.intro || (!sx.intro && sx.L !== '' && i === 0 && u.n === 0
+     && u.id.endsWith('-' + sx.lat + '0') && u.title === 'Εισαγωγή τμήματος ' + sx.L))))
+   && Y.every(c => c.secs.every(sx => sx.units.filter(u => u.intro).length <= 1)));
+ok('  …και η k3-d0 είναι η ΠΡΩΤΗ του τμήματος Δ (19ος αι.), πριν από την k3-d1',
+   (() => { const s = Y.find(c => c.n === 3).secs.find(x => x.L === 'Δ' && !x.p20); return s && s.units[0].id === 'k3-d0' && s.units[1].id === 'k3-d1'; })());
 const ids = allU.concat(introU).map(u => u.id);
 const dups = ids.filter((x, i) => ids.indexOf(x) !== i);
 is('⭐ ΜΗΔΕΝ διπλά id', dups.length + (dups.length ? ' → ' + [...new Set(dups)].join(', ') : ''), 0);
@@ -5056,6 +5069,74 @@ ok('η αρχική έχει κάρτα προς το κεφάλαιο', (boot('
        K.alysida.scenes.length === 5 && K.alysida.scenes.every(x => !x.note)
        && (() => { const at = PAGE.indexOf('\n  id: "k3-g2",'), a0 = PAGE.indexOf('\n  alysida: {', at), a1 = PAGE.indexOf('\n  paragraphs: [', at); return a0 > at && a0 < a1 && PAGE.slice(a0 + 1, a1).split('\n').length === 1; })());
     ok('⭐⭐ Κεφ.3 · ΤΟ ΤΜΗΜΑ Γ ΚΛΕΙΣΕ: Γ.1 + Γ.2 στη σελίδα, με τη σειρά', CHAPTERS.findIndex(c => c.id === 'k3-g2') === CHAPTERS.findIndex(c => c.id === 'k3-g1') + 1);
+  }
+}
+
+/* ══ Κεφ.3 · Δ · ΕΙΣΑΓΩΓΗ «Πρόσφυγες και αλυτρωτικά κινήματα κατά το 19ο αιώνα» (als-v816) ══
+   ⭐ Η ΠΡΩΤΗ ΕΙΣΑΓΩΓΗ ΤΜΗΜΑΤΟΣ: ΜΙΑ παράγραφος ανάμεσα στον τίτλο του Δ και στο «1.».
+   ΝΕΟ αρχείο (index3_5), τρεις εξαγωγείς 1/1, PDF 111 = 111 → κανένα τυπογραφικό.
+   Χωρίς υποσημείωση/πλαίσιο/λεζάντα δική της → Πηγές από Δ.1 και Δ.2, αυτολεξεί. */
+[['alysida',   'panel-alysida',  'Οι παλιοί πρόσφυγες ξαναπαίρνουν τα όπλα'],
+ ['diagram',   'panel-diagram',  'Οι τρεις ομάδες με μια ματιά'],
+ ['timeline',  'panel-timeline', 'Η Κρητική επανάσταση: το μεγαλύτερο ρεύμα'],
+ ['glossary',  'ggrid',          'Αλυτρωτικό κίνημα'],
+ ['facts',     'panel-facts',    'Γιατί «τουρκοκρατούμενη»'],
+ ['text',      'rtext',          'Σε αρκετές περιπτώσεις, πάντως'],
+ ['sources',   'panel-sources',  'Πάλι οι Μακεδόνες πρόσφυγες της Νέας Πέλλας']].forEach(([id, key, mark]) => {
+  const r = boot('#/k3-d0/' + id);
+  is('Κεφ.3 Δ Εισαγωγή · η καρτέλα «' + id + '» ζωγραφίζει χωρίς σφάλμα', r.error || 'NONE', 'NONE');
+  ok('  …και ζωγραφίζει ΤΟ ΔΙΚΟ ΤΗΣ σημάδι: «' + mark + '»', (r.painted[key] || '').includes(mark));
+});
+{
+  const K = CHAPTERS.find(c => c.id === 'k3-d0');
+  const D = boot('#/k3-d0/diagram').painted['panel-diagram'] || '';
+  const H = boot('#/k3-d0/explain').painted.hero || '';
+  const S = boot('#/k3-d0/sources').painted['panel-sources'] || '';
+  const HOMEP = boot('#/').painted['viewHome'] || '';
+  ok('⭐⭐ Κεφ.3 Δ Εισαγωγή · το hero λέει «Εισαγωγή τμήματος Δ» — ΟΧΙ «Ενότητα Εισαγωγή», ΟΧΙ «Εισαγωγή κεφαλαίου», ΟΧΙ «Δ.0»',
+     H.includes('Εισαγωγή τμήματος Δ') && !H.includes('Ενότητα Εισαγωγή') && !H.includes('Εισαγωγή κεφαλαίου') && !H.includes('Δ.0')
+     && H.includes('Πρόσφυγες και αλυτρωτικά κινήματα κατά το 19ο αιώνα'));
+  ok('⭐ Κεφ.3 Δ Εισαγωγή · η Αρχική τη δείχνει έτοιμη, χωρίς «0» στη θέση του αριθμού',
+     HOMEP.includes('href="#/k3-d0"') && !/<span class="un">0<\/span>/.test(HOMEP));
+  ok('⭐ Κεφ.3 Δ Εισαγωγή · ΠΟΥΘΕΝΑ «Δ.0» / «Δ. 0.» / «Ενότητα 0» (αρχική, hero, επιλογέας)',
+     !/Δ\.0|Δ\. 0\.|Ενότητα 0/.test(HOMEP + H + (boot('#/k3-d0/text').painted.hero || '')));
+  ok('⭐ Κεφ.3 Δ Εισαγωγή · σχεδιάγραμμα: κινήματα → ένοπλοι πρόσφυγες → νέα ρεύματα → πληθυσμός, και αντιπαραβολή ΤΕΛΕΥΤΑΙΑ',
+     ['Κινήματα στα τουρκοκρατούμενα', 'Οι ένοπλοι πρόσφυγες', 'Νέα προσφυγικά ρεύματα', 'Πληθυσμός και επιστροφή', 'Οι τρεις ομάδες με μια ματιά'].every(x => D.includes(x))
+     && D.indexOf('Οι τρεις ομάδες με μια ματιά') > D.indexOf('Πληθυσμός και επιστροφή'));
+  ok('  ⛔ …ό,τι δεν λέει η εισαγωγή ΔΗΛΩΝΕΤΑΙ (≥3 «το βιβλίο δεν το λέει»)', (D.match(/το βιβλίο δεν το λέει/g) || []).length >= 3);
+  ok('⛔ Κεφ.3 Δ Εισαγωγή · στάδια ΜΟΝΟ Α–Ε', [...D.matchAll(/st-l">([^<]*)</g)].every(m => /^[ΑΒΓΔΕ]$/.test(m[1])));
+  ok('⛔ Κεφ.3 Δ Εισαγωγή · κριτήρια ≤25 χαρακτήρες', [...D.matchAll(/<tr><td>([^<]*)<\/td>/g)].every(m => m[1].length <= 25));
+  ok('⛔ Κεφ.3 Δ Εισαγωγή · κανένα <b> μέσα σε span του .oc',
+     [...D.matchAll(/class="oc [a-z]+">[\s\S]*?<span>([\s\S]*?)<\/span>/g)].every(m => !/<b>/.test(m[1])));
+  ok('⭐⭐ Κεφ.3 Δ Εισαγωγή · οι Πηγές λένε ΡΗΤΑ ότι δεν έχει δική της υποσημείωση και από πού ήρθαν (Δ.1, Δ.2, αυτολεξεί)',
+     S.includes('ΔΕΝ έχει καμία υποσημείωση') && S.includes('Τα κινήματα όμως απέτυχαν.')
+     && S.includes('περίπου 10.000 πρόσφυγες στην Αθήνα') && S.includes('Νόμος τον 1867')
+     && S.includes('Πίνακας αριθμών και ιστορικός που διαφωνεί ΔΕΝ υπάρχουν'));
+  ok('  ⭐ …και δηλώνει τα δύο τυπογραφικά του ebook στις πηγές («Μακεδόνικη» · «τον 1867»)', S.includes('στο έντυπο είναι «Μακεδονική»') && S.includes('στο έντυπο είναι «του 1867»'));
+  if (K) {
+    const fF = K.paragraphs.join('\n');
+    is('⭐ Κεφ.3 Δ Εισαγωγή · ΜΙΑ παράγραφος', K.paragraphs.length, 1);
+    ok('  ⭐ ξεκινά «Σε όλη τη διάρκεια του 19ου αιώνα» και τελειώνει «όταν ηρεμούσαν τα πράγματα.»',
+       K.paragraphs[0].indexOf('Σε όλη τη διάρκεια του 19ου αιώνα') === 0 && /όταν ηρεμούσαν τα πράγματα\.$/.test(K.paragraphs[0]));
+    ok('  ⛔ ούτε ο τίτλος του Δ, ούτε η Δ.1, ούτε λεζάντα, ούτε Matomo στην πρόζα',
+       !/ΠΡΟΣΦΥΓΕΣ ΚΑΙ ΑΛΥΤΡΩΤΙΚΑ|Θεσσαλία, Ήπειρος|Κριμαϊκός|Νόμος τον|_paq|matomo/i.test(fF));
+    ok('  ⛔ κανένα λατινικό γράμμα μέσα στην πρόζα', !/[A-Za-z]/.test(fF));
+    is('⛔ Κεφ.3 Δ Εισαγωγή · ΚΑΝΕΝΑ τυπογραφικό (ebook ↔ PDF 111 = 111)', K.sic.length, 0);
+    is('⛔⛔ Κεφ.3 Δ Εισαγωγή · οι χρονολογίες βιβλίου είναι ΑΚΡΙΒΩΣ της πρόζας', K.timeline.events.filter(e => e.book).map(e => e.label).join(','), '1840,1866-69,1880');
+    ok('  ⭐ το 1840-1880 ως δύο άκρα + span', K.timeline.spans.some(sp => sp.from === 'e1840' && sp.to === 'e1880'));
+    ok('  ⛔ καμία χρονολογία των Πηγών (1854 · 1867 · 1868 · 1878)', !K.timeline.events.some(e => /1854|1867|1868|1878/.test(e.label + e.title + e.text)));
+    ok('⭐ Κεφ.3 Δ Εισαγωγή · pitfall: «συμβολή», όχι αιτία', K.explain.pitfalls.some(p => /εξαιτίας/.test(p.no) && /δική τους συμβολή/.test(p.ok)));
+    ok('⭐ Κεφ.3 Δ Εισαγωγή · pitfall: υποκίνηση Ή ανοχή', K.explain.pitfalls.some(p => /πάντα επίσημα/.test(p.no) && /υποκίνηση ή ανοχή/.test(p.ok)));
+    ok('⭐ Κεφ.3 Δ Εισαγωγή · facts για 390px: link ≤25 και big ≤9', K.facts.every(f => f.link.length <= 25 && String(f.big).length <= 9));
+    ok('⭐ Κεφ.3 Δ Εισαγωγή · ετικέτες χρονολογίου ≤9 χαρακτήρες', K.timeline.events.every(e => String(e.label).replace(/​/g, '').length <= 9));
+    ok('⛔ Κεφ.3 Δ Εισαγωγή · κανένα λήμμα υποσυμβολοσειρά άλλου', K.glossary.every(a => K.glossary.every(b => a === b || !b.m.includes(a.m))));
+    is('⛔ Κεφ.3 Δ Εισαγωγή · κανένας όρος Α1 γραμμένος από μένα', (K.terms || []).length, 0);
+    ok('⛔ Κεφ.3 Δ Εισαγωγή · ούτε Σ/Λ, ούτε Β, ούτε πλαγιότιτλοι του', !(K.sl || []).length && !(K.b || []).length && !K.sides);
+    ok('⭐ Κεφ.3 Δ Εισαγωγή · η grammi έχει ΕΝΑ κρίκο = η μία εσοχή του έντυπου', !!K.grammi && K.grammi.acts.length === 1);
+    ok('⭐ Κεφ.3 Δ Εισαγωγή · η αλυσίδα: 5 σκηνές, ακριβώς πριν από τις paragraphs, χωρίς note',
+       K.alysida.scenes.length === 5 && K.alysida.scenes.every(x => !x.note)
+       && (() => { const at = PAGE.indexOf('\n  id: "k3-d0",'), a0 = PAGE.indexOf('\n  alysida: {', at), a1 = PAGE.indexOf('\n  paragraphs: [', at); return a0 > at && a0 < a1 && PAGE.slice(a0 + 1, a1).split('\n').length === 1; })());
+    ok('⭐⭐ Κεφ.3 · ΤΟ ΤΜΗΜΑ Δ ΑΝΟΙΞΕ: η εισαγωγή του στη σελίδα, μετά τη Γ.2', CHAPTERS.findIndex(c => c.id === 'k3-d0') > CHAPTERS.findIndex(c => c.id === 'k3-g2'));
   }
 }
 

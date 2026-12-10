@@ -126,6 +126,17 @@ function introSegment(h) {
   const i = h.indexOf('<div class="title">');
   return i < 0 ? null : h.slice(i);
 }
+/* ⭐ ΕΙΣΑΓΩΓΗ ΤΜΗΜΑΤΟΣ (als-v816, k3-d0): η πρόζα ανάμεσα στον τίτλο του
+   τμήματος («Δ. ΠΡΟΣΦΥΓΕΣ…») και στον ΠΡΩΤΟ αριθμημένο τίτλο («1. …»). Στο YLI
+   ζει ως ΠΡΩΤΗ μονάδα του τμήματος, με `intro:true` και n:0.
+   ⛔ Δεν αγγίζει το segmentFor ούτε το introSegment. */
+function sectionIntroSegment(h, L) {
+  const ms = marks(h);
+  const start = ms.find(m => m.t.indexOf(L + '.') === 0);
+  if (!start) return null;
+  const end = ms.find(m => m.i > start.i && /^(\d{1,2})\.\s*\S/.test(m.t));
+  return h.slice(start.i, end ? end.i : h.length);
+}
 const t2n = t => { const m = /^(\d{1,2})\.\s*\S/.exec(t); return m ? +m[1] : null; };
 
 /* ⛔ ΤΟ ΧΡΩΜΙΟ ΤΟΥ ΒΙΒΛΙΟΥ ΔΕΝ ΕΙΝΑΙ ΚΕΙΜΕΝΟ ΤΟΥ ΒΙΒΛΙΟΥ.
@@ -301,7 +312,7 @@ function paraOf(pars, phrase) {
   const YLI = loadYli();
   if (!args.length || args[0] === '--list') {
     YLI.forEach(c => c.secs.forEach(s => s.units.forEach(u =>
-      console.log(u.id.padEnd(9) + (u.yli ? '   ' : ' ⊘ ') + 'Κεφ.' + c.n + ' ' + (s.intro ? 'Εισαγωγή' : s.L + '. ' + u.n) + '. ' + u.title))));
+      console.log(u.id.padEnd(9) + (u.yli ? '   ' : ' ⊘ ') + 'Κεφ.' + c.n + ' ' + (s.intro ? 'Εισαγωγή' : u.intro ? s.L + '. Εισαγωγή' : s.L + '. ' + u.n) + '. ' + u.title))));
     process.exit(0);
   }
   const id = args[0];
@@ -309,7 +320,7 @@ function paraOf(pars, phrase) {
   const { c, s, u } = findUnit(YLI, id);
 
   const h = await page(s.src);
-  const seg = s.intro ? introSegment(h) : segmentFor(h, u.n);
+  const seg = s.intro ? introSegment(h) : u.intro ? sectionIntroSegment(h, s.L) : segmentFor(h, u.n);
   if (!seg) die('δεν βρήκα την ενότητα ' + u.n + ' μέσα στο ' + s.src + '.html');
   const A = extractA(seg), B = extractB(seg);
   /* ⭐⭐ ΤΡΙΤΟΣ ΜΑΡΤΥΡΑΣ. Όπου υπάρχει παλιό corpus, οι παράγραφοί του
@@ -380,8 +391,8 @@ function paraOf(pars, phrase) {
   const tMiss = terms.filter(t => !t.anchor || !full.includes(t.anchor)).map(t => t.t);
 
   const chapter = {
-    id, num: String(u.n), title: u.title,
-    crumbs: ['Κεφ. ' + c.n + ' · ' + c.title, s.intro ? 'Εισαγωγή' : s.L + '. ' + s.title],
+    id, num: (s.intro || u.intro) ? 'Εισαγωγή' : String(u.n), title: u.title,
+    crumbs: ['Κεφ. ' + c.n + ' · ' + c.title, s.intro ? 'Εισαγωγή' : s.L + '. ' + s.title + (u.intro ? ' · Εισαγωγή' : '')],
     period: tl.length ? tl[0].y + ' – ' + tl[tl.length - 1].y : 'ΣΥΜΠΛΗΡΩΣΕ',
     paragraphs: pars,
     sic: findSic(full),
