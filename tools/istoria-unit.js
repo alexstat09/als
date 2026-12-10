@@ -229,6 +229,7 @@ function stripChrome(seg) {
     .replace(/[\s\S]*/, wrapBare);
 }
 const INLINE = /^<\/?(strong|b|em|i|span|a|u|sub|br)\b/i;
+const BLOCK_OPEN = /^<(p|div|table|ul|ol|h\d|blockquote)[\s>]/i;
 function wrapBare(seg) {
   const toks = seg.split(/(<[^>]+>)/);
   let out = '', run = '', inP = 0;
@@ -240,6 +241,10 @@ function wrapBare(seg) {
   for (const t of toks) {
     if (!t) continue;
     if (t[0] !== '<') { if (inP) out += t; else run += t; continue; }
+    /* ⭐ ΑΝΟΙΧΤΟ <p> (als-v817, k3-d1): «Το τελευταίο ρεύμα… 1897» ζει σε
+       <div class="page"> ως <p> ΧΩΡΙΣ </p> — το κλείνει ο τίτλος «2. Κρήτη».
+       Όπως ο browser: ετικέτα ΜΠΛΟΚ ή το τέλος του τμήματος κλείνει το <p>. */
+    if (inP && BLOCK_OPEN.test(t)) { out += '</p>'; inP = 0; }
     if (/^<p[\s>]/i.test(t)) { flush(); inP++; out += t; continue; }
     if (/^<\/p>/i.test(t)) { inP = Math.max(0, inP - 1); out += t; continue; }
     if (inP) { out += t; continue; }
@@ -247,6 +252,7 @@ function wrapBare(seg) {
     flush(); out += t;
   }
   flush();
+  if (inP) out += '</p>';
   return out;
 }
 function extractA(seg) {
