@@ -374,6 +374,23 @@ a.oc:hover{border-color:var(--c)}
 }
 @media (max-width:400px){.back span{display:none}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}html.anim .draw .ln,html.anim .draw .back{stroke-dashoffset:0;animation:none!important}html.anim .draw .back{stroke-dasharray:4 6}html.anim .draw .fade{opacity:1;animation:none!important}.txt p{transition:none}}
+
+/* «Κατάλαβέ το» καρτέλα (δείγμα) */
+.alv .al-top{margin:0 0 40px}
+.alv .osec{margin-bottom:26px}
+.alc{margin:0 0 18px 50px;background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:20px clamp(16px,3vw,28px) 22px;display:grid;gap:16px}
+.alc .ob-h{margin:0}
+.alc .ob-h a{display:flex;justify-content:space-between;align-items:baseline;gap:14px;text-decoration:none;min-height:44px;align-items:center}
+.alc .ob-h span{font-size:14px;font-weight:700;letter-spacing:.04em;color:var(--dim)}
+.alc .ob-h em{font-style:normal;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--acc);color:var(--bg);font-size:13px;font-weight:800;margin-right:10px}
+.alc .ob-h i{font-style:normal;font-size:13px;font-weight:600;color:var(--faint);white-space:nowrap}
+.alc .ob-h a:hover i{color:var(--acc)}
+.alc .al-one{margin:0;font-size:20px}
+.alc .alx{display:grid;gap:16px}
+.alv.bare .alx{display:none}
+.alv.bare .alc{gap:8px;padding-bottom:18px}
+@media (max-width:720px){.alc{margin-left:0}.alc .al-one{font-size:18px}.alc .ob-h i{display:none}}
+.tabs .ts{display:none}@media (max-width:480px){.tabs .tl{display:none}.tabs .ts{display:inline}.top .in .tabs button{padding:0 5px;font-size:13px;white-space:nowrap}.top .in{gap:4px}}@media (max-width:380px){.top .in{padding:0 8px;gap:2px}.tabs{gap:0}.top .in .tabs button{padding:0 4px;font-size:12.5px}.top .in .back{font-size:13px}}
 </style>
 </head>
 <body>
@@ -398,7 +415,8 @@ a.oc:hover{border-color:var(--c)}
   <a class="back" href="arxaia.html#gn" aria-label="Πίσω στα Αρχαία">← Αρχαία</a>
   <nav class="tabs" role="tablist" aria-label="Η εισαγωγή">
     <button type="button" role="tab" id="t-read" aria-controls="v-read" aria-selected="true">Διάβασμα</button>
-    <button type="button" role="tab" id="t-sx" aria-controls="v-sx" aria-selected="false">Σχεδιάγραμμα</button>
+    <button type="button" role="tab" id="t-al" aria-controls="v-al" aria-selected="false">Κατάλαβέ το</button>
+    <button type="button" role="tab" id="t-sx" aria-controls="v-sx" aria-selected="false"><span class="tl">Σχεδιάγραμμα</span><span class="ts">Χάρτης</span></button>
     <button type="button" role="tab" id="t-ch" aria-controls="v-ch" aria-selected="false">Έλεγχος</button>
   </nav>
 </div></header>
@@ -416,6 +434,7 @@ a.oc:hover{border-color:var(--c)}
     <div id="stops"></div>
     <div id="review"></div>
   </section>
+  <section id="v-al" role="tabpanel" aria-labelledby="t-al" hidden><div class="ol alv" id="alv"></div></section>
   <section id="v-sx" role="tabpanel" aria-labelledby="t-sx" hidden><div class="ol" id="ol"></div></section>
   <section id="v-ch" role="tabpanel" aria-labelledby="t-ch" hidden>
     <div class="ck">
@@ -647,7 +666,7 @@ function quoteHTML(q) {
     '<blockquote>' + (q.close ? '«' : '') + md(q.t + (q.close ? '»' : '')) + '</blockquote>' + (q.cite ? '<cite>' + md(q.cite) + '</cite>' : '') + '</figure>';
 }
 /* «Κατάλαβέ το»: one (μία πρόταση) · why (οι κρίκοι, με τη σειρά) · like («σαν να…») · terms ([όρος, τι σημαίνει]) */
-function alHTML(a, n) {
+function alHTML(a, n) { return ''; /* 11/12/26: το Κατάλαβέ το ζει ΜΟΝΟ στη δική του καρτέλα (paintAl) */
   if (!a) return '';
   return '<div class="al" role="group" aria-label="Κατάλαβέ το, στάση ' + n + '"><div><p class="lbl">Κατάλαβέ το</p><p class="al-one">' + md(a.one) + '</p></div>' +
     (a.why && a.why.length ? '<ol class="al-why">' + a.why.map(function (w) { return '<li>' + md(w) + '</li>'; }).join('') + '</ol>' : '') +
@@ -753,6 +772,32 @@ function paintOutline() { var o = $('ol'); o.innerHTML = outlineHTML(); o.classL
 var mode = 'rc', rcOrder = C.recall.map(function (_, i) { return i; }), rcAt = 0, rcShown = false;
 var mtSet = SETS.length ? SETS[0].id : '', mt = null;
 function setBy(id) { for (var i = 0; i < SETS.length; i++) if (SETS[i].id === id) return SETS[i]; return null; }
+
+/* ── «Κατάλαβέ το» σε δική του καρτέλα (ΔΕΙΓΜΑ 11/12): όλα τα al, ανά ενότητα του δρόμου ── */
+var alBare = false;
+function alCardHTML(s) {
+  var a = s.al;
+  return '<article class="alc"><div class="ob-h"><a href="#s' + s.n + '"><span><em>' + s.n + '</em>' + md(s.title) + '</span><i>Στάση ' + s.n + ' →</i></a></div>' +
+    '<p class="al-one">' + md(a.one) + '</p>' +
+    '<div class="alx">' + (a.why && a.why.length ? '<ol class="al-why">' + a.why.map(function (w) { return '<li>' + md(w) + '</li>'; }).join('') + '</ol>' : '') +
+    (a.like ? '<div class="al-like"><small>ΣΑΝ ΝΑ…</small><p>' + md(a.like) + '</p></div>' : '') +
+    (a.terms && a.terms.length ? '<div class="al-terms">' + a.terms.map(function (x) { return '<span><b>' + md(x[0]) + '</b>· ' + md(x[1]) + '</span>'; }).join('') + '</div>' : '') + '</div></article>';
+}
+function paintAl() {
+  var byN = {}; D.stations.forEach(function (s) { byN[s.n] = s; });
+  var L = 'ΑΒΓΔΕ';
+  var o = $('alv');
+  o.innerHTML = '<div class="hd"><div><p class="lbl">Όλη η εισαγωγή με απλά λόγια</p><h2>Κατάλαβέ το</h2><p>Οι εξηγήσεις όλων των στάσεων μαζί. Κράτα μόνο τις κεντρικές ιδέες, πες το «γιατί» μόνος σου, και ξάνοιξέ το για να δεις τι ξέχασες.</p></div>' +
+    '<button type="button" class="tg" data-albare aria-pressed="' + alBare + '">' + (alBare ? 'Δείξε όλη την εξήγηση' : 'Μόνο οι κεντρικές ιδέες') + '</button></div>' +
+    (D.alOne ? '<div class="al-top"><p class="lbl">Με μια ματιά</p><p>' + md(D.alOne) + '</p></div>' : '') +
+    D.acts.map(function (a, i) {
+      var st = a.st.filter(function (n) { return byN[n] && byN[n].al; });
+      return '<section class="osec"><div class="osec-h"><b>' + L[i] + '</b><div><a href="#s' + a.st[0] + '">' + md(a.head ? a.head.t : a.q) + '</a><small>' + esc(a.q) + '</small></div></div>' +
+        st.map(function (n) { return alCardHTML(byN[n]); }).join('') + '</section>';
+    }).join('');
+  o.classList.toggle('bare', alBare);
+}
+
 function gapList() {
   var out = [];
   C.recall.forEach(function (c) { if (S.rc[c.id] === 0) out.push({ id: c.id, k: 'rc', s: c.s, tx: c.q, kind: 'Ανάκληση · όχι ακόμα' }); });
@@ -902,16 +947,18 @@ function replay(fig) {
 }
 
 /* ── καρτέλες + διευθύνσεις: #sN · #sN-pK/-kK · #pagides · #pinakes · #sxediagramma · #elegxos ── */
-var TABS = { read: ['t-read', 'v-read'], sx: ['t-sx', 'v-sx'], ch: ['t-ch', 'v-ch'] };
-var HASH = { sx: '#sxediagramma', ch: '#elegxos' };
+var TABS = { read: ['t-read', 'v-read'], al: ['t-al', 'v-al'], sx: ['t-sx', 'v-sx'], ch: ['t-ch', 'v-ch'] };
+var HASH = { al: '#katalave', sx: '#sxediagramma', ch: '#elegxos' };
 function show(v) {
   Object.keys(TABS).forEach(function (k) { $(TABS[k][0]).setAttribute('aria-selected', String(k === v)); $(TABS[k][1]).hidden = k !== v; });
+  if (v === 'al') paintAl();
   if (v === 'sx') paintOutline();
   if (v === 'ch') renderCheck();
 }
 var first = true;
 function route() {
   var h = location.hash;
+  if (h === HASH.al) { show('al'); window.scrollTo(0, 0); first = false; return; }
   if (h === HASH.sx) { show('sx'); window.scrollTo(0, 0); first = false; return; }
   if (h === HASH.ch) { show('ch'); window.scrollTo(0, 0); first = false; return; }
   show('read');
@@ -928,6 +975,8 @@ function goHash(h) { if (location.hash === h) route(); else location.hash = h; }
 document.addEventListener('click', function (e) {
   var t = e.target.closest('button, [data-scene]'); if (!t) return;
   if (t.id === 't-read') { history.pushState(null, '', location.pathname + location.search); show('read'); return; }
+  if (t.id === 't-al') return goHash(HASH.al);
+  if (t.hasAttribute('data-albare')) { alBare = !alBare; paintAl(); return; }
   if (t.id === 't-sx') return goHash(HASH.sx);
   if (t.id === 't-ch') return goHash(HASH.ch);
   var ds = t.dataset || {};
@@ -973,7 +1022,7 @@ window.addEventListener('hashchange', route);
 $('eye').textContent = D.eye || '';
 $('h1').innerHTML = md(D.title);
 $('motto').innerHTML = md(D.cover.motto.gr);
-if (D.alOne) { $('altop').innerHTML = '<p class="lbl">Όλη η εισαγωγή με μια ματιά</p><p>' + md(D.alOne) + '</p>'; $('altop').hidden = false; }
+if (false && D.alOne) { $('altop').innerHTML = '<p class="lbl">Όλη η εισαγωγή με μια ματιά</p><p>' + md(D.alOne) + '</p>'; $('altop').hidden = false; }
 $('road').innerHTML = '<p class="lbl">Ο δρόμος της εισαγωγής · ' + N + ' στάσεις, ' + D.acts.length + ' ενότητες</p>' + roadSVG() + actsHTML();
 $('stops').innerHTML = ST.map(stopHTML).join('');
 $('review').innerHTML = reviewHTML();

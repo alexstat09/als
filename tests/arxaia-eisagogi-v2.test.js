@@ -95,14 +95,27 @@ const NAMES = fs.readdirSync(DIR).filter(f => f.endsWith('.json')).map(f => f.sl
           return { text: read.innerText, bad,
             secs: [...document.querySelectorAll('#stops .sec')].map(s => [s.id, s.querySelector('h2').textContent, [...s.querySelectorAll('.txt u')].map(u => u.textContent)]),
             scenes: [...document.querySelectorAll('#stops .sec')].map(s => [s.id, s.querySelectorAll('[data-scene] .num').length]),
-            al: [...document.querySelectorAll('#stops .sec')].filter(s => s.querySelector('.al .al-one')).map(s => s.id),
+            al: document.querySelectorAll('#v-read .al, #v-read .al-one, #v-read .altop').length,
             qt: [...document.querySelectorAll('#stops .sec')].filter(s => s.querySelector('.qt blockquote')).map(s => s.id) };
         });
         ok(w + ': κάθε πολυτονικό σε GFS Didot (σταθ. 43)' + (R.bad.length ? ' — ' + R.bad.slice(0, 3).join(' · ') : ''), R.bad.length === 0);
         ok(w + ': κανένα «πηγή:» στο Διάβασμα', !/πηγή\s*:/i.test(R.text));
         ok(w + ': κανένα «Το διάβασα» / υπενθύμιση στο Διάβασμα', !/Το διάβασα|Το ξαναδιάβασα|ξανά σε \d|εδώ\s*$/m.test(R.text));
         /* 03/12/26: «Κατάλαβέ το» σε κάθε στάση που το έχει · κάθε απόσπασμα του βιβλίου ζωγραφίζεται (τα Πολιτικά το έχαναν στη v793) */
-        ok(w + ': «Κατάλαβέ το» σε όσες στάσεις το έχουν (' + R.al.length + ')', R.al.join() === d.stations.filter(s => s.al).map(s => 's' + s.n).join());
+        /* 11/12/26 (δική του απόφαση): το «Κατάλαβέ το» ζει ΜΟΝΟ στη δική του καρτέλα — 0 κάρτες στο Διάβασμα,
+           μία .alc ανά στάση με al, με τη σειρά, καθεμία με «γιατί» και σύνδεσμο στη στάση της */
+        ok(w + ': καμία κάρτα «Κατάλαβέ το» στο Διάβασμα (' + R.al + ')', R.al === 0);
+        await p.click('#t-al'); await p.waitForTimeout(150);
+        const AL = await p.evaluate(() => ({ vis: !document.getElementById('v-al').hidden, tab: document.getElementById('t-al').textContent.trim(),
+          order: [...document.querySelectorAll('#t-read, #t-al, #t-sx')].map(x => x.id).join(),
+          cards: [...document.querySelectorAll('#v-al .alc')].map(c => [(c.querySelector('.ob-h a') || {}).getAttribute ? c.querySelector('.ob-h a').getAttribute('href') : '', !!(c.querySelector('.al-one') || {}).textContent, !!c.querySelector('.al-why li')]),
+          top: !!document.querySelector('#v-al .al-top') }));
+        const want = d.stations.filter(s => s.al).map(s => '#s' + s.n);
+        ok(w + ': η καρτέλα «Κατάλαβέ το» ανοίγει, 2η ανάμεσα σε Διάβασμα και Σχεδιάγραμμα', AL.vis && AL.tab === 'Κατάλαβέ το' && AL.order === 't-read,t-al,t-sx');
+        ok(w + ': στην καρτέλα μία κάρτα ανά στάση με al, με τη σειρά (' + AL.cards.length + '/' + want.length + ')', AL.cards.map(c => c[0]).join() === want.join());
+        ok(w + ': κάθε κάρτα έχει την κεντρική ιδέα και το «γιατί»', AL.cards.length === want.length && AL.cards.every(c => c[1] && c[2]));
+        ok(w + ': «Με μια ματιά» όταν υπάρχει alOne', AL.top === !!d.alOne);
+        await p.click('#t-read'); await p.waitForTimeout(100);
         ok(w + ': κάθε απόσπασμα του βιβλίου φαίνεται (' + R.qt.length + ')', R.qt.join() === d.stations.filter(s => s.quote).map(s => 's' + s.n).join());
         d.stations.forEach(s => {
           const sec = R.secs.find(x => x[0] === 's' + s.n);
