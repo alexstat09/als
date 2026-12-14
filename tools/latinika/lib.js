@@ -46,7 +46,7 @@ const LENS = {
   verb: ['Ρήματα', 'τα'], noun: ['Ουσιαστικά', 'τα'], adj: ['Επίθετα', 'τα'], pron: ['Αντωνυμίες', 'τις'],
   abl: ['Απόλυτες αφαιρετικές', 'τις'], imp: ['Προσταγές', 'τις'], deg: ['Παραθετικά', 'τα'],
   gen: ['Γενικές', 'τις'], loc: ['Τόπος και χρόνος', 'τον'], afr: ['Αφαιρετικές', 'τις'], ger: ['Γερούνδια', 'τα'], pps: ['Γερουνδιακά', 'τα'],
-  dat: ['Δοτικές', 'τις']
+  dat: ['Δοτικές', 'τις'], sup: ['Σουπίνα', 'τα']
 };
 
 function tefxos(nn) { return nn <= 20 ? 'Α΄' : 'Β΄'; }
@@ -76,13 +76,15 @@ function parseSource(txt) {
 function readSource(nn) { return fs.existsSync(srcPath(nn)) ? parseSource(fs.readFileSync(srcPath(nn), 'utf8')) : null; }
 /* Οι αστερίσκοι είναι παραπομπές του βιβλίου, όχι κείμενο. Κάθε άλλη
    απόκλιση πρέπει να είναι ΔΗΛΩΜΕΝΗ στο `fixes` (π.χ. proximan → proximam). */
-function expectBook(book, fixes) {
-  let s = book.replace(/\*/g, '');
+function fixBook(book, fixes) {
+  let s = book;
   (fixes || []).forEach(f => { s = s.split(f.from).join(f.to); });
   return s;
 }
-const clean = w => w.replace(/[«»"“”.,;:?!*–—]/g, '');   /* XXXII: οι παύλες της παρένθεσης (imitandum*–) */
-function stars(book) { return (book.match(/\S+\*/g) || []).map(clean); }
+/* XXXIV: οι διορθώσεις πάνε στο ΩΜΟ βιβλίο (εκεί ψάχνεται το from), άρα διορθώνουν και αστερίσκο σε λάθος θέση */
+function expectBook(book, fixes) { return fixBook(book, fixes).replace(/\*/g, ''); }
+const clean = w => w.replace(/[«»"“”.,;:?!*–—()]/g, '');   /* XXXIV: και οι παρενθέσεις (audītu!) */   /* XXXII: οι παύλες της παρένθεσης (imitandum*–) */
+function stars(book, fixes) { return (fixBook(book, fixes).match(/\S+\*/g) || []).map(clean); }
 
 /* ── το πακέτο ───────────────────────────────────────────────────────── */
 function units(p) { const o = []; p.S.forEach(sc => sc.s.forEach(u => o.push(u))); return o; }
@@ -116,6 +118,8 @@ function tagsOf(w, M) {
   if (/\(ΠΠΣ/.test(f)) tags.push('pps');
   /* XXX: οι δοτικές του μαθήματος (οι αστερίσκοι)· σημάδι «(δοτ. …)» στο f, π.χ. «(δοτ. του σκοπού)» — οι άλλες δοτικές μένουν έξω */
   if (/\(δοτ\. /.test(f)) tags.push('dat');
+  /* XXXIV: τα σουπίνα (οι αστερίσκοι)· σημάδι «(σουπ. · σκοπός|αναφορά)» στο f */
+  if (/\(σουπ\./.test(f)) tags.push('sup');
   return tags;
 }
 function words(p) {
@@ -258,7 +262,7 @@ function rules(p, ctx) {
 
   /* ── 4 · ο φακός του εξωφύλλου == οι λέξεις με αστερίσκο ── */
   if (src && p.face && LENS[p.face.lens]) {
-    const st = stars(src.book);
+    const st = stars(src.book, p.fixes);
     if (st.length) {
       const lw = lensWords(p, p.face.lens).map(w => clean(w.w));
       ok(lw.join(' ') === st.join(' '), '⛔ ' + LENS[p.face.lens][0].toLowerCase() + ' ≠ λέξεις με αστερίσκο · πακέτο: ' + lw.join(' ') + ' · βιβλίο: ' + st.join(' '));
@@ -274,7 +278,7 @@ function rules(p, ctx) {
       const k = byNorm[dk], L = k && M[k]; if (!L) return; seen[k] = 1;
       if (L.p !== 'v') return;
       const D = s4e.v[dk], same = norm(L.l) === norm(D.l);
-      ok(same || !!diffs[k], '⛔ αρχικοί χρόνοι του ' + k + ': πακέτο «' + L.l + '» · s4e «' + D.l + '» — διόρθωσε ή δήλωσε s4eDiffs.' + k);
+      ok(same || abbrSame(L.l, D.l) || !!diffs[k], '⛔ αρχικοί χρόνοι του ' + k + ': πακέτο «' + L.l + '» · s4e «' + D.l + '» — διόρθωσε ή δήλωσε s4eDiffs.' + k);
       if (same) ok(!diffs[k], 'το s4eDiffs.' + k + ' είναι μπαγιάτικο — πια συμφωνούν');
       if (D.conj) ok(L.k.indexOf(D.conj) === 0 || !!diffs[k], '⛔ συζυγία του ' + k + ': πακέτο «' + L.k + '» · s4e «' + D.conj + '»');
     });
@@ -290,6 +294,15 @@ function rules(p, ctx) {
     Object.keys(diffs).forEach(k => ok(seen[k] === 1, 's4eDiffs.' + k + ': το λήμμα υπάρχει στο πρόχειρο του s4e'));
   }
   return out;
+}
+/* XXXIV: το s4e συντομεύει «-avi, -atum, -āre» / «-verti, -versum»: ένα μέρος του που αρχίζει με «-» ταιριάζει
+   όταν ο ΟΛΟΚΛΗΡΟΣ τύπος του πακέτου τελειώνει έτσι (ίδιο πλήθος μερών, τα άλλα ίσα). Τα παλιά s4eDiffs «ολόκληροι» μένουν έγκυρα. */
+function abbrSame(ml, dl) {
+  const m = String(ml).split(','), d = String(dl).split(',');
+  return m.length === d.length && d.some(x => x.trim().charAt(0) === '-') && d.every((x, i) => {
+    const a = norm(m[i]), b = norm(x);
+    return b.charAt(0) === '-' ? a.length > b.length - 1 && a.endsWith(b.slice(1)) : a === b;
+  });
 }
 function splitLemma(l) {
   const s = String(l).trim();

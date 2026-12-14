@@ -111,7 +111,7 @@ button (als-v438). The page sizes itself to the bar via `--tbh` / `setTbh()`.
 
 **Study** — `latinika.html` (Λατινικά, **als-v587 — ΤΟ ΕΞΩΦΥΛΛΟ · + `latinika-eisagogi.html` /
 `latinika-lectio16.html` / `latinika-lectio17.html` / `latinika-lectio18.html` /
-`latinika-lectio19.html` / `latinika-lectio20.html` / `latinika-lectio21.html` / `latinika-lectio22.html` / `latinika-lectio23.html` / `latinika-lectio24.html` / `latinika-lectio25.html` / `latinika-lectio26.html` / `latinika-lectio27.html` / `latinika-lectio28.html` / `latinika-lectio29.html` / `latinika-lectio30.html` / `latinika-lectio31.html` / `latinika-lectio32.html` / `latinika-lectio33.html`**), `tonos.html` (Τονισμός,
+`latinika-lectio19.html` / `latinika-lectio20.html` / `latinika-lectio21.html` / `latinika-lectio22.html` / `latinika-lectio23.html` / `latinika-lectio24.html` / `latinika-lectio25.html` / `latinika-lectio26.html` / `latinika-lectio27.html` / `latinika-lectio28.html` / `latinika-lectio29.html` / `latinika-lectio30.html` / `latinika-lectio31.html` / `latinika-lectio32.html` / `latinika-lectio33.html` / `latinika-lectio34.html`**), `tonos.html` (Τονισμός,
 als-v450), `istoria.html` (Ιστορία, als-v451, **+ `istoria-voithima.html`
 (als-v542) + `istoria-themata.html` (als-v573) + `istoria-grapto.html`
 (als-v575) + `istoria-sarosi.html` (als-v576)**), `arxaia.html` (Αρχαία, **ΓΝΩΣΤΟ = ΤΟ ΕΞΩΦΥΛΛΟ, als-v588**,
@@ -1262,6 +1262,17 @@ quod susceptum/deportātum est/erat · patre imperatōre → dum … est · cum 
 (ex quā προσθετική vs s4e προσδιοριστική · σε ποια πρόταση πάει το habente Asiā + το λευκό σημείο). Οι 7 αστερίσκοι = δοτικές →
 νέος φακός `dat` (σημάδι «(δοτ. …)» στο `f`). ΤΥΠΟΓΡΑΦΙΚΟ: «in Asia susceptum» → Asiā. Το XXX βγήκε από το `archikoi-data.json`
 (φύλλο 749 → 750: το πακέτο δίνει έναν τύπο παραπάνω)· τα 2 tests των Αρχικών χρόνων δεν κρατάνε πια το laudo/texts[30] καρφωμένα.
+
+⭐⭐ **als-v821 (14/12/26) — `latinika-lectio34.html` (Ο Σκιπίωνας ο Αφρικανός και οι λήσταρχοι) + ΦΑΚΟΣ «Σουπίνα».**
+`tools/latinika/lectio34.json` (+ `lectio34.s4e.json`, study4exams course **176**): 3 σκηνές / 7 ενότητες / 15 προτάσεις /
+10 κάρτες / 5 παγίδες, 64 λήμματα, μάθημα = `seq` «το σουπίνο» (-um σκοπός · -u αναφορά). Δύο φάσεις: φάση 1 = μόνο η μετάφραση
+(commit 93118b4), φάση 2 = όλα τα υπόλοιπα. Μετάφραση = «Translatio» της φωτογραφίας (Πυθαγόρας σελ. 107) + υποσημ. 27 (existimasset).
+Σημειώσεις του: σουπίνα + se ipsum αντικ. του captum · quod incredibile auditu est · abiectis armis (postquam … / cum …) · his relatis
+Scipioni a domesticis · donis positis · tamquam sanctum templum essent · domi/domum. Τρία «Να ρωτήσεις»: ο αστερίσκος tecto/audītu ·
+templum (κατηγ. στο postes ή μέσω essent) · in Literno με πρόθεση. ΤΥΠΟΓΡΑΦΙΚΟ ebook: ο 4ος αστερίσκος στο «tecto*conlocāvit» →
+δηλωμένα `fixes` τον βάζουν στο audītu. ⭐ Αλλαγή προτύπου/lib: νέος φακός `sup` (όλα τα πακέτα ξαναχτίστηκαν, diff = μόνο γραμμές
+φακού)· τα `fixes` εφαρμόζονται στο ΩΜΟ βιβλίο και τα `stars` τα σέβονται· `clean` σβήνει `()`· `abbrSame` δέχεται το «-avi, -atum»
+του s4e. Archikoi 754 → 756 (τα 2 tests).
 
 ⭐⭐ **als-v813 (06/12/26) — `latinika-lectio33.html` (Καιρός για ανασυγκρότηση) + ΦΑΚΟΣ «Γερουνδιακά».**
 `tools/latinika/lectio33.json` (+ `lectio33.s4e.json`, study4exams course **174**): 3 σκηνές / 7 ενότητες / 15 προτάσεις /
