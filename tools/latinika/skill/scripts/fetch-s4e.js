@@ -91,7 +91,8 @@ vocab.split('\n').map(s => s.trim()).filter(Boolean).forEach(line => {
   /* συνέχεια λήμματος που άνοιξε παρένθεση στην προηγούμενη γραμμή: πετιέται */
   if (cont) { if (/\)/.test(line)) cont = false; draft.other.push(line); return; }
   if (mode === 'n') {
-    const n = /^(.+?):\s*(αρσενικό|θηλυκό|ουδέτερο)/.exec(line);
+    /* XX: «Caligula -ae: (αρσενικό)» / «castra -orum (ουδέτερο)» — γένος σε παρένθεση, με ή χωρίς «:» */
+    const n = /^(.+?)(?::\s*|\s+)\(?(αρσενικό|θηλυκό|ουδέτερο)/.exec(line);
     if (n) { const l = clean(n[1]).replace(/([a-zāēīōū])-/g, '$1 -'); draft.n[head(l)] = { l, g: n[2], decl }; return; }
   }
   if (mode === 'v' && /,/.test(line) || mode === 'v' && /^inquam/.test(line)) {

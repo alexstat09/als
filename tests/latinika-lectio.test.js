@@ -71,12 +71,10 @@ var PACKS = [
      Το φυλάει το §2β, που το συγκρίνει με ΤΟ ΒΙΒΛΙΟ, όχι με τον εαυτό του. */
   { id: '18', file: 'latinika-lectio18.html', v: 'S' },
   /* ⛔ ΚΑΙ ΤΟ XIX ΧΩΡΙΣ sha, ΓΙΑ ΤΟΝ ΙΔΙΟ ΛΟΓΟ. Το φυλάει το §2γ. */
-  { id: '19', file: 'latinika-lectio19.html', v: 'S' },
+  { id: '19', file: 'latinika-lectio19.html', v: 'S' }
   /* ⛔ ΚΑΙ ΤΟ XXII. Το φυλάει το §2δ. */
-  /* ⛔ ΚΑΙ ΤΟ XX (als-v593). Το φυλάει το §2ε. */
-  { id: '20', file: 'latinika-lectio20.html', v: 'S' }
-  /* Τα XXI (als-v637), XXII (als-v636) και XXIII (als-v635) έγιναν πακέτα από
-     JSON: μπαίνουν μόνα τους παρακάτω. Τα §2στ / §2δ / §2ζ τα φυλάνε ακόμη
+  /* Τα XX (als-v822), XXI (als-v637), XXII (als-v636) και XXIII (als-v635) έγιναν πακέτα από
+     JSON: μπαίνουν μόνα τους παρακάτω. Τα §2ε / §2στ / §2δ / §2ζ τα φυλάνε ακόμη
      έναντι βιβλίου + φυλλαδίου. */
 ];
 
@@ -155,7 +153,7 @@ var n21 = S21.reduce(function (a, s) { return a + s.s.length; }, 0);
 var n22 = S22.reduce(function (a, s) { return a + s.s.length; }, 0);
 var n23 = S23.reduce(function (a, s) { return a + s.s.length; }, 0);
 /* ΤΟ ΠΛΗΘΟΣ ΚΑΘΕ ΠΑΚΕΤΟΥ, ΜΕΤΡΗΜΕΝΟ — ΜΙΑ ΠΗΓΗ για το TOTAL, τη σειρά, τον χάρτη. */
-var NS = { '16': n16, '17': n17, '18': n18, '19': n19, '20': n20 };
+var NS = { '16': n16, '17': n17, '18': n18, '19': n19 };
 AUTO.forEach(function (nn) { NS[String(nn)] = SD[nn].reduce(function (a, s) { return a + s.s.length; }, 0); });
 eq(SC.length, 3, 'XVI: τρεις σκηνές');
 eq(n16, 16, 'XVI: δεκαέξι προτάσεις');
@@ -194,7 +192,7 @@ SC.forEach(function (sc) {
 
 /* Στα XVII τα χρώματα δένουν λατινικά με ελληνικά μέσω του `g`. Ένα `g` που
    ζει μόνο στη μια πλευρά είναι ένας δεσμός που δεν ανάβει ποτέ. */
-[['XVII', S17], ['XVIII', S18], ['XIX', S19], ['XX', S20]].concat(
+[['XVII', S17], ['XVIII', S18], ['XIX', S19]].concat(
   AUTO.map(function (nn) { return [LIB.roman(nn), SD[nn]]; })).forEach(function (pair) {
 pair[1].forEach(function (sc) {
   sc.s.forEach(function (sn, i) {
@@ -802,15 +800,13 @@ var traps18 = count(L18.slice(L18.indexOf('class="traps"'), L18.indexOf('class="
 var notes18 = count(L18.slice(L18.indexOf('class="notes"'), L18.indexOf('class="foot"')), '<li>');
 var traps19 = count(L19.slice(L19.indexOf('class="traps"'), L19.indexOf('class="notes"')), '<li>');
 var notes19 = count(L19.slice(L19.indexOf('class="notes"'), L19.indexOf('class="foot"')), '<li>');
-var traps20 = count(L20.slice(L20.indexOf('class="traps"'), L20.indexOf('class="notes"')), '<li>');
-var notes20 = count(L20.slice(L20.indexOf('class="notes"'), L20.indexOf('class="foot"')), '<li>');
 
 ok(L17.indexOf('class="traps"') < 0,
   '⭐ ΤΟ XVII ΔΕΝ ΕΧΕΙ ΚΑΝ ΜΠΛΟΚ «ΠΑΓΙΔΕΣ» — γι᾽ αυτό η σειρά του λέει\n' +
   '      «σημειώσεις». Η στήλη δεν ενοποιεί λέξεις που το υλικό ξεχωρίζει.');
 ok(notes18 >= 1, 'XVIII: και το μπλοκ των σημειώσεων στέκει ακόμη (' + notes18 + ')');
 ok(notes19 >= 1, 'XIX: και το μπλοκ των σημειώσεων στέκει ακόμη (' + notes19 + ')');
-ok(notes20 >= 1, 'XX: και το μπλοκ των σημειώσεων στέκει (' + notes20 + ')');
+/* το XX (als-v822) έχει κάρτες σημειώσεων <li class="nt">· τις μετράει ο έλεγχος των πακέτων από JSON */
 
 function checkRow(id, scenes, units, unitWord, third, thirdWord) {
   var blk = ROWS[id], st = statsOf(blk);
@@ -825,7 +821,6 @@ checkRow('16', SC.length,  n16, 'προτάσεις', traps16, 'παγίδες')
 checkRow('17', S17.length, n17, 'ενότητες',  notes17, 'σημειώσεις');
 checkRow('18', S18.length, n18, 'ενότητες',  traps18, 'παγίδες');
 checkRow('19', S19.length, n19, 'ενότητες',  traps19, 'παγίδες');
-checkRow('20', S20.length, n20, 'ενότητες',  traps20, 'παγίδες');
 /* Τα πακέτα από JSON: παγίδες + σημειώσεις μετρημένες ΑΠΟ ΤΗ ΣΕΛΙΔΑ.
    ⚠️ Οι σημειώσεις τους είναι κάρτες με id (`<li class="nt" id="n-…">`), όχι σκέτο <li>. */
 AUTO.forEach(function (nn) {
@@ -1233,7 +1228,8 @@ eq(onAt(B.cards['17'].dash.innerHTML).join(','), '0,4,8',
   '⭐⭐ ΧΑΡΤΗΣ: το `s1` είναι η ΠΡΩΤΗ γραμμή (1-based → 0-based), όχι η δεύτερη');
 eq(nowAt(B.cards['16'].dash.innerHTML), 1,
   '⭐ και η «επόμενη» είναι η πρώτη ΑΣΒΗΣΤΗ (η 2η), όχι η επόμενη μετά την τελευταία αναμμένη');
-eq(B.els.stKnown.textContent, String(14 + 2 * AUTO.length), 'η ταινία αθροίζει όλες (14 + 2 ανά πακέτο από JSON)');
+/* 12 = τα στατικά XVI–XIX (4+3+2+3)· το XX είναι πακέτο από JSON από την als-v822 */
+eq(B.els.stKnown.textContent, String(12 + 2 * AUTO.length), 'η ταινία αθροίζει όλες (12 + 2 ανά πακέτο από JSON)');
 eq(B.els.stKnown.className, 'hot', '   και τώρα βάφεται, γιατί δεν είναι μηδέν');
 eq(B.els.stDone.textContent, '0', '   καμία δεν έκλεισε ακόμη');
 eq(B.els.nxRn.textContent, 'XVI', 'η κάρτα δείχνει την ΠΡΩΤΗ ανοιχτή ενότητα');

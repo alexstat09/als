@@ -21,7 +21,8 @@ if (code !== '200') { console.error('⛔ HTTP ' + code + ' — ' + url); process
 const raw = fs.readFileSync(tmp);
 const sha = crypto.createHash('sha256').update(raw).digest('hex');
 const H = raw.toString('utf8');
-const ps = H.match(/<p class="lusidaFont">[\s\S]*?<\/p>/g) || [];
+/* Α΄ Τεύχος (XVI–XX) γράφει <p class="lusidaFont"  > — με κενά πριν το «>» (XX, als-v822). */
+const ps = H.match(/<p class="lusidaFont"\s*>[\s\S]*?<\/p>/g) || [];
 if (ps.length !== 1) { console.error('⛔ βρέθηκαν ' + ps.length + ' <p class="lusidaFont"> (θέλω 1) — μάλλον η σελίδα-404 του αποθετηρίου · ' + url); process.exit(1); }
 if (!new RegExp('ΜΑΘΗΜΑ\\s+' + R + '\\b').test(H)) { console.error('⛔ η σελίδα δεν γράφει «ΜΑΘΗΜΑ ' + R + '»'); process.exit(1); }
 
