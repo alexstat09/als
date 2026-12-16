@@ -307,7 +307,18 @@ h1 em{font-style:italic;color:rgb(var(--lat))}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
 }
+
+/* ── ΕΝΘΕΣΗ (16/12/26): ?t=NN → η ΙΔΙΑ σελίδα μέσα στο latinika-lectioNN.html, σε ΕΝΑ κείμενο ── */
+html.emb,html.emb body{background:transparent;min-height:0}
+html.emb .shell{max-width:none;padding:0 0 24px}
+html.emb .top{min-height:40px;border-bottom:0;justify-content:flex-end}
+html.emb .top a{display:none}
+html.emb .cover{padding:8px 0 28px}
+html.emb h1{font-size:40px}
+html.emb .sec{margin-top:44px}
+@media (max-width:700px){ html.emb h1{font-size:32px} }
 </style>
+<script>if (/[?&]t=\d/.test(location.search)) document.documentElement.classList.add('emb');</script>
 </head>
 <body>
 <div class="shell">
@@ -342,6 +353,11 @@ h1 em{font-style:italic;color:rgb(var(--lat))}
 const LIVE = DATA.TEXTS.map(t => t.n);
 const LEX = DATA.LEX;
 const TX = {}; DATA.TEXTS.forEach(t => { TX[t.n] = t; });
+/* ΕΝΘΕΣΗ: ?t=NN = ένα κείμενο, μέσα στη σελίδα του (iframe). Ίδια πρόοδος (latarx:v2)·
+   η επιλογή κειμένων της κανονικής σελίδας ΔΕΝ πειράζεται (saveUI σιωπά). */
+const EMB = (n => LIVE.includes(n) ? n : 0)(+((/[?&]t=(\d+)/.exec((typeof location !== 'undefined' && location.search) || '') || [])[1] || 0));
+const BACK = EMB ? 'Πίσω' : 'Κείμενα';
+if (EMB) window.scrollTo = function(){ try { const t = parent.document.querySelector('.tabs'); if (t && t.getBoundingClientRect().top < 0) t.scrollIntoView({block:'start'}); } catch(e){} };
 const ROMAN = n => { const m=[[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]; let s=''; for(const [v,r] of m) while(n>=v){s+=r;n-=v;} return s; };
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const $ = id => document.getElementById(id);
@@ -368,6 +384,7 @@ function load(){
 function loadUI(){
   let u = null; try { u = JSON.parse(localStorage.getItem(UI_KEY)); } catch(e){}
   u = isMap(u) ? u : {};
+  if (EMB) return { sel:[EMB], onlyNew:false };
   return { sel: Array.isArray(u.sel) ? u.sel.filter(n => LIVE.includes(n)) : [LIVE[0]], onlyNew: !!u.onlyNew };
 }
 var P = blank(), UI = loadUI();
@@ -419,6 +436,7 @@ function save(){
   return true;
 }
 function saveUI(){
+  if (EMB) return;
   try { localStorage.setItem(UI_KEY, JSON.stringify(UI)); }
   catch(e){ SAVE_ERR = 'Δεν σώθηκε η επιλογή κειμένων (' + (e.name || 'σφάλμα') + ').'; paintWarn(); }
 }
@@ -481,6 +499,7 @@ function firstText(m){ for (const T of DATA.TEXTS) if (T.rows.some(r => r.m === 
 
 /* ═════════ ΑΡΧΙΚΗ ═════════ */
 function home(){
+  if (EMB) return homeEmb();
   const all = Object.keys(LEX), known = all.filter(m => status(m) === 'known').length, hard = all.filter(m => status(m) === 'hard');
   const forms = DATA.TEXTS.reduce((a, t) => a + t.rows.length, 0);
   const sh = sheetStats(LIVE);
@@ -523,6 +542,38 @@ function home(){
   $('goSheet').onclick = () => openSheet(UI.sel.slice(), false);
   const gh = $('goHard'); if (gh) gh.onclick = () => startCards(hard, 'Τα δύσκολα');
 }
+/* ═════════ ΑΡΧΙΚΗ ΣΕ ΕΝΘΕΣΗ — ίδια κομμάτια, ένα κείμενο ═════════ */
+function homeEmb(){
+  const n = EMB, vv = textVerbs(n), known = vv.filter(m => status(m) === 'known').length, hard = vv.filter(m => status(m) === 'hard');
+  const nv = UI.onlyNew ? vv.filter(m => firstText(m) === n) : vv;
+  const lead = !vv.some(m => vs(m))
+    ? 'Δεν έχεις ξεκινήσει ακόμα. <b>' + vv.length + ' ρήματα</b>, όπως είναι μέσα στο κείμενο.'
+    : 'Ξέρεις <b>' + known + ' από ' + vv.length + '</b> ρήματα του κειμένου.' + (hard.length ? ' Σου ' + (hard.length === 1 ? 'μένει <b>1 δύσκολο</b>.' : 'μένουν <b>' + hard.length + ' δύσκολα</b>.') : ' Κανένα δύσκολο αυτή τη στιγμή.');
+  let h = '<section class="cover"><div><div class="eyebrow"><b>Lectio ' + ROMAN(n) + '</b> · Αρχικοί χρόνοι και ρηματικοί τύποι</div>' +
+    '<h1>Τα ρήματα <em>του κειμένου</em></h1><p class="lead">' + lead + '</p></div>' +
+    '<div class="face"><div class="n">' + known + '<small>/' + vv.length + '</small></div><div class="l">ρήματα που ξέρεις<br>' + (known === vv.length ? 'όλα' : 'μένουν ' + (vv.length - known)) + '</div></div></section>';
+  const sh = sheetStats([n]);
+  h += '<section class="band"><div><div class="bl">Τύποι στο κείμενο</div><div class="bn">' + TX[n].rows.length + '<small>' + vv.length + ' ρήματα</small></div></div>' +
+    '<div><div class="bl">Καινούργια εδώ</div><div class="bn">' + vv.filter(m => firstText(m) === n).length + '<small>πρώτη φορά στο ' + ROMAN(n) + '</small></div></div>' +
+    '<div><div class="bl">Δύσκολα</div><div class="bn h">' + hard.length + '</div></div>' +
+    '<div><div class="bl">Φύλλο γραμματικής</div><div class="bn t">' + (sh.done ? sh.ok + '<small>/ ' + sh.done + ' σωστά</small>' : '—<small>δεν ξεκίνησε</small>') + '</div></div></section>';
+  h += '<section class="sec"><div class="sh"><h2>Εξάσκηση <em>— μόνο το ' + ROMAN(n) + '</em></h2><div class="r">' +
+    '<button class="chip" id="onlyNew" aria-pressed="' + UI.onlyNew + '">Μόνο τα καινούργια του κειμένου</button></div></div>';
+  h += '<div class="go"><div class="what"><b>' + ROMAN(n) + '</b> · ' + nv.length + ' ρήματα · ' + TARGETS[n].length + ' ασκήσεις</div>' +
+    '<button class="btn s" id="goSheet">Φύλλο γραμματικής</button>' +
+    '<button class="btn p" id="goCards"' + (nv.length ? '' : ' disabled') + '>Κάρτες αρχικών <span class="k">↵</span></button></div></section>';
+  h += '<section class="sec"><div class="sh"><h2>Τα δύσκολα <em>— και ποιος χρόνος σου ξέφυγε</em></h2>' +
+    (hard.length ? '<div class="r"><button class="chip" id="goHard">' + (hard.length === 1 ? 'Κάρτα μόνο με το 1 δύσκολο' : 'Κάρτες μόνο με τα ' + hard.length + ' δύσκολα') + '</button></div>' : '') + '</div>';
+  if (!hard.length) h += '<p class="empty">Ακόμα κανένα. Όταν σε μια κάρτα πατήσεις τον χρόνο που δεν ήξερες, το ρήμα έρχεται εδώ — με τον χρόνο υπογραμμισμένο — και φεύγει μόλις το βρεις σωστό σε επόμενο γύρο.</p>';
+  else h += '<div class="hard">' + hard.map(m => { const v = vs(m), p = parts(m); const mx = Math.max(...v.miss);
+      return '<div class="hr"><div class="v">' + p.map((x, i) => v.miss[i] && v.miss[i] === mx ? '<span class="miss">' + esc(x) + '</span>' : esc(x)).join('<span>, </span>') + '</div><div class="w">' + ROMAN(firstText(m)) + '</div></div>'; }).join('') + '</div>';
+  h += '</section>';
+  app.innerHTML = h;
+  $('onlyNew').onclick = () => { UI.onlyNew = !UI.onlyNew; homeEmb(); };
+  $('goCards').onclick = () => startCards(nv);
+  $('goSheet').onclick = () => openSheet([n], false);
+  const gh = $('goHard'); if (gh) gh.onclick = () => startCards(hard, 'Τα δύσκολα');
+}
 /* «XVI, XVII» — και συνεχόμενα ως διάστημα, για να χωράει το «Όλα» (XVI–L) */
 function selName(ns){
   const out = []; let i = 0;
@@ -559,7 +610,7 @@ function startCards(verbs, name){
 function card(){
   if (qi >= Q.length) return roundEnd();
   const c = Q[qi], p = parts(c.m), L = LEX[c.m];
-  let h = '<div class="view"><div class="vh"><button class="back" id="bk">Κείμενα</button><div class="ttl"><b>Κάρτες αρχικών</b> · ' + esc(deckName) + ' · ' + (qi + 1) + ' από ' + Q.length + '</div></div>' +
+  let h = '<div class="view"><div class="vh"><button class="back" id="bk">' + BACK + '</button><div class="ttl"><b>Κάρτες αρχικών</b> · ' + esc(deckName) + ' · ' + (qi + 1) + ' από ' + Q.length + '</div></div>' +
     railHTML(false);
   h += '<div class="stage"><div class="card flip-in' + (rev ? ' rev' : '') + '" id="card"><div class="chd"><span><b>' + ROMAN(c.n) + '</b>' + esc(TX[c.n].t) + '</span><span>' + (rev ? 'Πάτα όποιον χρόνο έχασες' : 'Αρχικοί χρόνοι;') + '</span></div><div class="cbody">';
   if (!rev){
@@ -614,7 +665,7 @@ function answer(missed){
 function roundEnd(){
   const first = new Map(); Q.forEach((c, i) => { if (!c.again && !first.has(c.m)) first.set(c.m, round[i]); });
   const tot = first.size, ok = [...first.values()].filter(v => !v).length, missV = [...first.entries()].filter(([, v]) => v).map(([m]) => m);
-  let h = '<div class="view"><div class="vh"><button class="back" id="bk">Κείμενα</button><div class="ttl"><b>Κάρτες αρχικών</b> · ' + esc(deckName) + '</div></div>' +
+  let h = '<div class="view"><div class="vh"><button class="back" id="bk">' + BACK + '</button><div class="ttl"><b>Κάρτες αρχικών</b> · ' + esc(deckName) + '</div></div>' +
     railHTML(true) +
     '<div class="done"><div class="sc">' + ok + '<small>/' + tot + '</small></div><p>' + (ok === tot ? 'Όλα σωστά με την πρώτη. Καθαρός γύρος.' : 'Με την πρώτη ήξερες ' + ok + '. ' + (tot - ok === 1 ? 'Το 1 που έχασες είναι' : 'Τα ' + (tot - ok) + ' που έχασες είναι') + ' πια στα δύσκολα.') + '</p>' +
     '<div class="acts">' + (missV.length ? '<button class="btn p" id="again">Ξανά ' + (missV.length === 1 ? 'μόνο το 1' : 'μόνο τα ' + missV.length) + '</button>' : '') + '<button class="btn s" id="sheet">Τώρα το φύλλο γραμματικής</button><button class="btn s" id="bk2">Πίσω στα κείμενα</button></div>';
@@ -649,7 +700,7 @@ function renderSheet(){
   const it = items();
   const groups = SH.ns.map(n => ({n, q:it.filter(x => x.n === n)})).filter(g => g.q.length);
   let k = 0;
-  let h = '<div class="view"><div class="vh"><button class="back" id="bk">Κείμενα</button><div class="ttl"><b>Φύλλο γραμματικής</b> · ' + selName(SH.ns).replace(/, /g, ' · ') + (SH.onlyWrong ? ' · μόνο τα λάθη' : '') + '</div></div>';
+  let h = '<div class="view"><div class="vh"><button class="back" id="bk">' + BACK + '</button><div class="ttl"><b>Φύλλο γραμματικής</b> · ' + selName(SH.ns).replace(/, /g, ' · ') + (SH.onlyWrong ? ' · μόνο τα λάθη' : '') + '</div></div>';
   h += '<div class="sheet"><div class="paper"><div class="ph"><h3>Να γράψετε τους τύπους που ζητούνται</h3><p>' + it.length + ' ασκήσεις, κάθε λέξη όπως είναι στο κείμενο. Τα μακρά δεν μετράνε. <kbd style="font-family:var(--mono);font-size:11px;border:1px solid var(--line2);border-radius:5px;padding:1px 5px">↵</kbd> πάει στην επόμενη.</p></div>';
   if (!it.length) h += '<div class="tsec"><p class="empty">Κανένα λάθος στο τελευταίο φύλλο αυτών των κειμένων. Άνοιξε ολόκληρο το φύλλο για επανάληψη.</p></div>';
   for (const g of groups){

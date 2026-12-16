@@ -77,6 +77,39 @@ function serLesson(o) {
     : J(o[k]))).join(',\n') + '\n}';
 }
 
+/* ΑΡΧΙΚΟΙ ΧΡΟΝΟΙ μέσα στη σελίδα (16/12/26, δική του εντολή): με "arx": 1 στο JSON το
+   κείμενο παίρνει καρτέλα που δείχνει τη latinika-archikoi.html ΚΛΕΙΔΩΜΕΝΗ στο κείμενο
+   (?t=NN) — η ίδια σελίδα, η ίδια πρόοδος (latarx:v2), καμία δεύτερη αντιγραφή.
+   Χωρίς "arx" οι δύο θέσεις μένουν ΚΕΝΕΣ → η σελίδα βγαίνει ίδια byte-byte. */
+const ARX_TAB = '\n    <button class="tab" role="tab" data-tab="arxikoi" aria-selected="false">Αρχικοί χρόνοι</button>';
+const ARX_PANEL = `
+
+  <!-- ══ ΑΡΧΙΚΟΙ ΧΡΟΝΟΙ = latinika-archikoi.html?t=NN ═══════════════ -->
+  <section class="panel" id="p-arxikoi" role="tabpanel">
+    <iframe id="arxF" title="Αρχικοί χρόνοι του κειμένου" data-src="latinika-archikoi.html?t=NN" style="display:block;width:100%;height:640px;border:0;background:transparent" loading="lazy"></iframe>
+    <p class="sub" id="arxErr" hidden>Δεν φόρτωσαν οι Αρχικοί χρόνοι. <a href="latinika-archikoi.html">Άνοιξέ τους χωριστά</a>.</p>
+  </section>
+  <script>
+  /* φορτώνει ΜΟΝΟ όταν ανοίξει η καρτέλα· το ύψος ακολουθεί τη σελίδα μέσα (ίδιο origin) */
+  (function(){
+    var f = document.getElementById('arxF'), p = document.getElementById('p-arxikoi');
+    function fit(){ try { var d = f.contentDocument; if (d && d.body) f.style.height = Math.max(420, d.documentElement.scrollHeight) + 'px'; } catch(e){} }
+    function go(){
+      if (f.src) return;
+      f.addEventListener('load', function(){
+        try { new ResizeObserver(fit).observe(f.contentDocument.body); } catch(e){ document.getElementById('arxErr').hidden = false; }
+        fit();
+      });
+      f.src = f.dataset.src;
+    }
+    new MutationObserver(function(){ if (p.classList.contains('on')) go(); }).observe(p, {attributes:true, attributeFilter:['class']});
+    if (p.classList.contains('on')) go();
+    /* #arxikoi στο URL: η μηχανή της σελίδας ξέρει μόνο τις 4 καρτέλες → την ανοίγουμε εδώ */
+    var want = location.hash === '#arxikoi';   /* κρατιέται ΤΩΡΑ: η setTab ξαναγράφει το hash */
+    document.addEventListener('DOMContentLoaded', function(){ if (want && typeof setTab === 'function') setTab('arxikoi', true); });
+  })();
+  </script>`;
+
 function build(p, template) {
   template = template || fs.readFileSync(TEMPLATE, 'utf8');
   const R = L.roman(p.nn), lens = L.LENS[p.face.lens];
@@ -93,7 +126,8 @@ function build(p, template) {
     FOOT: p.foot.join('<br>\n    '),
     S: serS(p.S), M: serM(p.M), CL: serCL(p.CL), NOTE_T: serNT(p.NOTE_T),
     LESSON: serLesson(p.lesson || {}), ATTN: J(p.attn || ''),
-    CARDS_AKL: J(p.cardsAkl || [])
+    CARDS_AKL: J(p.cardsAkl || []),
+    ARX_TAB: p.arx ? ARX_TAB : '', ARX_PANEL: p.arx ? ARX_PANEL.replace(/NN/g, String(p.nn)) : ''
   };
   Object.keys(V).forEach(k => { if (/\{\{[A-Z0-9_]+\}\}/.test(V[k])) throw new Error('το πεδίο ' + k + ' περιέχει {{…}}'); });
   const html = template.replace(/\{\{([A-Z0-9_]+)\}\}/g, (m, k) => {

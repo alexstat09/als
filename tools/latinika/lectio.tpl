@@ -538,7 +538,7 @@ body.skin-graf .foot{font-size:14px}
     <button class="tab" role="tab" data-tab="keimeno" aria-selected="true">Κείμενο</button>
     <button class="tab" role="tab" data-tab="grammatiki" aria-selected="false">Γραμματική<span class="c" id="tcG"></span></button>
     <button class="tab" role="tab" data-tab="simeioseis" aria-selected="false">Σημειώσεις<span class="c" id="tcN"></span></button>
-    <button class="tab" role="tab" data-tab="kartes" aria-selected="false">Κάρτες<span class="c" id="tcK"></span></button>
+    <button class="tab" role="tab" data-tab="kartes" aria-selected="false">Κάρτες<span class="c" id="tcK"></span></button>{{ARX_TAB}}
   </nav>
 
   <!-- ══ ΚΕΙΜΕΝΟ ══════════════════════════════════════════════ -->
@@ -565,7 +565,7 @@ body.skin-graf .foot{font-size:14px}
   <section class="panel" id="p-kartes" role="tabpanel">
     <div class="deck" id="deck" role="group" aria-label="Κατηγορία"></div>
     <div class="stage" id="stage"></div>
-  </section>
+  </section>{{ARX_PANEL}}
 
   <!-- ══ ΓΡΑΜΜΑΤΙΚΗ ═══════════════════════════════════════════ -->
   <section class="panel" id="p-grammatiki" role="tabpanel">

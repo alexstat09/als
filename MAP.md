@@ -1198,7 +1198,8 @@ XIX, «Η συνωμοσία του Κατιλίνα», 3 σκηνές / **10 ε
 XXX–L με τόνους στο `TITLE` του builder, φρουρός ↔ ΚΕΦΑΛΑΙΑ του βιβλίου). Γράφει ΚΑΙ την κάρτα της latinika.html (μετρημένα νούμερα).
 ΣΥΓΧΡΟΝΙΣΜΟΣ: `latarx:v2`, appKey `latinika-archikoi` (δικό του row), `_ts` ανά ρήμα/κείμενο από `study-stamp.js`, BUNDLES στο backup.html.
 Επιλογή κειμένων = `latarx_ui_v2` (μόνο συσκευή). Τα παλιά `latarx_cards_v1`/`latarx_hard_v1` διαβάζονται ΜΙΑ φορά (`latarx_mig_v2`).
-Παλιά σελίδα (πίνακες + κάρτες ✗↻✓): `archive/latinika-archikoi.html` + `archive/archikoi.tpl`. Φρουρός: `tests/latinika-archikoi.test.js`
+Παλιά σελίδα (πίνακες + κάρτες ✗↻✓): `archive/latinika-archikoi.html` + `archive/archikoi.tpl`.
+⭐ ΕΝΘΕΣΗ (als-v823, 16/12/26): `latinika-archikoi.html?t=NN` = η ίδια σελίδα κλειδωμένη σε ΕΝΑ κείμενο (χωρίς επιλογή κειμένων, `saveUI` σιωπά). Τη δείχνει η καρτέλα «Αρχικοί χρόνοι» των πακέτων με `"arx": 1` (σήμερα ΜΟΝΟ XX) σε iframe — `build.js` ARX_TAB/ARX_PANEL. Πριν: `archive/*.pre-embed.*`, `archive/*.pre-arx.*`. Φρουρός: `tests/latinika-archikoi.test.js`
 (build === αρχείο + τρέχει σε vm με το αληθινό study-stamp.js).
 
 ⭐⭐ **ΣΥΝΤΑΞΕ ΜΟΝΟΣ ΣΟΥ v2 — `latinika-syntaxi-v2.html`, als-v787 (28/11/26) — ΜΟΝΟ ΤΟ XXIX.**
