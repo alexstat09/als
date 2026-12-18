@@ -111,7 +111,7 @@ button (als-v438). The page sizes itself to the bar via `--tbh` / `setTbh()`.
 
 **Study** — `latinika.html` (Λατινικά, **als-v587 — ΤΟ ΕΞΩΦΥΛΛΟ · + `latinika-eisagogi.html` /
 `latinika-lectio16.html` / `latinika-lectio17.html` / `latinika-lectio18.html` /
-`latinika-lectio19.html` / `latinika-lectio20.html` / `latinika-lectio21.html` / `latinika-lectio22.html` / `latinika-lectio23.html` / `latinika-lectio24.html` / `latinika-lectio25.html` / `latinika-lectio26.html` / `latinika-lectio27.html` / `latinika-lectio28.html` / `latinika-lectio29.html` / `latinika-lectio30.html` / `latinika-lectio31.html` / `latinika-lectio32.html` / `latinika-lectio33.html` / `latinika-lectio34.html`**), `tonos.html` (Τονισμός,
+`latinika-lectio19.html` / `latinika-lectio20.html` / `latinika-lectio21.html` / `latinika-lectio22.html` / `latinika-lectio23.html` / `latinika-lectio24.html` / `latinika-lectio25.html` / `latinika-lectio26.html` / `latinika-lectio27.html` / `latinika-lectio28.html` / `latinika-lectio29.html` / `latinika-lectio30.html` / `latinika-lectio31.html` / `latinika-lectio32.html` / `latinika-lectio33.html` / `latinika-lectio34.html` / `latinika-lectio35.html`**), `tonos.html` (Τονισμός,
 als-v450), `istoria.html` (Ιστορία, als-v451, **+ `istoria-voithima.html`
 (als-v542) + `istoria-themata.html` (als-v573) + `istoria-grapto.html`
 (als-v575) + `istoria-sarosi.html` (als-v576)**), `arxaia.html` (Αρχαία, **ΓΝΩΣΤΟ = ΤΟ ΕΞΩΦΥΛΛΟ, als-v588**,
@@ -1271,6 +1271,15 @@ quod susceptum/deportātum est/erat · patre imperatōre → dum … est · cum 
 `lectio20_known_v1` + s1…s12 ίδια → η πρόοδός του μένει. Τέσσερα «Να ρωτήσεις»: Exclūsus χρονική/αιτιολογική · exterritus est/erat ·
 extractum παθητικά/ενεργητικά · Hermaeum κατηγορούμενο/παράθεση (+ esset/sit στο moritūrum). ΤΥΠΟΓΡΑΦΙΚΟ: ΔΕΝ ΒΡΕΘΗΚΕ.
 Test: το XX βγήκε από PACKS/NS/checkRow (μπαίνει μόνο του)· Αρχικοί 756 → 758 τύποι.
+
+⭐⭐ **als-v824 (18/12/26) — `latinika-lectio35.html` (Ο φιλόσοφος μπροστά στα δεινά της εξορίας) + ΦΑΚΟΣ «Αιτιολογικές».**
+`tools/latinika/lectio35.json` (+ `lectio35.s4e.json`, study4exams course **178**): 3 σκηνές / 8 ενότητες / 15 προτάσεις /
+10 κάρτες / 5 παγίδες, 75 λήμματα, μάθημα = `seq` «οι αιτιολογικές» (quod/quia/quoniam + οριστ. · quod + υποτ. · cum + υποτ.).
+Μετάφραση = «Translatio» της φωτογραφίας (Πυθαγόρας σελ. 113). Σημειώσεις του: σύνταξη λέξη-λέξη · aere collato (postquam … / cum …) ·
+fundens · Regulo absente · nullā re eis relictā a patre · ipse «αναφέρεται στο populum». Δύο «Να ρωτήσεις»: «(αμ. αυτοπ.)» στο suum
+(ο κανόνας λέει πλάγια) · «Εξαίρεση κανόνα» δίπλα στο Unum. ΤΥΠΟΓΡΑΦΙΚΑ ebook (`fixes`): «ad sentum» → senatum · ελληνικό «Ο» → O.
+⭐ Αλλαγή προτύπου/lib: νέος φακός `ait` = σημάδι «(αιτιολ. · …)» στο `f` του ΣΥΝΔΕΣΜΟΥ (όλα τα πακέτα ξαναχτίστηκαν, diff = μόνο
+γραμμές φακού). Archikoi 758 → 760 τύποι, 338 → 339 ρήματα (placet απρόσωπο, 2 περιφραστικοί χωριστά· τα 2 tests).
 
 ⭐⭐ **als-v821 (14/12/26) — `latinika-lectio34.html` (Ο Σκιπίωνας ο Αφρικανός και οι λήσταρχοι) + ΦΑΚΟΣ «Σουπίνα».**
 `tools/latinika/lectio34.json` (+ `lectio34.s4e.json`, study4exams course **176**): 3 σκηνές / 7 ενότητες / 15 προτάσεις /
