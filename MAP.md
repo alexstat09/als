@@ -10,7 +10,7 @@ Everything in the root is live. Anything retired is in `archive/`.
 
 ---
 
-## The 35 live pages
+## The 36 live pages
 
 **Home & shell**
 | Page | What it is |
@@ -69,6 +69,18 @@ account, so `topbar.js` now renders the shared top bar on it — and with it the
 same Back button every other page has. It keeps its own 5-tab `.rn-tabs` nav,
 which is Chrissie's whole navigation, so it is the one page that gets no All
 button (als-v438). The page sizes itself to the bar via `--tbh` / `setTbh()`.
+
+**Her day** — `mera.html` — «Η μέρα μου», Chrissie's planner (als-v825). Its own
+icon (`mera.webmanifest`, `mera-icon-*.png`, `mera-apple-touch.png`), Greek,
+Pearl glass — the ΕΞΩΦΥΛΛΟ/Midnight rules do NOT apply. Sets `window.ALS_BARE`
+so `topbar.js` gives only the login gate + SW + sync watchdog, no chrome.
+Syncs ONE key, `mera:v1` (appKey `mera`) = `{_ts, v, s:"<state JSON>"}` —
+whole-state last-write-wins, a string so sync.js never stamps tombstones; a seed
+is `_ts:0` and a fresh phone asks the cloud before the setup can open. Cycle +
+weights stay on the phone (`mera:private`, never synced). Reads `run:*` with
+`readOnly:true` (never writes them — run.html stays their writer) and her
+`sleep:inbox` row. `?demo=1` = the sample, own keys. Source of the design:
+`design-mockups/glass-planner/` (PLAN.md). Test `tests/mera-page.test.js`.
 
 ⭐ **`istoria-themata.html` ΕΙΝΑΙ Η ΤΡΙΤΗ ΓΩΝΙΑ ΤΗΣ ΙΣΤΟΡΙΑΣ (als-v573).**
 Η `istoria.html` ΕΞΕΤΑΖΕΙ, το βοήθημα ΕΞΗΓΕΙ, και το ράνταρ απαντάει στο

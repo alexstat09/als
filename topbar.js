@@ -10,6 +10,14 @@
 (function () {
   'use strict';
 
+  /* ⭐ BARE MODE — a page that is its own app (mera.html, «Η μέρα μου») sets
+     window.ALS_BARE = true BEFORE this script runs. It then gets ONLY what keeps
+     data safe: the login gate, the service worker, the vault nudge, the sync
+     watchdog, the dialogs and the error toast. No bar, no ambient background, no
+     launcher, no Nova, no onboarding, no link interception, no extra engines —
+     the page has its own design and its own navigation. */
+  var BARE = !!window.ALS_BARE;
+
   /* ⭐ als-v622 — ARRIVED BY A VIEW TRANSITION? Mark it FOR THE LIFE OF THE PAGE.
      The browser's crossfade IS the entrance, so body's own entrance (_tbIn /
      _tbBackIn, injected below) must not run. ⚠️ Not with :active-view-transition:
@@ -35,6 +43,7 @@
   // One injection here → every page that includes topbar.js gets motion.
   // The engine is self-sufficient (no GSAP needed for its core primitives).
   (function loadAuroraMotion(){ try {
+    if (BARE) return;
     if (window.AuroraMotion || document.querySelector('script[data-aurora-motion]')) return;
     var s = document.createElement('script'); s.src = 'aurora-motion.js'; s.defer = true;
     s.setAttribute('data-aurora-motion', '');
@@ -62,10 +71,11 @@
       (document.head || document.documentElement).appendChild(s);
     } catch (e) {}
   }
-  loadLauncher(false);
+  if (!BARE) loadLauncher(false);
 
   // ── Living Aurora: the data-reactive ambient background, on every page.
   (function loadAuroraBg(){ try {
+    if (BARE) return;
     if (window.AuroraBG || document.querySelector('script[data-aurora-bg]')) return;
     var s = document.createElement('script'); s.src = 'aurora-bg.js'; s.defer = true;
     s.setAttribute('data-aurora-bg', '');
@@ -74,6 +84,7 @@
 
   // ── Nova Life: reactive orb states (think / listen / happy) API.
   (function loadNovaLife(){ try {
+    if (BARE) return;
     if (window.Nova || document.querySelector('script[data-nova-life]')) return;
     var s = document.createElement('script'); s.src = 'nova-life.js'; s.defer = true;
     s.setAttribute('data-nova-life', '');
@@ -82,6 +93,7 @@
 
   // ── Insight Engine: available app-wide so Nova can cite cross-domain patterns.
   (function loadInsights(){ try {
+    if (BARE) return;
     if (window.ALSInsights || document.querySelector('script[src*="insights-engine"]')) return;
     var s = document.createElement('script'); s.src = 'insights-engine.js'; s.defer = true;
     (document.head || document.documentElement).appendChild(s);
@@ -89,6 +101,7 @@
 
   // ── Forecast Engine: trajectory/projection, app-wide for Nova.
   (function loadForecast(){ try {
+    if (BARE) return;
     if (window.ALSForecast || document.querySelector('script[src*="forecast-engine"]')) return;
     var s = document.createElement('script'); s.src = 'forecast-engine.js'; s.defer = true;
     (document.head || document.documentElement).appendChild(s);
@@ -111,6 +124,7 @@
   // ── Who is using this app (ALSProfile) — the greeting, the units, the pages.
   // Loaded everywhere, like the dialogs, so no page has to remember to ask.
   (function loadProfile(){ try {
+    if (BARE) return;
     if (window.ALSProfile || document.querySelector('script[src*="als-profile"]')) return;
     var s = document.createElement('script'); s.src = 'als-profile.js'; s.defer = true;
     (document.head || document.documentElement).appendChild(s);
@@ -120,6 +134,7 @@
   // Self-arms only when the profile has no name (and only after it has hydrated
   // from the cloud, so a returning user on a new device isn't asked twice).
   (function loadOnboard(){ try {
+    if (BARE) return;
     if (window.ALSOnboard || document.querySelector('script[src*="als-onboard"]')) return;
     var s = document.createElement('script'); s.src = 'als-onboard.js'; s.defer = true;
     (document.head || document.documentElement).appendChild(s);
@@ -1125,7 +1140,7 @@ html.tb-back-in body { animation: _tbBackIn 0.62s cubic-bezier(0.25,0.1,0.25,1);
      (χωρίς topbar, χωρίς aurora/kentro-exit — μερικές κλειδωμένες με sha)
      δεν δηλώνουν, και εκεί άμεση πλοήγηση = απότομο κόψιμο → κρατούν το fade. */
   const VT = ('onpagereveal' in window);
-  const NO_VT = /^(arxaia-(politika-eisagogi|ithika-eisagogi|politeia-dikaiosyni|politeia-eisagogi|aristotelis-periodoi|aristotelis|lexilogio|grammatiki|platon|protagoras-eisagogi|sokratis|sokratis-ideas|metafrasi-demo|typo-demo|gk\d+)|latinika-(eisagogi|lectio\d+|syntaxi|archikoi)|istoria-(themata|grapto|sarosi|video-demo|dania-demo)|movies-demo|study|trends|bills|health)\.html/;
+  const NO_VT = /^(arxaia-(politika-eisagogi|ithika-eisagogi|politeia-dikaiosyni|politeia-eisagogi|aristotelis-periodoi|aristotelis|lexilogio|grammatiki|platon|protagoras-eisagogi|sokratis|sokratis-ideas|metafrasi-demo|typo-demo|gk\d+)|latinika-(eisagogi|lectio\d+|syntaxi|archikoi)|istoria-(themata|grapto|sarosi|video-demo|dania-demo)|movies-demo|study|trends|bills|health|mera)\.html/;
   function vtTo(href) {
     if (!VT) return false;
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
@@ -1258,6 +1273,7 @@ html.tb-back-in body { animation: _tbBackIn 0.62s cubic-bezier(0.25,0.1,0.25,1);
     registerServiceWorker();
     nudgeVault();
     loadSyncStatus();
+    if (BARE) return;
     injectStyleAndHTML();
     const btn = document.getElementById('topbarWaterAdd');
     if (btn) btn.addEventListener('click', (e) => { e.preventDefault(); addWater(); });
