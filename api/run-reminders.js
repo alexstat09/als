@@ -21,6 +21,8 @@ var garmin = require('./_garmin');
 // The Εργασίες page (ergasies.html) asks for a ROLE, never a model — _model.js
 // picks the strongest one still alive behind the free 'text' chain.
 var model = require('./_model');
+// «Η μέρα μου» (Chrissie): her phone reminders. The page plans, _mera.js only sends.
+var mera = require('./_mera');
 
 function pad(n) { return n < 10 ? '0' + n : '' + n; }
 
@@ -1025,6 +1027,13 @@ module.exports = async function (req, res) {
     res.status(200).json({ garmin: dg }); return;
   }
 
+  // ?mera=diag — read-only: what the server sees of her plan (ids + windows, no texts).
+  if (req.query && req.query.mera === 'diag') {
+    var mdg; try { mdg = await mera.diag({ supa: supa }); } catch (e) { mdg = { error: String((e && e.message) || e) }; }
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(200).json({ mera: mdg }); return;
+  }
+
   // ?icu=diag — read-only. Must return BEFORE icuCheck(), which writes.
   if (req.query && req.query.icu === 'diag') {
     var idg; try { idg = await icuDiag(); } catch (e) { idg = { error: String((e && e.message) || e) }; }
@@ -1042,6 +1051,23 @@ module.exports = async function (req, res) {
   var wellResult = null;
   try { wellResult = await publishSleepInbox(); } catch (e) { wellResult = { error: String((e && e.message) || e) }; }
   if (icuOnly) { res.status(200).json({ icu: icuResult, wellness: wellResult }); return; }
+
+  // ── «Η μέρα μου» — Chrissie's reminders, Φάση 3 ─────────────────
+  // Its OWN try, BEFORE Alex's block below: his block early-returns ("reminders
+  // off", "no subscriptions", "nothing due") and hers must not depend on any of
+  // that. It reads and writes only rows of RUNNER_ID's (see _mera.js), so his
+  // push:* rows, his reminders and the Vault above are untouched.
+  var meraResult = null;
+  if (process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) {
+    try {
+      webpush.setVapidDetails(
+        (process.env.VAPID_SUBJECT || 'mailto:nobody@example.com').trim(),
+        (process.env.VAPID_PUBLIC_KEY || '').trim(), (process.env.VAPID_PRIVATE_KEY || '').trim()
+      );
+      meraResult = await mera.tick({ supa: supa, webpush: webpush });
+    } catch (e) { meraResult = { error: String((e && e.message) || e) }; }
+    if (meraResult && (meraResult.error || (meraResult.fired && meraResult.fired.length))) console.log('[mera]', JSON.stringify(meraResult));
+  }
 
   try {
     if (!process.env.VAPID_PUBLIC_KEY || !process.env.VAPID_PRIVATE_KEY) { res.status(200).json({ skipped: 'VAPID not configured', backup: backupResult }); return; }

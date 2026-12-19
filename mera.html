@@ -15,6 +15,7 @@
 <!-- Her own app inside MÉTRON: topbar.js gives the login gate, the service worker and the
      sync watchdog, and NOTHING visual (no bar, no ambient background, no launcher, no Nova). -->
 <script>window.ALS_BARE=true;</script>
+<script src="push.js"></script>
 <script src="topbar.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -743,8 +744,20 @@ const STRINGS = {
     wind:h=>`Σε λίγο ύπνος (${h}). Χαμηλά φώτα, κινητό μακριά.`,
     close:'Κλείσε τη μέρα σου, ένα λεπτό μόνο'
   },
-  remsL:'Υπενθυμίσεις', remsS:'Μικρές κάρτες μέσα στη μέρα, όταν ανοίγεις την εφαρμογή.',
-  remNames:{water:'Νερό, κάθε 2 ώρες',am:'Πρωινά συμπληρώματα',run:'Πριν το τρέξιμο',pm:'Μαγνήσιο το βράδυ',wind:'Χαλάρωση πριν τον ύπνο',close:'Κλείσιμο μέρας'},
+  push:{
+    askK:'Υπενθυμίσεις στο κινητό',
+    askP:'Να σου θυμίζω και με την εφαρμογή κλειστή; Τον καφέ, τα χάπια, 45′ πριν το τρέξιμο και μία ώρα πριν τα ραντεβού σου. Μέχρι 6 τη μέρα, ποτέ μετά την ώρα του ύπνου.',
+    yes:'Ναι, θύμιζέ μου', later:'Όχι τώρα', on:'Ενεργές', test:'Δοκιμή', retry:'Ενεργοποίηση',
+    okT:'Έτοιμο. Θα σου θυμίζω στο κινητό.', sentTest:'Στάλθηκε μια δοκιμή. Θα φανεί σε λίγα δευτερόλεπτα.', testBody:'Έτσι θα σου θυμίζω ☕',
+    iosFirst:'Πρώτα πρόσθεσέ με στην αρχική οθόνη: Safari → Κοινοποίηση → «Προσθήκη στην οθόνη Αφετηρίας». Μετά άνοιξέ με από το εικονίδιο.',
+    denied:'Τις έκλεισες στο κινητό. Ρυθμίσεις → Ειδοποιήσεις → Η μέρα μου → Να επιτρέπονται.',
+    fail:'Δεν έγινε. Δοκίμασε ξανά σε λίγο.', offline:'Χρειάζεται σύνδεση στον λογαριασμό σου και στο διαδίκτυο. Δοκίμασε ξανά σε λίγο.',
+    notSaved:'Το κινητό είπε ναι, αλλά δεν αποθηκεύτηκε στον λογαριασμό σου. Πάτα ξανά «Ενεργοποίηση».',
+    hi:n=>`Καλημέρα, ${n} ☕`, today:'Σήμερα', party:'Γιορτάζει σήμερα', bdayT:'Γενέθλια σήμερα', mine:'Χρόνια σου πολλά, σήμερα γιορτάζεις!',
+    appt:(t,h)=>`${t} στις ${h}`, eve:(n,h)=>`${n}, και χαλάρωση: ύπνος στις ${h}`
+  },
+  remsL:'Υπενθυμίσεις', remsS:'Μικρές κάρτες μέσα στη μέρα, και ειδοποιήσεις στο κινητό αν τις ανοίξεις.',
+  remNames:{coffee:'Ο πρωινός καφές',water:'Νερό, αν είσαι πίσω',am:'Πρωινά συμπληρώματα',run:'Πριν το τρέξιμο',appt:'Πριν τα ραντεβού',pm:'Μαγνήσιο το βράδυ',wind:'Χαλάρωση πριν τον ύπνο',close:'Κλείσιμο μέρας'},
   notifL:'Ειδοποιήσεις στο κινητό', notifS:'Στο iPhone δουλεύουν μόνο αφού την προσθέσεις στην αρχική οθόνη (Κοινοποίηση → Προσθήκη στην οθόνη Αφετηρίας).', notifBtn:'Ενεργοποίηση', notifOn:'Ενεργές', notifNo:'Δεν υποστηρίζονται εδώ',
   runK:'Το τρέξιμό σου', runDemo:'Δείγμα · μόλις μπει στο MÉTRON, εδώ έρχονται τα αληθινά σου από το Garmin', runLive:'Από το Garmin σου',
   paceK:'Μέσο pace, 4 εβδομάδες', paceGoal:'Στόχος', paceLeft:s=>s<=0?'Τον έφτασες!':`${s}″ ακόμα ανά χλμ`,
@@ -989,6 +1002,67 @@ function quoteIdx(){
   return pool[(dayNo()*7+(d.qOff||0))%pool.length];
 }
 
+/* ════════════ push plan (Φάση 3) ════════════
+   Her phone's reminders are worked out HERE, where her day lives, for today and the next 6 days, and
+   travel inside mera:v1 as st.push. api/_mera.js (the hourly server) decides nothing: it reads st.push
+   and sends what is due. One brain, so the card on the screen and the ping on the lock screen agree.
+   Item {id, at, from, until, body}: the server fires it on the first hourly tick inside [from, until).
+   Rules (PLAN.md Φάση 3): at most 6 a day · nothing after bed, nothing before she wakes (an early
+   appointment's lead is the one exception) · nothing for what is already done. Recomputed on every
+   save(), so a tick of hers removes its reminder within a second. Never the cycle, never a weight. */
+const PUSH_DAYS=7, PUSH_MAX=6, TOP_SKIP=['wake','coffee','bed','vit','mg','brk','lunch'];
+function topThree(tasks){ return tasks.filter(t=>!t.done&&!t.tomorrow&&!TOP_SKIP.includes(t.id)).sort((a,b)=>(a.prio-b.prio)||((a.time??9999)-(b.time??9999))).slice(0,3).sort((a,b)=>(a.time??9999)-(b.time??9999)); }
+function quoteFor(k){ return (dayNo(fromKey(k))*7)%QUOTES.length; }
+function pushDay(k){
+  const isT=k===st.day.date, R=st.rems||{}, on=x=>R[x]!==false;
+  const W=st.wake, B=st.bed, C=st.coffeeAt??(W+10);
+  const d=isT?st.day:{supps:{},water:0,closed:false,coffeeDone:false,tasks:seedTasks(k).map(t=>({...t,done:false}))};
+  const out=[];
+  const add=(id,pri,at,body,from,until)=>{
+    until=Math.min(B+1,1440,Math.round(until??at+45)); from=Math.max(0,Math.round(from??Math.max(W,at-30)));
+    if(until-from<60) from=Math.max(0,until-60);                 /* one hourly tick must always land inside */
+    if(until-from>=60) out.push({id,pri,at:Math.round(at),from,until,body});
+  };
+  if(on('coffee')&&!d.coffeeDone){
+    const q=QUOTES[isT?quoteIdx():quoteFor(k)], md=k.slice(5), top=topThree(d.tasks);
+    const party=st.people.filter(p=>namedayOf(p.name)===md).map(p=>p.name), bd=st.people.filter(p=>p.bday===md).map(p=>p.name);
+    /* one line each: her titles carry their own commas («Κλείσιμο μέρας, κινητό μακριά») and the
+       quotes their own «» — a joined list would misread both (σταθ. 41) */
+    const L=[S.push.hi(st.name), q.t, ...top.map(t=>(t.time==null?'· ':hm(t.time)+' ')+t.title)];
+    if(st.myNameday===md) L.push('🎉 '+S.push.mine);
+    if(party.length) L.push('🎉 '+S.push.party+': '+party.join(', '));
+    if(bd.length) L.push('🎂 '+S.push.bdayT+': '+bd.join(', '));
+    add('coffee',1,C,L.join('\n'));
+  }
+  const left=w=>supps(w).filter(s=>d.supps[s.id]==null).map(s=>s.name).join(' και ');
+  if(on('am')&&left('am')) add('am',2,C+60,'💊 '+S.rem.am(left('am')));
+  const vmid=d.tasks.find(t=>t.id==='vitmid');
+  if(on('am')&&vmid&&vmid.time!=null&&left('mid')) add('mid',3,vmid.time,'💊 '+S.rem.mid(left('mid')));
+  const run=d.tasks.find(t=>t.link==='run'&&!t.done&&!t.tomorrow&&t.time!=null);
+  if(on('run')&&run) add('run',1,run.time-45,'🏃 '+S.rem.run(run.title,hm(run.time)),run.time-75,run.time-10);
+  if(on('appt')){
+    const wd=wdIdx(fromKey(k)), seedIds=new Set(seedTasks(k).map(t=>t.id));
+    const ev=st.events.filter(e=>e.time!=null&&(e.repeat?(e.days||[]).includes(wd):e.date===k));
+    const own=isT?d.tasks.filter(t=>!seedIds.has(t.id)&&!t.done&&!t.tomorrow&&t.time!=null&&t.link!=='run'):[];
+    for(const e of [...ev,...own]) add('ap:'+e.id,1,e.time-60,'📅 '+S.push.appt(e.title,hm(e.time)),e.time-90,e.time-5);
+  }
+  const pmL=on('pm')?left('pm'):'';
+  if(pmL) add('eve',2,B-30,'🌙 '+S.push.eve(pmL,hm(B)));
+  else if(on('wind')&&!d.closed) add('eve',2,B-30,'🌙 '+S.rem.wind(hm(B)));
+  if(on('water')){
+    const span=Math.max(60,B-120-W);
+    for(const T of [720,1020]){ if(T<W+90||T>=B-120) continue;
+      if(d.water<(T-W)/span*st.waterGoal-1) add('w'+T,4,T,'💧 '+S.rem.water(fmtN(d.water),st.waterGoal),T-30,T+40); }
+  }
+  out.sort((a,b)=>(a.pri-b.pri)||(a.at-b.at));
+  return out.slice(0,PUSH_MAX).sort((a,b)=>a.at-b.at).map(({pri,...x})=>x);
+}
+function pushPlan(){
+  let tz='Europe/Athens'; try{ tz=Intl.DateTimeFormat().resolvedOptions().timeZone||tz; }catch(e){}
+  const days={}, base=fromKey(st.day.date);
+  for(let i=0;i<PUSH_DAYS;i++){ const k=dkey(addDays(base,i)); days[k]=pushDay(k); }
+  return {tz, days};
+}
 /* a fresh day. Real mode: nothing is ticked, counted or invented. ?demo=1 keeps the lived-in sample. */
 function seedDay(date){
   const tasks = seedTasks(date).map(t=>({...t, done:false}));
@@ -1037,7 +1111,7 @@ function defaults(){
     people:[{id:uid(),name:'Αλέξανδρος',rel:'γιος',bday:null}],
     races:[{id:'athens26',name:'Αυθεντικός Μαραθώνιος Αθήνας',date:'2026-11-08',km:42.195}],
     cycle:{on:true,start:null,len:28}, weightOn:true, weights:[], myRuns:[],
-    rems:{water:true,am:true,run:true,pm:true,wind:true,close:true},
+    rems:{coffee:true,water:true,am:true,run:true,appt:true,pm:true,wind:true,close:true}, firstDay:dkey(now()), pushOn:null, pushAsk:null,
     goals:[
       {id:'g1', word:'Ρυθμός', year:'Pace 4:50 ανά χιλιόμετρο', month:'Ένα γρήγορο τρέξιμο κάθε εβδομάδα (tempo ή διαλειμματικό)', week:'3 τρεξίματα, το ένα γρήγορο', today:'run', pct:0, auto:'pace'},
       {id:'g2', word:'Ηρεμία', year:'Λιγότερη τοξικότητα, περισσότερη χαρά', month:'Μια ανάσα κάθε μέρα που κάτι σε βαραίνει', week:'5 βράδια με κλείσιμο μέρας', today:'breath', pct:0, auto:'calm'},
@@ -1075,6 +1149,7 @@ function migrate(o){
   }
   for(const [k,v] of Object.entries(D)) if(o[k]===undefined) o[k]=v;
   for(const k of ['shop','home','ideas']) if(!Array.isArray(o.notes[k])) o.notes[k]=[];
+  if(o.rems&&typeof o.rems==='object') for(const k of Object.keys(D.rems)) if(o.rems[k]===undefined) o.rems[k]=true;
   if(o.v<SCHEMA) o.v=SCHEMA;
   return o;
 }
@@ -1099,6 +1174,7 @@ let TS = 0, FRESH = false;
 let st;
 function save(mine=true){
   const pub={}, priv={};
+  if(!DEMO){ try{ st.push=pushPlan(); }catch(e){ console.warn('[mera] push plan', e); } }
   for(const [k,v] of Object.entries(st)) (PRIVATE.includes(k)?priv:pub)[k]=v;
   if(mine) TS = FRESH ? Math.max(TS,1) : Math.max(Date.now(), TS+1);
   try{ localStorage.setItem(PRIV_KEY, JSON.stringify(priv)); }catch(e){}
@@ -1614,7 +1690,7 @@ function renderToday(){
   const qtext=`<blockquote class="quote"><p>${esc(q.t)}</p>${q.a?`<cite>— ${esc(q.a)}</cite>`:''}</blockquote>`;
   let coffee='', quoteC='';
   if(morning){
-    const top=d.tasks.filter(t=>!t.done&&!t.tomorrow&&!['wake','coffee','bed','vit','mg','brk','lunch'].includes(t.id)).sort((a,b)=>(a.prio-b.prio)||((a.time??9999)-(b.time??9999))).slice(0,3).sort((a,b)=>(a.time??9999)-(b.time??9999));
+    const top=topThree(d.tasks);
     coffee=`<div class="glass card coffee o-coffee"><div class="ch"><span class="cup2" aria-hidden="true">☕</span><span class="tag">${S.coffeeK}</span>${qbtns}</div>${qtext}
       <div class="k3">${S.coffeeTop}</div><ol class="top3">${top.map(t=>`<li><span class="dm">${t.time==null?'··:··':hm(t.time)}</span><b>${esc(t.title)}</b></li>`).join('')}</ol>
       <div class="cfoot"><span class="faint">${d.water<1?S.coffeeFirst:''}</span><button class="btn pri" data-act="coffeeGo">Ξεκινάμε ${I.arrow}</button></div></div>`;
@@ -1740,7 +1816,9 @@ function renderToday(){
     <div class="never">${S.never} <span class="faint">· ${S.streakN(got)}</span></div>
     <button class="btn sm ${wdIdx(now())===6?'pri':''}" style="margin-top:12px" data-act="sunday">${wdIdx(now())===6?S.sundayK+' · ':''}${S.sundayOpen} ›</button></div>`;
 
-  $('#today').innerHTML = hdr + `<div class="col" id="colA">${welcome}${rem}${heavy}${close}${coffee}${talk}${next}${timeline}</div><div class="col" id="colB">${mood}${light}${runc}${quoteC}${widgets}${breath}${party}${streak}</div>`;
+  const ask=pushAskOn()?`<div class="glass card rem o-rem" role="status"><span class="coachdot" aria-hidden="true"></span><div class="rt"><span class="tag">${S.push.askK}</span><p>${S.push.askP}</p></div>
+    <span class="nb"><button class="btn sm pri" data-act="notif">${S.push.yes}</button><button class="btn sm" data-act="pushLater">${S.push.later}</button></span></div>`:'';
+  $('#today').innerHTML = hdr + `<div class="col" id="colA">${welcome}${rem}${ask}${heavy}${close}${coffee}${talk}${next}${timeline}</div><div class="col" id="colB">${mood}${light}${runc}${quoteC}${widgets}${breath}${party}${streak}</div>`;
   settleAnims($('#today'));
   bindDials();
   popId=null;
@@ -1772,7 +1850,7 @@ function remOk(k){
 }
 let notifiedK={};
 function maybeNotify(){
-  if(!('Notification' in window)||Notification.permission!=='granted') return;
+  if(!('Notification' in window)||Notification.permission!=='granted'||st.pushOn) return;
   const r=dueReminder(); if(!r) return; const key=st.day.date+r.k; if(notifiedK[key]) return; notifiedK[key]=1;
   try{ new Notification('Η μέρα μου', {body:r.text, tag:r.k}); }catch(e){}
 }
@@ -2007,7 +2085,7 @@ function renderGoals(){
 /* ── me ── */
 function renderMe(){
   const tog=(k,on,lab)=>`<button data-tog="${k}" aria-pressed="${on}">${lab}</button>`;
-  const notif=!('Notification' in window)?S.notifNo:Notification.permission==='granted'?S.notifOn:null;
+  const pk=pushKind();
   $('#me').innerHTML=`<div class="ph"><h1>${S.meTitle[0]} <span class="acc">${esc(st.name)}</span></h1></div>
    <div class="glass card">
     <div class="setrow"><span>${S.nameL}</span><input class="inp" id="nameIn" value="${esc(st.name)}" style="max-width:200px"></div>
@@ -2020,7 +2098,7 @@ function renderMe(){
    </div>
    <div class="glass card">
     <div class="setrow" style="flex-wrap:wrap"><span>${S.remsL}<small>${S.remsS}</small></span><div class="seg togs">${Object.keys(S.remNames).filter(k=>k!=='close').map(k=>tog('rem:'+k,!!st.rems[k],S.remNames[k])).join('')}</div></div>
-    <div class="setrow"><span>${S.notifL}<small>${S.notifS}</small></span>${notif?`<span class="mini ${notif===S.notifOn?'g':''}">${notif}</span>`:`<button class="btn sm pri" data-act="notif">${S.notifBtn}</button>`}</div>
+    <div class="setrow"><span>${S.notifL}<small>${pk==='ios'?S.push.iosFirst:pk==='denied'?S.push.denied:S.notifS}</small></span>${pk==='on'?`<span class="seg"><span class="mini g">${S.push.on}</span><button class="btn sm" data-act="pushTest">${S.push.test}</button></span>`:pk==='no'?`<span class="mini">${S.notifNo}</span>`:pk==='ask'?`<button class="btn sm pri" data-act="notif">${S.notifBtn}</button>`:''}</div>
     <div class="setrow"><span>${S.cycleL}<small>${S.cyclePriv}</small></span><div class="seg">${tog('cycle:0',!st.cycle.on,S.onOff[0])}${tog('cycle:1',st.cycle.on,S.onOff[1])}</div></div>
     <div class="setrow"><span>${S.weightL}<small>${S.cyclePriv}</small></span><div class="seg">${tog('weight:0',!st.weightOn,S.onOff[0])}${tog('weight:1',st.weightOn,S.onOff[1])}</div></div>
    </div>
@@ -2233,7 +2311,9 @@ document.addEventListener('click',e=>{
     case 'cycleStart': lastSnap=JSON.stringify(st); st.cycle.start=dkey(now()); save(); renderAll(); toast([S.act.cycle]); return;
     case 'breath': closeSheet(); $('#toast').classList.remove('on'); return startBreath();
     case 'sunday': return sundaySheet();
-    case 'notif': if('Notification' in window) Notification.requestPermission().then(()=>renderAll()); return;
+    case 'notif': pushEnable(); return;
+    case 'pushLater': st.pushAsk=dkey(addDays(now(),3)); save(); renderAll(); return;
+    case 'pushTest': pushTest(); return;
     case 'examples': return examplesSheet();
     case 'lightOn': st.day.light=true; save(); $('#toast').classList.remove('on'); renderAll(); return;
     case 'lightOff': st.day.light=false; save(); return renderAll();
@@ -2341,8 +2421,67 @@ function freshGate(uid){
     }).catch(()=>{ if(tries++<20) setTimeout(ask,3000); });
   })();
 }
+/* ════════════ real push (Φάση 3) ════════════
+   The subscription lives in ONE row of her own: app_state (her user_id, 'mera:push') = {subs:{endpoint:sub}}.
+   Not a sync key (sync.js never sees it); the hourly server reads it with RUNNER_ID and prunes dead ones.
+   A failed read never writes; «έτοιμο» is said only after the row is read back with this phone in it. */
+function isStandalone(){ return !!(navigator.standalone||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)); }
+function pushCan(){ return !!(window.ALSPush&&window.ALSPush.supported()); }
+function pushKind(){
+  if(DEMO) return 'no';
+  if(isIOS()&&!isStandalone()) return 'ios';
+  if(!pushCan()) return 'no';
+  if(Notification.permission==='denied') return 'denied';
+  if(Notification.permission==='granted'&&st.pushOn) return 'on';
+  return 'ask';
+}
+function pushAskOn(){
+  return pushKind()==='ask' && !st.pushOn && (st.firstDay||dkey(now()))<dkey(now()) && !(st.pushAsk&&st.pushAsk>dkey(now()));
+}
+async function pushSave(sub){
+  const me=await meUid(), c=window.__alsAuthClient;
+  if(!me||!c||!c.from) throw new Error('offline');
+  const read=()=>c.from('app_state').select('data').eq('key','mera:push').eq('user_id',me).maybeSingle();
+  const r=await read(); if(!r||r.error) throw new Error('offline');            /* unknown ≠ empty: never write over it */
+  const data=(r.data&&r.data.data&&typeof r.data.data==='object')?r.data.data:{};
+  const subs=(data.subs&&typeof data.subs==='object')?data.subs:{};
+  subs[sub.endpoint]=sub;
+  const w=await c.from('app_state').upsert({user_id:me,key:'mera:push',data:{subs,at:Date.now()},updated_at:new Date().toISOString()},{onConflict:'user_id,key'});
+  if(!w||w.error) throw new Error('notSaved');
+  const back=await read();
+  if(!back||back.error||!back.data||!back.data.data||!back.data.data.subs||!back.data.data.subs[sub.endpoint]) throw new Error('notSaved');
+  try{ localStorage.setItem('mera:pushRef',dkey(now())); }catch(e){}
+}
+function pushSub(){ try{ return JSON.parse(localStorage.getItem('als_push_sub')||'null'); }catch(e){ return null; } }
+async function pushEnable(){
+  const k=pushKind();
+  if(k==='ios'){ toast([S.push.iosFirst],{noUndo:true}); return; }
+  if(k==='no'){ toast([S.notifNo],{noUndo:true}); return; }
+  try{
+    const okP=await window.ALSPush.enable();
+    if(!okP){ const e=window.ALSPush.lastError()||''; toast([/denied/.test(e)?S.push.denied:/unsupported/.test(e)?S.push.iosFirst:S.push.fail],{noUndo:true}); renderAll(); return; }
+    const sub=pushSub(); if(!sub||!sub.endpoint) throw new Error('fail');
+    await pushSave(sub);
+    st.pushOn=dkey(now()); save(); renderAll(); toast([S.push.okT],{noUndo:true});
+  }catch(e){ const m=e&&e.message; toast([m==='offline'?S.push.offline:m==='notSaved'?S.push.notSaved:S.push.fail],{noUndo:true}); renderAll(); }
+}
+async function pushTest(){
+  const sub=pushSub(); if(!sub){ pushEnable(); return; }
+  try{
+    const r=await fetch('/api/fire-push',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subscription:sub,title:'Η μέρα μου',body:S.push.testBody,tag:'mera-test'})});
+    const j=r.ok?await r.json().catch(()=>({})):{};
+    toast([r.ok&&j.sent?S.push.sentTest:S.push.fail],{noUndo:true});
+  }catch(e){ toast([S.push.offline],{noUndo:true}); }
+}
+/* once a day, quietly: the phone may have been given a new endpoint (iOS does this) */
+function pushRefresh(){
+  if(DEMO||!st.pushOn||!pushCan()||Notification.permission!=='granted') return;
+  let ref=null; try{ ref=localStorage.getItem('mera:pushRef'); }catch(e){}
+  if(ref===dkey(now())) return;
+  window.ALSPush.enable().then(okP=>{ const sub=okP&&pushSub(); if(sub&&sub.endpoint) return pushSave(sub); }).catch(()=>{});
+}
 let cloudOn=false;
-function cloudBoot(uid){ if(cloudOn||!uid) return; cloudOn=true; startEngines(); readSleepBox(uid); freshGate(uid); }
+function cloudBoot(uid){ if(cloudOn||!uid) return; cloudOn=true; startEngines(); readSleepBox(uid); freshGate(uid); setTimeout(pushRefresh,4000); }
 if(DEMO) maybeSetup();
 else meUid().then(uid=>{
   if(uid) return cloudBoot(uid);

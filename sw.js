@@ -12,7 +12,7 @@
      it's backgrounded; the SW fires a notification when rest is up.
    ════════════════════════════════════════════════════════════════ */
 'use strict';
-var CACHE = "als-v825";
+var CACHE = "als-v826";
 var CORE = [
   './', 'index.html', 'main.html', 'gym.html', 'body.html', 'sleep.html',
   'weight.html', 'trends.html', 'health.html', 'caffeine.html', 'nutrition.html',
@@ -119,7 +119,7 @@ self.addEventListener('push', function (e) {
   e.waitUntil(self.registration.showNotification(data.title || 'Métron', {
     body: data.body || '',
     tag: data.tag || 'als', renotify: true,
-    icon: 'icon-192.png', badge: 'icon-192.png',
+    icon: data.icon || 'icon-192.png', badge: 'icon-192.png',
     vibrate: [300, 140, 300],
     /* ⭐ Ο ΠΡΟΟΡΙΣΜΟΣ ΤΑΞΙΔΕΥΕΙ ΜΕ ΤΗΝ ΕΙΔΟΠΟΙΗΣΗ. Το `notificationclick` δεν
        βλέπει το αρχικό payload — μόνο ό,τι μπήκε στο `data` εδώ. Χωρίς αυτή τη

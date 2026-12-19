@@ -81,6 +81,13 @@ weights stay on the phone (`mera:private`, never synced). Reads `run:*` with
 `readOnly:true` (never writes them — run.html stays their writer) and her
 `sleep:inbox` row. `?demo=1` = the sample, own keys. Source of the design:
 `design-mockups/glass-planner/` (PLAN.md). Test `tests/mera-page.test.js`.
+⭐ **Push to her phone (als-v826, Φάση 3):** the PAGE plans — `st.push = {tz, days}`,
+≤6 items a day with an hourly-tick window each, recomputed on every save — and
+`api/_mera.js` (helper, called from `run-reminders.js` on the hourly tick) only
+sends what is due. Rows, all on HER account (RUNNER_ID): `mera:push` (her phones,
+written by the page with a read-before and read-back), `mera:pushlog` (what went
+out today, server-written). Never Alex's `push:*`. Diag: `?mera=diag`. Test
+`tests/mera-push.test.js`.
 
 ⭐ **`istoria-themata.html` ΕΙΝΑΙ Η ΤΡΙΤΗ ΓΩΝΙΑ ΤΗΣ ΙΣΤΟΡΙΑΣ (als-v573).**
 Η `istoria.html` ΕΞΕΤΑΖΕΙ, το βοήθημα ΕΞΗΓΕΙ, και το ράνταρ απαντάει στο

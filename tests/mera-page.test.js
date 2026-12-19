@@ -42,7 +42,12 @@ ok("the writable one is appKey 'mera' with ONE key, mera:v1", /syncedKeys:\['mer
 const runE = inits.find((s) => /appKey:'run'/.test(s)) || '';
 ok('the running engine is readOnly:true, and says so first (smoke-test reads the first 300 chars)', /^\s*readOnly:true/.test(runE));
 ok('no write to a run: key anywhere in the page', !/setItem\(\s*['"`]run:|removeItem\(\s*['"`]run:/.test(MAIN));
-ok('no direct cloud write at all (upsert/insert/update)', !/\.(upsert|insert|update)\(/.test(MAIN));
+const ups = [...MAIN.matchAll(/\.(upsert|insert|update)\(/g)];
+ok('ONE direct cloud write in the page, and it is her phone row mera:push (Φάση 3)', ups.length === 1 && /\.upsert\(\{user_id:me,key:'mera:push'/.test(MAIN), ups.length);
+ok("…with on_conflict user_id,key (σταθ. 3)", /key:'mera:push'[^\n]*\{onConflict:'user_id,key'\}/.test(MAIN));
+const ps = MAIN.slice(MAIN.indexOf('async function pushSave'), MAIN.indexOf('function pushSub'));
+ok('pushSave reads BEFORE it writes, refuses on a failed read, and reads back before «έτοιμο»', ps.indexOf('await read()') < ps.indexOf('.upsert(') && /if\(!r\|\|r\.error\) throw/.test(ps) && ps.lastIndexOf('await read()') > ps.indexOf('.upsert(') && /subs\[sub\.endpoint\]\) throw/.test(ps));
+ok('push.js loads (it is in SW CORE)', /<script src="push\.js"><\/script>/.test(PAGE));
 ok('the private key is never a synced key', !/syncedKeys:[^\]]*mera:private/.test(MAIN) && /PRIV_KEY = DEMO \? 'mera:demo:private' : 'mera:private'/.test(MAIN));
 ok('?reset never wipes the real app', /QS\.has\('reset'\)&&DEMO/.test(MAIN));
 const bk = rd('backup.html');
@@ -232,6 +237,63 @@ const realState = (extra) => Object.assign({ v: 3, name: 'Χρυσούλα', the
     env.run(); await sleep(800);
     ok('demo starts no engine and reads nothing', env.cloud.reads.length === 0 && env.cloud.upserts.length === 0);
     ok('demo writes only its own key', !env.store['mera:v1'] && !!env.store['mera:demo']);
+  }
+
+  section('8 · the phone plan (Φάση 3): what the hourly server will send');
+  {
+    const M = require(path.join(ALS, 'api/_mera.js'));
+    const runRow = { 'run:plan': [{ id: 'pl1', date: TODAY, type: 'Tempo', km: 10, struct: '' }] };
+    const env = makeEnv({ mera: { 'mera:v1': wrap(realState({ rems: { water: true, am: true, run: true, pm: true, wind: true, close: true } }), 5000) }, run: runRow });
+    env.run(); await sleep(3000);
+    const plan = () => env.ev('JSON.parse(JSON.stringify(st.push))');
+    let P = plan();
+    ok('st.push exists with a timezone and 7 days from today', P && P.tz && Object.keys(P.days).length === 7 && Object.keys(P.days)[0] === TODAY);
+    ok('an old state gets the new switches ON (coffee, appointments)', env.ev('st.rems.coffee===true&&st.rems.appt===true'));
+    ok('firstDay is set (the ask waits for day 2)', env.ev('typeof st.firstDay') === 'string');
+    const W = env.ev('st.wake'), B = env.ev('st.bed');
+    let shape = true, once = true, hours = true, cap = true, msg = '';
+    for (const [k, items] of Object.entries(P.days)) {
+      if (items.length > 6) { cap = false; msg += k + ' has ' + items.length + '; '; }
+      if (new Set(items.map((i) => i.id)).size !== items.length) shape = false;
+      for (const it of items) if (!(it.until - it.from >= 60 && it.until <= B + 1 && it.body)) { shape = false; msg += k + ':' + it.id + ' ' + it.from + '-' + it.until + '; '; }
+      // drive the real server rule over 24 ticks at :00 and :07 (QStash is never exactly on time)
+      for (const off of [0, 7]) {
+        const sent = {}; let n = 0; const fired = {};
+        for (let h = 0; h < 24; h++) { const m = h * 60 + off; for (const it of M.due(P, k, m, sent, n)) { sent[it.id] = 1; n++; fired[it.id] = m; } }
+        for (const it of items) {
+          if (fired[it.id] == null) { once = false; msg += k + ':' + it.id + ' never fires (+' + off + '); '; }
+          else if (!/^ap:/.test(it.id) && (fired[it.id] < W - 10 || fired[it.id] > B)) { hours = false; msg += it.id + '@' + fired[it.id] + '; '; }
+        }
+      }
+    }
+    ok('never more than 6 a day', cap, msg);
+    ok('every item is well-formed: window ≥ 60′, ends by bedtime, has words', shape, msg);
+    ok('every item fires on exactly one hourly tick (on time or 7′ late)', once, msg);
+    ok('nothing fires before she wakes or after bed', hours, msg);
+    const today = () => plan().days[TODAY];
+    const run = env.ev("(st.day.tasks.find(t=>t.link==='run')||{}).time");
+    const rIt = today().find((i) => i.id === 'run');
+    ok("the coach's run gets its reminder", typeof run === 'number' && !!rIt);
+    const rf = rIt && [0, 7].map((off) => { for (let h = 0; h < 24; h++) { const m = h * 60 + off; if (m >= rIt.from && m < rIt.until) return m; } return null; });
+    ok('…which lands 10–75′ BEFORE the run, never after it starts', rf && rf.every((m) => m != null && run - m >= 10 && run - m <= 75), JSON.stringify({ run, rf }));
+    const cof = today().find((i) => i.id === 'coffee'), cl = cof ? cof.body.split('\n') : [];
+    ok('the coffee card goes out: her name, the quote, then one line per thing that matters', cl[0] === 'Καλημέρα, Χρυσούλα ☕' && cl.length >= 3 && env.ev('QUOTES.some(q=>q.t===' + JSON.stringify(cl[1] || '') + ')') && cl.slice(2).every((l) => /^(\d\d:\d\d|·) \S/.test(l)), cof && cof.body);
+    ok('morning supplements are reminded while untaken', today().some((i) => i.id === 'am'));
+    env.ev("for(const s of supps('am')) st.day.supps[s.id]=420; save();");
+    ok('…and the reminder disappears the moment she ticks them', !today().some((i) => i.id === 'am'));
+    env.ev('st.day.coffeeDone=true; save();');
+    ok('coffee done → no coffee ping', !today().some((i) => i.id === 'coffee'));
+    env.ev("st.events.push({id:'e1',title:'Οδοντίατρος',date:'" + TODAY + "',time:1020,dur:60,repeat:false}); save();");
+    const ap = today().find((i) => i.id === 'ap:e1');
+    ok('an appointment at 17:00 is reminded about an hour before', ap && ap.body.includes('Οδοντίατρος') && ap.body.includes('17:00') && M.due(plan(), TODAY, 960, {}, 0).some((i) => i.id === 'ap:e1') && !M.due(plan(), TODAY, 1020, {}, 0).some((i) => i.id === 'ap:e1'));
+    env.ev("st.rems.water=false; st.rems.run=false; save();");
+    ok('a switch she turns off silences it (water, run)', !today().some((i) => /^w\d/.test(i.id) || i.id === 'run'));
+    env.ev("st.cycle.on=true; st.cycle.start='2026-12-10'; st.weights.push({date:'" + TODAY + "',kg:61.2}); save();");
+    const txt = JSON.stringify(plan());
+    ok('the plan never carries the cycle or a weight', !/κύκλ|cycle|61[.,]2|weights|περίοδ/i.test(txt));
+    ok('console stayed clean', env.errors.length === 0, env.errors.join(' | '));
+    const dm = makeEnv({}, '?demo=1'); dm.run(); await sleep(300);
+    ok('the sample computes no push plan', dm.ev('st.push===undefined'));
   }
 
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
