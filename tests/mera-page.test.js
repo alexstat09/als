@@ -237,6 +237,10 @@ const realState = (extra) => Object.assign({ v: 3, name: 'Χρυσούλα', the
     env.run(); await sleep(800);
     ok('demo starts no engine and reads nothing', env.cloud.reads.length === 0 && env.cloud.upserts.length === 0);
     ok('demo writes only its own key', !env.store['mera:v1'] && !!env.store['mera:demo']);
+    // a session that lands AFTER load (als:auth) must not start the cloud on the sample either
+    env.ev("cloudBoot('late-user')"); await sleep(600);
+    ok('a late sign-in never boots the cloud on the sample', env.ev('cloudOn') === false && env.cloud.reads.length === 0 && env.cloud.upserts.length === 0);
+    ok('the als:auth listener stops on the sample', /addEventListener\('als:auth',e=>\{ if\(DEMO\) return;/.test(MAIN));
   }
 
   section('8 · the phone plan (Φάση 3): what the hourly server will send');

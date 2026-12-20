@@ -2481,7 +2481,7 @@ function pushRefresh(){
   window.ALSPush.enable().then(okP=>{ const sub=okP&&pushSub(); if(sub&&sub.endpoint) return pushSave(sub); }).catch(()=>{});
 }
 let cloudOn=false;
-function cloudBoot(uid){ if(cloudOn||!uid) return; cloudOn=true; startEngines(); readSleepBox(uid); freshGate(uid); setTimeout(pushRefresh,4000); }
+function cloudBoot(uid){ if(DEMO||cloudOn||!uid) return; cloudOn=true; startEngines(); readSleepBox(uid); freshGate(uid); setTimeout(pushRefresh,4000); }
 if(DEMO) maybeSetup();
 else meUid().then(uid=>{
   if(uid) return cloudBoot(uid);
@@ -2489,7 +2489,7 @@ else meUid().then(uid=>{
   if(!window.__alsAuthClient||(window.ALSAuth&&window.ALSAuth.localOnly)){ FRESH=false; maybeSetup(); }
 });
 /* a session that lands after the wait still gets the cloud */
-document.addEventListener('als:auth',e=>{ const u=e&&e.detail&&e.detail.user&&e.detail.user.id; if(u) cloudBoot(u); });
+document.addEventListener('als:auth',e=>{ if(DEMO) return; const u=e&&e.detail&&e.detail.user&&e.detail.user.id; if(u) cloudBoot(u); });   /* the sample never reaches any cloud row */
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&pendingApply) reloadFromCloud(); });
 </script>
 <script src="vendor/supabase.min.js"></script>
