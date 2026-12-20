@@ -88,6 +88,10 @@ sends what is due. Rows, all on HER account (RUNNER_ID): `mera:push` (her phones
 written by the page with a read-before and read-back), `mera:pushlog` (what went
 out today, server-written). Never Alex's `push:*`. Diag: `?mera=diag`. Test
 `tests/mera-push.test.js`.
+Phase 4 (als-v828): the daily loop — glance strip, leftovers at the close, Sunday
+taps + insights (`st.weekly`), ≤3 WOOP goals, 100 quotes, movable name days
+(Orthodox Easter), monthly/yearly appointments, month view, swipe, brain dump,
+voice «αναίρεση», tiered medals, hide/reorder cards — all inside `mera:v1`.
 
 ⭐ **`istoria-themata.html` ΕΙΝΑΙ Η ΤΡΙΤΗ ΓΩΝΙΑ ΤΗΣ ΙΣΤΟΡΙΑΣ (als-v573).**
 Η `istoria.html` ΕΞΕΤΑΖΕΙ, το βοήθημα ΕΞΗΓΕΙ, και το ράνταρ απαντάει στο

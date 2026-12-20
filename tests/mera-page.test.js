@@ -300,6 +300,148 @@ const realState = (extra) => Object.assign({ v: 3, name: 'Χρυσούλα', the
     ok('the sample computes no push plan', dm.ev('st.push===undefined'));
   }
 
+  section('9 · the daily loop (Φάση 4)');
+  {
+    const env = makeEnv({ mera: { 'mera:v1': wrap(realState(), 5000) } });
+    const L = {};
+    env.ctx.document.addEventListener = (t, f) => { (L[t] = L[t] || []).push(f); };
+    env.ctx.FormData = function (f) { return { get: (k) => (f._fd[k] == null ? null : f._fd[k]) }; };
+    env.run(); await sleep(2500);
+    const click = (ds, extra) => { const b = Object.assign({ dataset: ds, textContent: '', classList: { add() {}, remove() {} }, closest: () => null, setAttribute() {} }, extra || {}); for (const f of L.click || []) f({ target: { closest: () => b, id: '' } }); return b; };
+    const send = (form, fd) => { const f = { dataset: { form }, _fd: fd, querySelector: () => null }; for (const fn of L.submit || []) fn({ target: { closest: () => f }, preventDefault() {} }); };
+    const E = (x) => env.ev(x);
+    ok('the page wired its click and submit listeners', (L.click || []).length >= 1 && (L.submit || []).length >= 1);
+
+    // name days
+    const eas = [2024, 2025, 2026, 2027, 2028].map((y) => E(`dkey(orthoEaster(${y}))`));
+    ok('Orthodox Easter 2024–2028 = 05/05, 20/04, 12/04, 02/05, 16/04', eas.join() === '2024-05-05,2025-04-20,2026-04-12,2027-05-02,2028-04-16', eas.join());
+    ok('Γιώργος: 23/04 in 2026, moves to Easter Monday (03/05) in 2027', E("namedayOf('Γιώργος',2026)") === '04-23' && E("namedayOf('Γιώργος',2027)") === '05-03' && E("namedayOf('Γιωργος',2027)") === '05-03');
+    ok('Μάρκος moves to Easter Tuesday in 2027; Λάμπρος = Easter; Θωμάς = Easter +7', E("namedayOf('Μάρκος',2027)") === '05-04' && E("namedayOf('Λάμπρος',2026)") === '04-12' && E("namedayOf('Θωμάς',2026)") === '04-19');
+    ok('isNd reads a date; the fixed ones still work (Νίκος 06/12)', E("isNd('Γιώργος',new Date(2027,4,3))") === true && E("isNd('Γιώργος',new Date(2027,3,23))") === false && E("namedayOf('Νίκος')") === '12-06');
+
+    // quotes
+    const Q = E('QUOTES.map(q=>q.t)');
+    ok('100 quotes, all different, one line each, none about the cycle', Q.length === 100 && new Set(Q).size === 100 && Q.every((t) => t && !/\n/.test(t) && !/κύκλ|περίοδ/i.test(t)));
+    ok('every quote has a theme the picker knows', E("QUOTES.every(q=>['joy','peace','strength'].includes(q.th))"));
+
+    // glance + first screen
+    const gl = E('glanceHtml()');
+    ok('the glance strip opens water, pills, meals, mood', ['water', 'food', 'mood'].every((k) => gl.includes('data-jump="' + k + '"')) && (E('supps().length') === 0 || gl.includes('data-jump="supp"')));
+
+    // leftovers
+    E("st.day.tasks.push({id:'x1',title:'Τηλέφωνο θεία',cat:'family',time:null,dur:15,flex:true,prio:2,done:false},{id:'x2',title:'Ράψιμο',cat:'me',time:null,dur:15,flex:true,prio:2,done:false},{id:'x3',title:'Email',cat:'work',time:null,dur:15,flex:true,prio:2,done:false}); save();");
+    const ll = E('leftList().map(t=>t.id)');
+    ok('the close lists what is left — her own tasks, never routine (coffee, dinner, bed)', ['x1', 'x2', 'x3'].every((i) => ll.includes(i)) && !ll.some((i) => ['coffee', 'dinner', 'bed', 'wind', 'mg'].includes(i)), ll.join());
+    click({ left: 'tmr:x1' }); click({ left: 'drop:x2' }); click({ left: 'done:x3' });
+    ok('«Αύριο» carries it, «Άφησέ το» lets it go, «Έγινε» ticks it', E("st.day.tasks.find(t=>t.id==='x1').tomorrow===true && !st.day.tasks.some(t=>t.id==='x2') && st.day.tasks.find(t=>t.id==='x3').done===true && st.day.gone.includes('x2')"));
+    E('undo()');
+    ok('…and Undo brings the last one back', E("st.day.tasks.find(t=>t.id==='x3').done===false"));
+    const hadShop = E("st.day.tasks.some(t=>t.id==='shop')");
+    if (hadShop) { click({ left: 'drop:shop' }); E('reseedToday()'); }
+    ok('a dropped routine task does not grow back on a reseed', !hadShop || E("!st.day.tasks.some(t=>t.id==='shop')"));
+
+    // repeating appointments
+    E('lastSnap=null'); const nEv = E('st.events.length');
+    E("submit('Κομμώτρια κάθε μήνα στις 5 στις 11πμ')");
+    const em = E('JSON.parse(JSON.stringify(st.events[st.events.length-1]||{}))');
+    ok('«κάθε μήνα στις 5 στις 11πμ» = monthly on the 5th at 11:00, not 17:00', E('st.events.length') === nEv + 1 && em.rep === 'm' && em.dom === 5 && em.time === 660 && /Κομμώτρια/.test(em.title), JSON.stringify(em));
+    E("submit('Λογαριασμός ρεύματος κάθε μήνα στις 20')");
+    const e20 = E('JSON.parse(JSON.stringify(st.events[st.events.length-1]||{}))');
+    ok('«κάθε μήνα στις 20» with no hour = the 20th at 09:00, never 20:00', e20.rep === 'm' && e20.dom === 20 && e20.time === 540, JSON.stringify(e20));
+    const y = new Date().getFullYear(), m0 = new Date().getMonth();
+    const k5 = (mm) => { const d = new Date(y, mm, 5); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-05'; };
+    ok('…it is on the 5th of next month and the month after, and not on the 6th', E(`evRaw('${k5(m0 + 1)}').some(e=>e.id==='${em.id}') && evRaw('${k5(m0 + 2)}').some(e=>e.id==='${em.id}') && !evRaw('${k5(m0 + 1).slice(0, 8)}06').some(e=>e.id==='${em.id}')`));
+    E("submit('Καρδιολόγος κάθε χρόνο 3 Μαρτίου στις 10πμ')");
+    const ey = E('JSON.parse(JSON.stringify(st.events[st.events.length-1]||{}))');
+    ok('«κάθε χρόνο 3 Μαρτίου στις 10πμ» = yearly on 03-03 at 10:00', ey.rep === 'y' && ey.md === '03-03' && ey.time === 600 && /Καρδιολόγος/.test(ey.title), JSON.stringify(ey));
+    E("st.events.push({id:'m31',title:'Ενοίκιο',cat:'me',rep:'m',dom:31,from:'2000-01-01',time:540,dur:60}); save();");
+    ok('the 31st falls on the last day of a short month', E("evRaw('2027-02-28').some(e=>e.id==='m31') && !evRaw('2027-02-27').some(e=>e.id==='m31')"));
+    const tm = E('dkey(addDays(now(),1))'), dom = +tm.slice(8);
+    E(`st.events.push({id:'mt',title:'Φυσιοθεραπεία',cat:'me',rep:'m',dom:${dom},from:'${TODAY}',time:600,dur:60}); save();`);
+    ok('the push plan reminds her of a monthly appointment too', E(`(st.push.days['${tm}']||[]).some(i=>i.id==='ap:mt')`));
+    click({ evdel: 'mt' });
+    ok('✕ deletes it, and Undo can bring it back', E("!st.events.some(e=>e.id==='mt')") && (E('undo()'), E("st.events.some(e=>e.id==='mt')")));
+
+    // voice undo
+    E('lastSnap=null'); const w0 = E('st.day.water');
+    E("submit('ήπια 2 ποτήρια νερό')"); const w1 = E('st.day.water');
+    E("submit('Αναίρεση.')");
+    ok('saying «αναίρεση» takes back the last sentence', w1 === w0 + 2 && E('st.day.water') === w0, w0 + '→' + w1 + '→' + E('st.day.water'));
+    E("submit('αναίρεση')");
+    ok('…and with nothing to take back it says so, changes nothing', E('st.day.water') === w0);
+    ok('«αναίρεση» inside a longer sentence is NOT an undo', (E("submit('αναίρεση συνδρομής στο γυμναστήριο')"), E('st.day.water') === w0 && !!E('lastSnap||pendingAsk')));
+
+    // Sunday
+    click({ wq: 'sl:5' }); click({ wq: 'me:2' });
+    const wk = E('dkey(mondayOf(now()))');
+    ok('the five Sunday taps are kept per week', E(`st.weekly['${wk}'].sl===5 && st.weekly['${wk}'].me===2`));
+    E(`st.weekly={}; st.weekly['${wk}']={en:3,str:2,sl:4,mo:4,me:2}; save();`);
+    ok('one week → no insight yet, and it says how many it has', E('insights().lines===null') && /1 από 2/.test(E('insightsHtml()')));
+    E(`st.weekly[dkey(addDays(fromKey('${wk}'),-7))]={en:2,str:5,sl:2,mo:2,me:0}; save();`);
+    const ins = E('insights().lines.map(l=>l[0])');
+    ok('two weeks → «time for you» and «stress vs sleep» lines, with the gap in words', ins.some((l) => /χρόνο για σένα/.test(l) && /πιο φωτεινή/.test(l)) && ins.some((l) => /άγχος/.test(l) && /χειρότερος/.test(l)), ins.join(' | '));
+    E(`st.weekly['${wk}'].me=0; save();`);
+    ok('no gap → no invented insight', !E('insights().lines').some((l) => /χρόνο για σένα/.test(l[0])));
+
+    // goals
+    const g0 = E('st.goals.length');
+    send('goal:new', { word: 'Δύναμη', who: 'Είμαι δυνατή', w12: '30′ χωρίς στάση', ifw: 'Όταν είμαι κουρασμένη', thenw: 'τότε βγαίνω 20′' });
+    const gN = E('JSON.parse(JSON.stringify(st.goals[st.goals.length-1]))');
+    ok('a new goal is kept, with its «Όταν… τότε…» without the doubled words', E('st.goals.length') === g0 + 1 && gN.word === 'Δύναμη' && gN.ifw === 'είμαι κουρασμένη' && gN.thenw === 'βγαίνω 20′' && gN.w12 === '30′ χωρίς στάση', JSON.stringify(gN));
+    send('goal:new', { word: 'Τέταρτος' }); send('goal:new', { word: 'Πέμπτος' });
+    ok('never more than 3 goals', E('st.goals.length') === 3);
+    send('goal:' + gN.id, { word: '' });
+    ok('a goal without its word is not saved', E(`st.goals.find(g=>g.id==='${gN.id}').word`) === 'Δύναμη');
+    send('goal:g1', { word: 'Ρυθμός', year: '4:50 στα 10χλμ' });
+    ok('editing keeps the auto progress of the running goal', E("st.goals.find(g=>g.id==='g1').word==='Ρυθμός' && st.goals.find(g=>g.id==='g1').auto==='pace'"));
+    const b1 = click({ gdel: gN.id });
+    ok('delete asks once more before it deletes', E(`st.goals.some(g=>g.id==='${gN.id}')`) && b1.dataset.armed === '1');
+    click({ gdel: gN.id, armed: '1' });
+    ok('…and the second tap deletes it', !E(`st.goals.some(g=>g.id==='${gN.id}')`));
+
+    // cards
+    click({ card: 'hide:quote' }); click({ card: 'up:run' });
+    const cb = E('colBHtml({mood:"M",run:"R",quote:"Q",widgets:"W",breath:"B",party:"P",streak:"S"})');
+    ok('she can hide a card and move one up', !cb.includes('data-slot="quote"') && E('cardOrder()[0]') === 'run' && cb.indexOf('data-slot="run"') < cb.indexOf('data-slot="mood"'));
+    click({ card: 'show:quote' });
+    ok('…and bring it back', E("!cardHidden('quote')"));
+    ok('an unknown card key in storage is ignored, a missing one comes back', (E("st.cards={order:['zzz','run'],hide:['zzz']}"), E('cardOrder().length') === 7 && E("cardOrder()[0]") === 'run'));
+
+    // swipe
+    E("st.day.tasks.push({id:'sw1',title:'Σκούπισμα',cat:'me',time:null,dur:15,flex:true,prio:2,done:false},{id:'sw2',title:'Βάψιμο',cat:'me',time:null,dur:15,flex:true,prio:2,done:false}); save();");
+    const R = "({classList:{remove(){}},style:{},dataset:{}})";
+    E(`swS={r:${R},id:'sw1',dx:100,on:true}; swEnd(); swS={r:${R},id:'sw2',dx:-100,on:true}; swEnd(); swS={r:${R},id:'x1',dx:40,on:true}; swEnd();`);
+    ok('swipe right = done, swipe left = tomorrow, a short drag does nothing', E("st.day.tasks.find(t=>t.id==='sw1').done && st.day.tasks.find(t=>t.id==='sw2').tomorrow && st.seen.swipe===1"));
+
+    // brain dump + first picks
+    E('lastSnap=null'); const n0 = E('st.day.tasks.length');
+    send('dump', { t: 'Να πάρω τηλέφωνο τον Κώστα\n\nΠλυντήριο ρούχων\nήπια 1 ποτήρι νερό' });
+    ok('the dump puts every line somewhere, in one go', E('st.day.tasks.length') >= n0 + 2 && E("st.day.tasks.some(t=>/Κώστα/.test(t.title))"));
+    E('undo()');
+    ok('…and one Undo takes all of it back', E('st.day.tasks.length') === n0);
+    const fp = E('JSON.parse(JSON.stringify(firstPicks()))');
+    ok('«Τι κάνω πρώτα;» gives at most 3 open things, each with a reason', fp.length <= 3 && fp.every((p) => !p.t.done && !p.t.tomorrow && p.why));
+
+    // medals
+    E(`st.closeLog={'2026-01-01':1,'2026-01-02':1}; st.journal={'2026-01-02':{}, '2026-01-03':{}}; st.day.closed=false;`);
+    ok('medals COUNT (closed evenings = log ∪ journal), they never reset', E('tierCounts().close') === 3 && /3 από 7/.test(E('tiersHtml()')));
+    E('rollDay && 0');
+
+    // cycle — private
+    E(`st.cycle={on:true,start:'${TODAY}',len:28}; st.day.light=false; save();`);
+    ok('cycle day 1 offers a lighter day', /Μέρα 1/.test(E('cycCard()')));
+    click({ act: 'cycOff' });
+    ok('«Όχι, είμαι καλά» hides it for today', E('cycCard()') === '' && E('st.cycle.offDay') === TODAY);
+    await sleep(900);
+    const pub = JSON.stringify(env.cloud.rows.mera || {});
+    ok('…and that answer stays on the phone, never in the cloud row', !/offDay|cycle/.test(pub) && /offDay/.test(env.store['mera:private'] || ''));
+    ok('Phase 4 kept the push contract: only mera:push is ever upserted by the page', env.cloud.upserts.every((u) => u.key === 'mera' || u.key === 'mera:push'));
+    ok('console stayed clean through the whole daily loop', env.errors.length === 0, env.errors.join(' | '));
+
+    const dm = makeEnv({}, '?demo=1'); dm.run(); await sleep(600);
+    ok('the sample shows the Sunday insight (3 seeded weeks) and never reads the cloud', dm.ev('Object.keys(st.weekly).length') === 3 && dm.ev('insights().lines!==null') && dm.cloud.reads.length === 0 && dm.cloud.upserts.length === 0);
+  }
+
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 })();
