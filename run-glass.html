@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="el">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1002,8 +1002,10 @@ header,main,nav,.rn-act,.rn-act-rule{ position:relative; z-index:1; }
   border-radius:26px!important; border:1px solid var(--g-line)!important; background:var(--g-glass2)!important;
   box-shadow:var(--g-hi),0 14px 40px rgba(90,40,80,.18)!important;
   -webkit-backdrop-filter:blur(22px) saturate(150%)!important; backdrop-filter:blur(22px) saturate(150%)!important; }
-.rn-jump button{ flex:1; min-height:48px!important; border-radius:20px!important; font:800 13.5px/1 var(--au-sans)!important; letter-spacing:0!important;
+.rn-jump button{ flex:1 1 0; min-width:0!important; padding:0 4px!important; white-space:nowrap; min-height:48px!important; border-radius:20px!important; font:800 13.5px/1 var(--au-sans)!important; letter-spacing:0!important;
   text-transform:none!important; color:var(--g-ink3)!important; transition:background .3s,color .3s,transform .3s var(--g-spring)!important; }
+@media (max-width:380px){ .rn-jump button{ font-size:12.5px!important; } }
+@media (max-width:340px){ .rn-jump button{ font-size:11.5px!important; } }
 .rn-jump button:active{ transform:scale(.95); }
 .rn-jump button.on{ color:var(--g-onGrad)!important; background:var(--g-grad)!important; box-shadow:0 8px 22px rgba(229,151,182,.38),inset 0 1px 0 rgba(255,255,255,.55)!important; }
 
@@ -1088,13 +1090,34 @@ html:not([data-theme="dusk"]) .rn-sheet{ background:rgba(255,250,251,.9)!importa
 .rn-hero,.rn-wrap,.rn-act{ max-width:640px!important; }
 .rn-today{ max-width:none!important; width:100%!important; }
 
+/* ═══ ONE SCREEN PER TAB ═══ — Σήμερα · Εβδομάδα · Τρεξίματα · Πρόοδος.
+   The views stay in the DOM (every id, every handler); a tab only decides which one is drawn. */
+body[data-tab] .rn-view{ display:none!important; }
+body[data-tab="today"] #view-today,
+body[data-tab="plan"] #view-plan, body[data-tab="plan"] #view-str,
+body[data-tab="runs"] #view-runs,
+body[data-tab="prog"] #view-prog{ display:flex!important; flex-direction:column; gap:16px; animation:gTabIn .38s cubic-bezier(.2,.8,.25,1); }
+@keyframes gTabIn{ from{ opacity:0; transform:translateY(8px); } }
+@media (prefers-reduced-motion:reduce){ body[data-tab] .rn-view{ animation:none!important; } }
+/* the acts were chapter titles for one long scroll — with tabs they are noise */
+.rn-act{ display:none!important; }
+/* the race already passed and has its own card under Πρόοδος: the header star stays there only */
+.rn-ns{ display:none!important; }   /* the race card under Πρόοδος already says all of it */
+body[data-tab="plan"] #view-str{ margin-top:0; }
+.rn-wrap{ padding-top:4px!important; }
+
+/* ═══ THE BIG «ΕΓΙΝΕ» ═══ */
+.rn-today-done button.prime{ min-height:58px!important; font-size:17px!important; font-weight:800!important; }
+.rn-today-done button.prime.on{ min-height:48px!important; font-size:15px!important; }
+.g-date{ text-transform:none!important; letter-spacing:0!important; font-size:13px!important; font-weight:600!important; color:var(--g-ink2)!important; }
+
 </style>
 </head>
 <body class="au-mood-rose">
   <header class="rn-hero">
     <div>
       <a class="g-back" href="mera.html" aria-label="Πίσω στο «Η μέρα μου»"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Η μέρα μου</a>
-      <div class="rn-eyebrow">Ο δρόμος για την Αθήνα · The road to Athens</div>
+      <div class="rn-eyebrow g-date" id="gDate"></div>
       <div class="rn-hero-line" id="rnTitle">Το τρέξιμό σου</div>
       <div class="rn-hero-sub" id="rnSub"></div>
     </div>
@@ -1112,8 +1135,9 @@ html:not([data-theme="dusk"]) .rn-sheet{ background:rgba(255,250,251,.9)!importa
 
   <nav class="rn-jump" id="rnTabs" aria-label="Jump to a moment of the journey">
     <button type="button" role="tab" aria-selected="true" data-view="today" class="on">Σήμερα</button>
-    <button type="button" role="tab" aria-selected="false" data-view="prog">Ο Δρόμος</button>
+    <button type="button" role="tab" aria-selected="false" data-view="plan">Εβδομάδα</button>
     <button type="button" role="tab" aria-selected="false" data-view="runs">Τρεξίματα</button>
+    <button type="button" role="tab" aria-selected="false" data-view="prog">Πρόοδος</button>
   </nav>
 
   <main class="rn-wrap">
@@ -2296,7 +2320,7 @@ html:not([data-theme="dusk"]) .rn-sheet{ background:rgba(255,250,251,.9)!importa
         '<div class="rn-today-type">'+esc(s.type)+(s.km?(' · '+s.km+(s.kmEst?'≈':'')+' km'):'')+'</div>'+
         bodyHtml+
         '<div class="rn-today-done">'+
-          '<button class="prime'+(done?' on':'')+'" id="tDone">'+(done?'✓ Καταγράφηκε · logged':'Καταγραφή · Log this run')+'</button>'+
+          '<button class="prime'+(done?' on':'')+'" id="tDone">'+(done?'✓ Καταγράφηκε · logged':'Έγινε! Κατέγραψέ το')+'</button>'+
         '</div>'+
         (done?('<div class="rn-cheer">'+cheerLine()+'</div>'):'')+
         '</div>';
@@ -4522,13 +4546,14 @@ html:not([data-theme="dusk"]) .rn-sheet{ background:rgba(255,250,251,.9)!importa
       Array.prototype.forEach.call(el.querySelectorAll('.rn-count'), animateCount); }
     /* "The Road" is one scroll: the jump-nav SCROLLS to a moment, it no longer hides the rest.
        plan+str live inside ACT I (today), prog is ACT II, runs is ACT III. */
-    var NAVOF={today:'today',plan:'today',str:'today',prog:'prog',runs:'runs'};
+    var NAVOF={today:'today',plan:'plan',str:'plan',prog:'prog',runs:'runs'};
     function setNav(v){ var nv=NAVOF[v]||v;
       Array.prototype.forEach.call($('rnTabs').children, function(b){ var on=b.getAttribute('data-view')===nv; b.classList.toggle('on', on); b.setAttribute('aria-selected', on?'true':'false'); }); }
     function showView(v){ if(VIEWS.indexOf(v)<0) v='today';
       setNav(v); lsSet('run:view', v);
       var rm=window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
-      var el=$('view-'+v); if(el) el.scrollIntoView({behavior:(rm?'auto':'smooth'), block:'start'});
+      var tab=NAVOF[v]||v, el=$('view-'+v); document.body.setAttribute('data-tab',tab); window.scrollTo(0,0);   /* a tab is a screen: show it from the top */
+      if(el && v!==tab) el.scrollIntoView({behavior:(rm?'auto':'smooth'), block:'start'});
       if(v==='runs') requestAnimationFrame(animateRunHero);
       requestAnimationFrame(function(){ animateNumbersIn(v); });
     }
@@ -4538,7 +4563,7 @@ html:not([data-theme="dusk"]) .rn-sheet{ background:rgba(255,250,251,.9)!importa
     window.addEventListener('resize', setTbh);
     /* the page opens at the North Star, not a remembered tab; count-ups + the run-hero
        fire once, as each act scrolls into view (a reveal, not an all-at-once flash). */
-    (function(){ setNav('today');
+    (function(){ setNav('today'); document.body.setAttribute('data-tab','today');
       if('IntersectionObserver' in window){
         var io=new IntersectionObserver(function(es){ es.forEach(function(en){ if(!en.isIntersecting) return;
           var id=en.target.id.replace('view-',''); animateNumbersIn(id); if(id==='runs') requestAnimationFrame(animateRunHero); }); }, {rootMargin:'0px 0px -32% 0px'});
@@ -4975,5 +5000,85 @@ html:not([data-theme="dusk"]) .rn-sheet{ background:rgba(255,250,251,.9)!importa
       autoVdot:autoVdot, runTSS:runTSS, fitnessSeries:fitnessSeries, pbsOf:pbsOf, formLabel:formLabel, strengthPlan:strengthPlan, mmss:mmss };
   })();
   </script>
+<script>
+/* «Μόνο ελληνικά» — a DISPLAY filter, nothing else. run.html writes most labels
+   bilingual («Εβδομάδα · This week»). This drops the English half WHERE a Greek
+   half exists, in text nodes only, after every render. It never touches inputs,
+   storage, ids or attributes, and it leaves alone any part that carries a number,
+   a slash or no Greek partner («Easy · RPE 4», «624 χλμ · 56 runs», «GPX / TCX»).
+   English weekday / month abbreviations beside a date become Greek. */
+(function () {
+  'use strict';
+  var GR = /[\u0370-\u03ff\u1f00-\u1fff]/;
+  function englishOnly(seg) {
+    var t = seg.trim();
+    return t.length > 0 && !GR.test(t) && !/[\d\/]/.test(t) && /[a-z]/.test(t) && /[A-Za-z]{3,}/.test(t) && /^[A-Za-z][A-Za-z ,’'&.!()-]*$/.test(t);
+  }
+  function words(seg) { return seg.trim().split(/\s+/).length; }
+  /* whole-text translations for the few English-only lines that have no Greek partner */
+  var EXACT = { 'Target · Στόχος': 'Στόχος', 'aerobic base · long runs': 'αερόβια βάση · μεγάλα χαλαρά', 'steady race effort': 'σταθερός ρυθμός αγώνα',
+    'tempo · comfortably hard': 'τέμπο · άνετα δύσκολο', 'speed · short fast reps': 'ταχύτητα · σύντομα γρήγορα', 'VDOT': 'VDOT', 'fitness': 'αντοχή', 'Φόρμα & Fitness': 'Φόρμα & αντοχή',
+    'glutes & posterior chain': 'γλουτοί & οπίσθια αλυσίδα', 'single-leg & calves': 'μονοπόδια & γάμπες',
+    'VO₂max · 3–5 min reps': 'VO₂max · επαναλήψεις 3–5′', 'Half marathon': 'Ημιμαραθώνιος' };
+  /* the run TYPES, in run.html's OWN Greek («Easy · Χαλαρό» in its selects) — swapped only where the line is
+     not an English sentence: it has Greek already, or no other English word is left once these are taken */
+  var TYPE = { Easy: 'Χαλαρό', Long: 'Μεγάλο', Tempo: 'Τέμπο', tempo: 'τέμπο', Threshold: 'Κατώφλι', Interval: 'Διαλειμματικό',
+    Repetition: 'Επαναλήψεις', Steady: 'Έντονο', Hills: 'Ανηφόρες', Test: 'Τεστ', Recovery: 'Αποκατάσταση', Race: 'Αγώνας',
+    Rest: 'Ρεπό', rest: 'ρεπό', Marathon: 'Μαραθώνιος', Fitness: 'Αντοχή' };   /* Fitness = CTL; «Φόρμα» is TSB already */
+  var TYPE_RE = /\b(Easy|Long|Tempo|tempo|Threshold|Interval|Repetition|Steady|Hills|Test|Recovery|Race|Rest|rest|Marathon|Fitness)\b/g;
+  var KEEP = { km: 1, RPE: 1, VDOT: 1, ACWR: 1, GPX: 1, TCX: 1, FIT: 1, gz: 1, zip: 1, Garmin: 1 };
+  function types(s) {
+    var other = (s.match(/[A-Za-z]{2,}/g) || []).filter(function (w) { return !TYPE[w] && !KEEP[w] && !DOW[w] && !MON[w]; });
+    if (!GR.test(s) && other.length) return s;
+    return s.replace(TYPE_RE, function (w) { return TYPE[w]; });
+  }
+  var DOW = { Mon: 'Δευ', Tue: 'Τρι', Wed: 'Τετ', Thu: 'Πεμ', Fri: 'Παρ', Sat: 'Σαβ', Sun: 'Κυρ' };
+  var MON = { Jan: 'Ιαν', Feb: 'Φεβ', Mar: 'Μαρ', Apr: 'Απρ', May: 'Μαΐ', Jun: 'Ιουν', Jul: 'Ιουλ', Aug: 'Αυγ', Sep: 'Σεπ', Oct: 'Οκτ', Nov: 'Νοε', Dec: 'Δεκ' };
+  function fix(s) {
+    var t0 = s.trim(); if (EXACT[t0] && EXACT[t0] !== t0) return s.replace(t0, EXACT[t0]);
+    var out = types(s).replace(/(\d)\s?km\b/g, '$1 χλμ').replace(/\/km\b/g, '/χλμ').replace(/^(\s*)around (\d+°)/, '$1γύρω στους $2').replace(/(\d+) runs\b/g, '$1 τρεξίματα');
+    if (out.indexOf(' · ') >= 0 && GR.test(out)) {
+      var parts = out.split(' · ');
+      /* the LAST part goes when it is English and a Greek part exists («Επικόλληση · Paste»); any OTHER part only
+         when it is a phrase of 2+ words («ΈΓΙΝΑΝ · done this week · 1 ΧΑΜΕΝΕΣ») — a single English word in front
+         is usually a NAME she needs («Easy · 7 χλμ», «Long · Κυρ 20 Δεκ») and stays */
+      while (parts.length > 1 && englishOnly(parts[parts.length - 1]) && parts.slice(0, -1).some(function (p) { return GR.test(p); })) parts.pop();
+      if (parts.some(function (p) { return GR.test(p); })) parts = parts.filter(function (p, i) { return !(i < parts.length - 1 && words(p) >= 2 && (englishOnly(p) || englishOnly(p.toLowerCase()))); });
+      parts = parts.filter(function (p, i) { return i === 0 || p.trim().toLowerCase() !== parts[i - 1].trim().toLowerCase(); });   /* «Easy · Χαλαρό» → «Χαλαρό · Χαλαρό» → «Χαλαρό» */
+      var lead = s.match(/^\s*/)[0], trail = s.match(/\s*$/)[0];
+      out = lead + parts.join(' · ').trim() + trail;
+    }
+    if (GR.test(out)) {   /* a trailing English sentence after a Greek one («… συγχρονίζονται. Made with love for Chrissie.») */
+      out = out.replace(/([.!;»])\s+([A-Z][A-Za-z ,’'()&-]*[a-z][A-Za-z ,’'()&-]*[.!]?)\s*$/, function (m, p, e) { return englishOnly(e.replace(/[.!]$/, '')) ? p : m; });
+    }
+    out = out.replace(/\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b(?=\s+\d)/g, function (m) { return DOW[m]; })
+             .replace(/(\d\s+)(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/g, function (m, d, mo) { return d + MON[mo]; });
+    if (/^\s*(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s*$/.test(out)) out = out.replace(/(Mon|Tue|Wed|Thu|Fri|Sat|Sun)/, function (m) { return DOW[m]; });
+    return out;
+  }
+  var SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, SELECT: 1, OPTION: 1 };
+  function walk(root) {
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: function (n) {
+      var p = n.parentNode;
+      /* an <option> WITH a value attribute may change its words: the value it submits is the attribute, not the text */
+      if (p && p.nodeName === 'OPTION' && p.hasAttribute('value')) return NodeFilter.FILTER_ACCEPT;
+      while (p && p !== root.parentNode) { if (SKIP[p.nodeName] || (p.isContentEditable)) return NodeFilter.FILTER_REJECT; p = p.parentNode; }
+      return NodeFilter.FILTER_ACCEPT; } });
+    var n; while ((n = w.nextNode())) { var v = n.nodeValue, f = fix(v); if (f !== v) n.nodeValue = f; }
+  }
+  window.__glassGreek = fix;   /* for the test */
+  function start() {
+    var dEl = document.getElementById('gDate');   /* the header says the day, like hers in «Η μέρα μου» */
+    if (dEl) { var D = ['Κυριακή','Δευτέρα','Τρίτη','Τετάρτη','Πέμπτη','Παρασκευή','Σάββατο'], M = ['Ιανουαρίου','Φεβρουαρίου','Μαρτίου','Απριλίου','Μαΐου','Ιουνίου','Ιουλίου','Αυγούστου','Σεπτεμβρίου','Οκτωβρίου','Νοεμβρίου','Δεκεμβρίου'], n = new Date();
+      dEl.textContent = D[n.getDay()] + ' ' + n.getDate() + ' ' + M[n.getMonth()]; }
+    walk(document.body);
+    var pend = false;
+    new MutationObserver(function () { if (pend) return; pend = true; (window.queueMicrotask || setTimeout)(function () { pend = false; walk(document.body); }); })
+      .observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+
+</script>
 </body>
 </html>

@@ -27,6 +27,7 @@ def drop_line(needle):
 for n in ['<script src="topbar.js"', '<script src="vendor/supabase.min.js"', '<script src="sync.js"', '<script src="nova.js"', '<script src="nova-coach.js']:
     drop_line(n)
 data = open(os.path.join(HERE, 'demo-data.js'), encoding='utf-8').read()
+one('<html lang="en">', '<html lang="el">')   # Greek page: CSS uppercase then drops the accents («ΜΗΝΑΣ», not «ΜΉΝΑΣ»)
 one("var __RUN_PEEK = (__uidHint() === OWNER_UID);",
     "var __RUN_PEEK = true;   /* DEMO: always the read-only store, seeded below — nothing is written anywhere */")
 one("if (__RUN_PEEK) window.__RUN_PEEK_INSTALL();",
@@ -45,12 +46,31 @@ HEAD = """<link rel="preconnect" href="https://fonts.googleapis.com">
 one('  <link rel="stylesheet" href="aurora.css">\n', '  <link rel="stylesheet" href="aurora.css">\n  ' + HEAD + '\n')
 BACK = '<a class="g-back" href="mera.html" aria-label="Πίσω στο «Η μέρα μου»"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Η μέρα μου</a>'
 one('      <div class="rn-eyebrow">', '      ' + BACK + '\n      <div class="rn-eyebrow">')
+one('<div class="rn-eyebrow">Ο δρόμος για την Αθήνα · The road to Athens</div>', '<div class="rn-eyebrow g-date" id="gDate"></div>')
 # the title speaks like her app: «Το τρέξιμό σου, <name>» — the name in the serif gradient (esc'd)
 one("$('rnTitle').textContent = (prof.name?prof.name.split(' ')[0]:'Chrissie')+'’s runs';",
     "$('rnTitle').innerHTML = 'Το τρέξιμό σου,<br><span class=\"g-acc\">'+esc(prof.name?prof.name.split(' ')[0]:'Chrissie')+'</span>';")
 one('<div class="rn-hero-line" id="rnTitle">Chrissie’s runs</div>', '<div class="rn-hero-line" id="rnTitle">Το τρέξιμό σου</div>')
+# ── four real tabs, one screen each (was: one long scroll the tabs jumped along) ──
+one("""    <button type="button" role="tab" aria-selected="true" data-view="today" class="on">Σήμερα</button>
+    <button type="button" role="tab" aria-selected="false" data-view="prog">Ο Δρόμος</button>
+    <button type="button" role="tab" aria-selected="false" data-view="runs">Τρεξίματα</button>""",
+"""    <button type="button" role="tab" aria-selected="true" data-view="today" class="on">Σήμερα</button>
+    <button type="button" role="tab" aria-selected="false" data-view="plan">Εβδομάδα</button>
+    <button type="button" role="tab" aria-selected="false" data-view="runs">Τρεξίματα</button>
+    <button type="button" role="tab" aria-selected="false" data-view="prog">Πρόοδος</button>""")
+one("var NAVOF={today:'today',plan:'today',str:'today',prog:'prog',runs:'runs'};",
+    "var NAVOF={today:'today',plan:'plan',str:'plan',prog:'prog',runs:'runs'};")
+one("      var el=$('view-'+v); if(el) el.scrollIntoView({behavior:(rm?'auto':'smooth'), block:'start'});",
+    "      var tab=NAVOF[v]||v, el=$('view-'+v); document.body.setAttribute('data-tab',tab); window.scrollTo(0,0);   /* a tab is a screen: show it from the top */\n"
+    "      if(el && v!==tab) el.scrollIntoView({behavior:(rm?'auto':'smooth'), block:'start'});")
+one("    (function(){ setNav('today');", "    (function(){ setNav('today'); document.body.setAttribute('data-tab','today');")
+# ── the one big button says what she did ──
+one("'Καταγραφή · Log this run'", "'Έγινε! Κατέγραψέ το'")
 one('<script src="water.js"></script>', '<script src="water.js"></script>\n<script>\n' + data + '\n</script>')
 for bad in ['src="sync.js', 'src="topbar.js', 'supabase.min.js', 'pocoach-sync', 'initCloudSync({ appKey']:
     if bad in s and bad != 'initCloudSync({ appKey': sys.exit('build: %s survived' % bad)
+greek = open(os.path.join(HERE, 'greek.js'), encoding='utf-8').read()
+one('</body>', '<script>\n' + greek + '\n</script>\n</body>')
 open(os.path.join(ROOT, 'run-glass.html'), 'w', encoding='utf-8').write(s)
 print('run-glass.html built (%d bytes)' % len(s))
