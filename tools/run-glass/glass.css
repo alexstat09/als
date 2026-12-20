@@ -1,0 +1,185 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   «Το τρέξιμό μου» — THE GLASS LOOK (run-glass)
+   Her running app in the language of «Η μέρα μου» (mera.html): pearl glass
+   over a slow pastel sky, Manrope + Noto Serif Display italic + Doto numbers,
+   one rose→lilac gradient for the things she presses. Pure CSS over run.html:
+   every id, handler and data path underneath is untouched.
+   Theme follows hers in «Η μέρα μου» (pearl by default, dusk if she chose it).
+   ═══════════════════════════════════════════════════════════════════════ */
+html:root{ --g-base:#f7efee; --g-ink:#27132d; --g-ink2:#55405b; --g-ink3:#6c5772;
+  --g-glass:rgba(255,255,255,.55); --g-glass2:rgba(255,255,255,.74); --g-line:rgba(255,255,255,.78);
+  --g-sep:rgba(120,70,110,.13); --g-chip:rgba(255,255,255,.62); --g-chipLine:rgba(120,70,110,.16);
+  --g-hi:inset 0 1px 0 rgba(255,255,255,.9); --g-shadow:0 18px 50px rgba(90,40,80,.13);
+  --g-field:rgba(255,255,255,.72);
+  --g-grad:linear-gradient(120deg,#f3c0a3 0%,#e597b6 52%,#b9a2ef 100%);
+  --g-gradText:linear-gradient(100deg,#c9663f 0%,#b8417a 50%,#6d48c9 100%);
+  --g-onGrad:#2a1530;
+  --g-c1:#f0a8c8; --g-c2:#c3b2f2; --g-c3:#f6c3a6; --g-cloud:.75;
+  /* run.html's own tokens, re-pointed — this is what re-skins the 3,600 lines of renderers */
+  --au-void:var(--g-base); --au-ivory:var(--g-ink); --au-dim:var(--g-ink2); --au-faint:var(--g-ink3);
+  --au-line:var(--g-chipLine); --au-glass:var(--g-glass); --au-glass-2:var(--g-glass2);
+  --e1:rgba(255,255,255,.42); --e2:rgba(255,255,255,.58); --e3:var(--g-sep);
+  --rn:184,65,122; --rn-ink:#fff; --rn-hot:201,102,63; --rn-cool:47,140,120; --rn-gold:201,140,90;
+  --au-glow-rgb:229,151,182;
+  --au-serif:'Noto Serif Display','Noto Serif',Georgia,serif;
+  --au-sans:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --au-mono:'Manrope',system-ui,-apple-system,sans-serif;
+  --g-dot:'Doto','Manrope',monospace;
+  --g-spring:cubic-bezier(.2,.9,.25,1.15);
+  color-scheme:light; background:var(--g-base); }
+html:root[data-theme="dusk"]{ --g-base:#1a1020; --g-ink:#f8eff5; --g-ink2:rgba(248,239,245,.8); --g-ink3:rgba(248,239,245,.64);
+  --g-glass:rgba(255,255,255,.08); --g-glass2:rgba(255,255,255,.13); --g-line:rgba(255,255,255,.16);
+  --g-sep:rgba(255,255,255,.1); --g-chip:rgba(255,255,255,.07); --g-chipLine:rgba(255,255,255,.15);
+  --g-hi:inset 0 1px 0 rgba(255,255,255,.2); --g-shadow:0 18px 50px rgba(0,0,0,.35); --g-field:rgba(0,0,0,.22);
+  --g-gradText:linear-gradient(100deg,#f6c7ab 0%,#ec9fc0 50%,#c3aef5 100%);
+  --g-c1:#b0467e; --g-c2:#5b45a8; --g-c3:#e59a7a; --g-cloud:.55;
+  --e1:rgba(255,255,255,.03); --e2:rgba(255,255,255,.05);
+  --rn:240,148,171; --rn-ink:#2a0913; --rn-hot:236,140,104; --rn-cool:134,220,188; --rn-gold:233,196,182;
+  color-scheme:dark; }
+
+/* ── the sky: three slow clouds, the same as hers in «Η μέρα μου» ── */
+body{ background:var(--g-base)!important; color:var(--g-ink); font-family:var(--au-sans); -webkit-font-smoothing:antialiased;
+  padding-bottom:calc(112px + env(safe-area-inset-bottom))!important; font-variant-numeric:tabular-nums; }
+body::before,body::after{ content:''!important; position:fixed!important; z-index:0!important; pointer-events:none; border-radius:50%;
+  filter:blur(70px); transform:none; will-change:transform; }
+body::before{ width:80vmax!important; height:80vmax!important; left:-25vmax!important; top:-30vmax!important; right:auto!important; bottom:auto!important;
+  background:radial-gradient(circle,var(--g-c1) 0%,transparent 65%)!important; opacity:var(--g-cloud); animation:gSkyA 48s ease-in-out infinite alternate; }
+body::after{ width:85vmax!important; height:85vmax!important; right:-35vmax!important; left:auto!important; top:30vh!important; bottom:auto!important;
+  background:radial-gradient(circle,var(--g-c2) 0%,transparent 65%)!important; opacity:var(--g-cloud); animation:gSkyB 56s ease-in-out infinite alternate; }
+html::before{ content:''; position:fixed; z-index:0; pointer-events:none; width:70vmax; height:70vmax; left:-10vmax; bottom:-40vmax; border-radius:50%;
+  background:radial-gradient(circle,var(--g-c3) 0%,transparent 62%); opacity:.6; filter:blur(70px); animation:gSkyC 42s ease-in-out infinite alternate; }
+@keyframes gSkyA{ to{ transform:translate(18vw,22vh) scale(1.15); } }
+@keyframes gSkyB{ to{ transform:translate(-22vw,-18vh) scale(.9); } }
+@keyframes gSkyC{ to{ transform:translate(25vw,-25vh) scale(1.2); } }
+@media (prefers-reduced-motion:reduce){ body::before,body::after,html::before{ animation:none; } }
+header,main,nav,.rn-act,.rn-act-rule{ position:relative; z-index:1; }
+
+/* ── type: three voices, the app's own ── */
+.rn-eyebrow,.rn-card-hd h2,.rn-today-tag,.rn-act-k,.rn-ns-eyebrow,.rn-race-eyebrow,.rn-nd-day,.rn-week-lab,.rn-vdot-lab,
+.rn-field label,.rn-today-pace .lab,.rn-shift-sum,.rn-runhero-lab,.rn-group-lab,.rn-splits-lab,.rn-rp-splits-h{
+  font-family:var(--au-sans)!important; font-weight:800!important; letter-spacing:.11em!important; }
+.rn-card-hd h2{ font-size:11.5px!important; color:var(--g-ink3)!important; }
+
+/* ── header: like hers — a greeting, her name in the gradient, the way home ── */
+.rn-hero{ max-width:600px; padding:max(16px,env(safe-area-inset-top)) 18px 6px!important; }
+.g-back{ display:inline-flex; align-items:center; gap:6px; align-self:flex-start; min-height:44px; padding:0 16px 0 12px; margin-bottom:14px;
+  border-radius:999px; font:700 13.5px/1 var(--au-sans); color:var(--g-ink); text-decoration:none;
+  background:var(--g-glass); border:1px solid var(--g-line); box-shadow:var(--g-hi),var(--g-shadow);
+  -webkit-backdrop-filter:blur(22px) saturate(140%); backdrop-filter:blur(22px) saturate(140%); transition:transform .3s var(--g-spring); }
+.g-back:active{ transform:scale(.95); }
+.g-back svg{ width:18px; height:18px; }
+.rn-eyebrow{ font-size:11px!important; color:var(--g-ink3)!important; margin-bottom:8px!important; }
+.rn-hero-line{ font-family:var(--au-sans)!important; font-style:normal!important; font-weight:800!important; font-size:clamp(28px,7.6vw,34px)!important;
+  letter-spacing:-.025em!important; line-height:1.1!important; color:var(--g-ink)!important; }
+.rn-hero-sub{ font-size:14px!important; color:var(--g-ink2)!important; }
+
+/* ── one glass, everywhere she touches ── */
+.rn-ns,.rn-view>section,.rn-today,.rn-coach-note,.rn-sheet{
+  background:var(--g-glass)!important; border:1px solid var(--g-line)!important; border-radius:24px!important;
+  box-shadow:var(--g-hi),var(--g-shadow)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(140%)!important; backdrop-filter:blur(22px) saturate(140%)!important; }
+.rn-view>section{ padding:18px!important; }
+.rn-view>section::after,.rn-ns::before{ display:none!important; }
+.rn-view>section.hidden{ display:none!important; }
+
+/* ── the North Star: the race, as one calm glass card with a big dotted number ── */
+.rn-ns{ padding:18px 18px 16px!important; margin-top:6px!important; }
+.rn-ns-eyebrow{ color:rgb(var(--rn))!important; font-size:11px!important; }
+.rn-ns-place{ font-family:var(--au-serif)!important; font-weight:400!important; font-size:clamp(25px,7vw,30px)!important;
+  background:var(--g-gradText); -webkit-background-clip:text; background-clip:text; color:transparent!important; padding-right:.1em; }
+.rn-ns-date{ font-family:var(--au-sans)!important; font-weight:700!important; letter-spacing:.06em!important; color:var(--g-ink3)!important; }
+.rn-ns-count{ border-top:1px solid var(--g-sep)!important; }
+#nsDays{ font-family:var(--g-dot)!important; font-style:normal!important; font-weight:900!important; color:var(--g-ink)!important; font-size:clamp(44px,13vw,58px)!important; }
+#nsDaysL{ font-family:var(--au-sans)!important; color:var(--g-ink2)!important; letter-spacing:.06em!important; }
+
+/* ── the way around: a floating glass tab bar at the bottom, like hers ── */
+.rn-jump{ position:fixed!important; top:auto!important; left:50%!important; bottom:max(12px,env(safe-area-inset-bottom))!important; transform:translateX(-50%);
+  z-index:40!important; width:min(calc(100% - 24px),430px)!important; max-width:none!important; margin:0!important; padding:6px!important; gap:4px!important;
+  border-radius:26px!important; border:1px solid var(--g-line)!important; background:var(--g-glass2)!important;
+  box-shadow:var(--g-hi),0 14px 40px rgba(90,40,80,.18)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(150%)!important; backdrop-filter:blur(22px) saturate(150%)!important; }
+.rn-jump button{ flex:1; min-height:48px!important; border-radius:20px!important; font:800 13.5px/1 var(--au-sans)!important; letter-spacing:0!important;
+  text-transform:none!important; color:var(--g-ink3)!important; transition:background .3s,color .3s,transform .3s var(--g-spring)!important; }
+.rn-jump button:active{ transform:scale(.95); }
+.rn-jump button.on{ color:var(--g-onGrad)!important; background:var(--g-grad)!important; box-shadow:0 8px 22px rgba(229,151,182,.38),inset 0 1px 0 rgba(255,255,255,.55)!important; }
+
+/* ── the three acts: a soft gradient letter, not an outline ── */
+.rn-act{ margin:40px auto 2px!important; padding:0 22px!important; gap:14px!important; }
+.rn-act-no{ font-family:var(--au-serif)!important; font-size:46px!important; -webkit-text-stroke:0!important;
+  background:var(--g-gradText); -webkit-background-clip:text; background-clip:text; color:transparent!important; padding:0 .08em; }
+.rn-act-k{ color:rgb(var(--rn))!important; font-size:11px!important; }
+.rn-act-h{ font-family:var(--au-sans)!important; font-style:normal!important; font-weight:800!important; font-size:clamp(23px,6.2vw,27px)!important; letter-spacing:-.02em!important; }
+.rn-act-q{ color:var(--g-ink2)!important; font-size:13.5px!important; }
+.rn-act-rule{ display:none!important; }
+.rn-wrap{ gap:16px!important; padding:10px 16px 26px!important; }
+
+/* ── numbers: Doto, the dotted face of her score, for the ones that matter ── */
+/* Doto ONLY on big whole quantities — a colon or a long decimal in dots reads as noise («2‡47‡11») */
+.rn-week-km,.rn-vdot,.rn-fit-num .v,.rn-load-num b,.rn-count,.rn-wx-temp{
+  font-family:var(--g-dot)!important; font-style:normal!important; font-weight:900!important; letter-spacing:.01em!important; }
+/* times, paces, distances: Manrope, heavy and tabular — read at a glance, in the sun */
+.rn-rh b,.rn-ps b,.rn-m b,.rn-run-dist,.rn-race-nums span,.rn-today-pace .val{
+  font-family:var(--au-sans)!important; font-style:normal!important; font-weight:800!important; letter-spacing:-.02em!important; font-variant-numeric:tabular-nums; }
+.rn-today-pace .val{ color:rgb(var(--rn))!important; }
+.g-acc{ font-family:var(--au-serif); font-style:italic; font-weight:400; font-size:1.1em; background:var(--g-gradText); -webkit-background-clip:text; background-clip:text; color:transparent; padding:0 .1em 0 .02em; }
+.rn-nd-date b,.rn-sess-date b{ font-family:var(--g-dot)!important; font-style:normal!important; font-weight:900!important; }
+
+/* serif italic stays — but in the gradient, as her app writes a feeling */
+.rn-today-type,.rn-wx-verdict,.rn-race-name,.rn-runhero-type,.rn-beat-state,.rn-sheet-title,.rn-mo .nm{
+  font-family:var(--au-serif)!important; }
+.rn-today-type,.rn-beat-state{ background:var(--g-gradText); -webkit-background-clip:text; background-clip:text; color:transparent!important; padding-right:.12em; }
+.rn-cheer,.rn-nd-prep,.rn-coach-note,.rn-str-note{ color:rgb(var(--rn))!important; }
+.rn-coach-note{ padding:14px 16px!important; border-left-width:1px!important; }
+
+/* ── today: the hero card glows warm ── */
+.rn-today{ padding:20px 18px!important;
+  background:linear-gradient(150deg,rgba(255,236,214,.9),rgba(255,255,255,.62) 55%,rgba(236,226,255,.82))!important; }
+html[data-theme="dusk"] .rn-today{ background:linear-gradient(150deg,rgba(243,192,163,.16),rgba(255,255,255,.06) 55%,rgba(185,162,239,.16))!important; }
+.rn-today-tag{ color:rgb(var(--rn))!important; font-size:11px!important; }
+.rn-today-type{ font-size:clamp(30px,8.4vw,38px)!important; }
+.rn-today-struct{ color:var(--g-ink2)!important; }
+
+/* ── the heartbeat: hers, on glass ── */
+#beatCard{ background:radial-gradient(120% 92% at 50% -4%,rgba(var(--au-glow-rgb),.22),transparent 60%),var(--g-glass)!important; }
+
+/* ── buttons: chips, and ONE gradient for the main thing ── */
+.rn-save,.rn-today-done button,.rn-prev-act button,.rn-ebtn,.rn-seg button,.rn-fc,.rn-group button,.rn-knee-b,.rn-str-done,.rn-sheet-edit,.rn-sess-move,.rn-md{
+  font-family:var(--au-sans)!important; letter-spacing:0!important; text-transform:none!important; border-radius:999px!important;
+  background:var(--g-chip)!important; border:1px solid var(--g-chipLine)!important; color:var(--g-ink)!important; font-weight:700!important;
+  transition:transform .3s var(--g-spring),background .2s!important; }
+.rn-md{ border-radius:14px!important; }
+.rn-save:active,.rn-today-done button:active,.rn-prev-act button:active,.rn-ebtn:active,.rn-fc:active,.rn-knee-b:active{ transform:scale(.95); }
+.rn-save:not(.ghost),.rn-today-done button.prime,.rn-prev-act button.prime,.rn-ebtn.prime,.rn-seg button.on,.rn-fc.on,.rn-group button.on,.rn-str-done.on,.rn-md.cur{
+  background:var(--g-grad)!important; color:var(--g-onGrad)!important; border-color:transparent!important;
+  box-shadow:0 8px 22px rgba(229,151,182,.35),inset 0 1px 0 rgba(255,255,255,.5)!important; }
+.rn-today-done button.on{ background:var(--g-chip)!important; color:rgb(var(--rn))!important; border-color:rgba(var(--rn),.4)!important; box-shadow:none!important; }
+.rn-in,.rn-ein,textarea.rn-in{ background:var(--g-field)!important; border:1px solid var(--g-chipLine)!important; border-radius:16px!important;
+  color:var(--g-ink)!important; font-family:var(--au-sans)!important; font-size:16px!important; }
+.rn-in::placeholder,.rn-ein::placeholder{ color:var(--g-ink3)!important; }
+.rn-import{ background:var(--g-chip)!important; border:1.5px dashed rgba(var(--rn),.35)!important; border-radius:20px!important; }
+
+/* ── week strip, calendar, chips: soft glass pills ── */
+.rn-day{ border-radius:16px!important; background:var(--g-chip)!important; border:1px solid var(--g-chipLine)!important; }
+.rn-day.done{ background:linear-gradient(160deg,rgba(243,192,163,.45),rgba(229,151,182,.4),rgba(185,162,239,.4))!important; border-color:transparent!important; }
+.rn-day.today{ border-color:rgba(var(--rn),.55)!important; box-shadow:0 0 0 2px rgba(var(--rn),.14); }
+.rn-week-bar,.rn-spine-track,.rn-fit-gauge .track{ background:var(--g-sep)!important; }
+.rn-week-fill,.rn-spine-fill{ background:var(--g-grad)!important; }
+
+/* ── the rows: hairlines in her ink, not white ── */
+.rn-nd,.rn-run-row,.rn-sess-row,.rn-zone,.rn-ex,.rn-str-sess,.rn-shoe,.rn-rsplit,.rn-part{ border-color:var(--g-sep)!important; }
+.rn-nd-sh,.rn-wx-chip{ border-color:var(--g-chipLine)!important; }
+
+/* ── the sheet (one run, opened) ── */
+.rn-sheet{ color:var(--g-ink); }
+.rn-sheet::backdrop{ background:rgba(80,40,70,.22)!important; -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); }
+html[data-theme="dusk"] .rn-sheet{ background:rgba(40,24,48,.86)!important; }
+html:not([data-theme="dusk"]) .rn-sheet{ background:rgba(255,250,251,.9)!important; }
+
+/* ── toast ── */
+.rn-toast{ color:rgb(var(--rn))!important; font-family:var(--au-sans)!important; font-weight:700!important; letter-spacing:0!important; }
+
+/* the heartbeat card shrank to its canvas (margin:auto in a column) — it is a card like the rest */
+#beatCard{ width:100%!important; max-width:none!important; margin-left:0!important; margin-right:0!important; align-self:stretch!important; }
+/* on a laptop it is still her phone app, just with room: one calm column */
+.rn-hero,.rn-wrap,.rn-act{ max-width:640px!important; }
+.rn-today{ max-width:none!important; width:100%!important; }
