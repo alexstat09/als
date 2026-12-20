@@ -16,6 +16,7 @@
      sync watchdog, and NOTHING visual (no bar, no ambient background, no launcher, no Nova). -->
 <script>window.ALS_BARE=true;</script>
 <script src="push.js"></script>
+<script src="mera-brain.js"></script>
 <script src="topbar.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -682,6 +683,12 @@ body{font-size:16px}
 .firstl b{font-weight:700;min-width:0;overflow-wrap:anywhere}
 .firstl small{display:block;font-weight:600;color:var(--ink2);font-size:12px;margin-top:1px}
 textarea.inp{height:auto;min-height:128px;padding:12px 14px;resize:vertical;line-height:1.45;font:inherit;font-size:16px}
+
+/* ───────────── Φάση 6 · it thinks ───────────── */
+.field.think .send{animation:p6pulse 1.1s ease-in-out infinite}
+@keyframes p6pulse{50%{transform:scale(.88);opacity:.65}}
+@media (prefers-reduced-motion: reduce){.field.think .send{animation:none;opacity:.6}}
+#toast .bnote,#toast .bwhy{font-size:12.5px;line-height:1.4;color:var(--ink2);margin:8px 2px 0;font-weight:600}
 </style>
 </head>
 <body>
@@ -914,6 +921,14 @@ S.p4={
   wishBd:'Χρόνια πολλά για τα γενέθλιά σου! Να έχεις μια υπέροχη χρονιά, γεμάτη υγεία και χαρά. 🎂',
   wishCopied:'Η ευχή αντιγράφηκε. Κόλλησέ τη στο μήνυμα.', wishHand:'Κράτα το δάχτυλο πάνω στο κείμενο και διάλεξε «Αντιγραφή».',
   ndPast:'γιόρτασε', bdPast:'είχε γενέθλια', yday:'Χθες',
+};
+/* Φάση 6 · it understands */
+S.p6={
+  thinking:'Το σκέφτομαι…',
+  brainNote:'Έτσι το κατάλαβα. Αν κάτι δεν είναι σωστό, πάτα Αναίρεση.',
+  why:{ private:'Ό,τι αφορά τον κύκλο ή το βάρος σου μένει στο κινητό· δεν το στέλνω πουθενά.',
+        offline:'Χωρίς ίντερνετ δεν μπορώ να το σκεφτώ καλύτερα.',
+        fail:'Δεν μπόρεσα να το σκεφτώ αυτή τη φορά.' },
 };
 
 /* ════════════ helpers ════════════ */
@@ -1482,6 +1497,8 @@ function timeIn(n){
   else if((m=n.match(/(?:στισ|at|@|για τισ)\s*(\d{1,2})(?![\d])/))){ h=+m[1]; }
   else return null;
   if(h>23||mi>59) return null;
+  if(!/[:.]/.test(m[0])){ const after=n.slice(m.index+m[0].length);   /* «7 και μισή», «8 και τέταρτο», «9 παρά τέταρτο» (Φάση 6) */
+    if(/^\s*και μιση/.test(after)) mi=30; else if(/^\s*και τεταρτο/.test(after)) mi=15; else if(/^\s*παρα τεταρτο/.test(after)&&h>0){ h-=1; mi=45; } }
   suf=suf.replace(/\./g,'');
   if(/μμ|pm/.test(suf)){ if(h<12) h+=12; }
   else if(/πμ|am/.test(suf)){ if(h===12) h=0; }
@@ -1527,7 +1544,7 @@ function cleanTitle(orig, n, removeRes){
   if(nw.length===1&&SYN[nw[0]]) out=SYN[nw[0]][1];
   return out? out[0].toLocaleUpperCase(S.locale)+out.slice(1) : '';
 }
-const TIME_RES=[/(?:στισ|at|@|για τισ)\s*\d{1,2}(?:[:.]\d{2})?\s*(?:μμ|πμ|pm|am|μ\.μ\.|π\.μ\.)?/g,/\d{1,2}[:.]\d{2}\s*(?:μμ|πμ|pm|am)?/g,/\d{1,2}\s*(?:μμ|πμ|pm|am|μ\.μ\.|π\.μ\.)(?![a-zα-ω])/g,/το απογευμα|το πρωι|το βραδυ/g];
+const TIME_RES=[/(?:στισ|at|@|για τισ)\s*\d{1,2}(?:[:.]\d{2})?\s*(?:μμ|πμ|pm|am|μ\.μ\.|π\.μ\.)?/g,/\d{1,2}[:.]\d{2}\s*(?:μμ|πμ|pm|am)?/g,/\d{1,2}\s*(?:μμ|πμ|pm|am|μ\.μ\.|π\.μ\.)(?![a-zα-ω])/g,/το απογευμα|το πρωι|το βραδυ/g,/και μιση|και τεταρτο|παρα τεταρτο/g];
 
 function splitClauses(text){
   const n=norm(text), cuts=[0], skip=[];
@@ -1537,7 +1554,7 @@ function splitClauses(text){
     if(/^(και|and|&|,)$/.test(sep)){
       const before=n.slice(0,m.index).trim().split(/\s+/).pop(), after=n.slice(m.index+m[0].length).trim().split(/[\s,]+/)[0];
       if(wdOf(before||'')!=null && wdOf(after||'')!=null && before.length>=3 && after.length>=3){ continue; } /* "Δευτέρα και Τετάρτη" stays together */
-      if(/^\d/.test(before||'') && /^μιση/.test(after||'')){ continue; } /* "7 και μισή" stays together */
+      if(/^\d/.test(before||'') && /^(μιση|τεταρτο)/.test(after||'')){ continue; } /* "7 και μισή", "6 και τέταρτο" stay together */
     }
     cuts.push(m.index, m.index+m[0].length);
   }
@@ -1577,7 +1594,8 @@ function parse(text){
     if(/φραση|ρητο|quote|εμπνευσ|inspir/.test(n)){ acts.push({t:'quote'}); continue; }
     /* 0d · birthday / name day */
     if(/γενεθλι|birthday|γιορταζει|γιορτη τησ|γιορτη του/.test(n)){
-      const r=personIn(o,n); if(r){ acts.push({t:'person',...r}); continue; } }
+      const r=personIn(o,n); if(r){ acts.push({t:'person',...r}); continue; }
+      if(dateIn(n)){ acts.push({t:'unknown',text:o}); continue; } }   /* a date it cannot place is never «στις 15» = 15:00 (Φάση 6) */
     /* 0d2 · a race with a date */
     if(/αγωνα|αγωνεσ|race|μαραθωνι|ημιμαραθ/.test(n)&&!/ετρεξα|τρεξιμο/.test(n.split(' ')[0])){ const md=dateIn(n), r={bday:md};
       if(md){ const km=(n.match(/(\d+(?:[.,]\d+)?)\s*(?:χλμ|χιλ|km|k(?![a-zα-ω]))/)||[])[1]; const kmv=km?parseFloat(km.replace(',','.')):/ημιμαραθ/.test(n)?21.1:/μαραθωνι/.test(n)?42.195:10;
@@ -1602,9 +1620,16 @@ function parse(text){
       let mins=mm[1]?+mm[1]:30; if(mm[2]&&/ωρ|hour/.test(mm[2])) mins*=60; acts.push({t:'shift',mins}); continue; }
     /* 3 · sleep */
     if(/κοιμηθηκα|κοιμηθηκε|υπνοσ|υπνο|slept|sleep/.test(n)){
+      /* «από τις 12 μέχρι τις 7» is a span, not 12 hours; «στις 11» alone is a clock time, never hours (Φάση 6) */
+      const sp=n.match(/απο\s*(?:τισ\s*)?(\d{1,2})(?:[:.](\d{2}))?\s*(?:μεχρι|εωσ|ωσ|μεχρι τισ|εωσ τισ)\s*(?:τισ\s*)?(\d{1,2})(?:[:.](\d{2}))?(\s*και μιση)?/);
+      if(sp){ let h0=+sp[1]; if(h0>=8&&h0<=12) h0=(h0+12)%24;   /* she went to bed in the evening: «12» is midnight */
+        const a0=h0*60+(+sp[2]||0), b0=+sp[3]*60+(+sp[4]||(sp[5]?30:0)), span=((b0-a0)%1440+1440)%1440/60;
+        if(span>0&&span<=14){ acts.push({t:'sleep',hours:Math.round(span*4)/4}); continue; } }
+      if(/στισ\s*\d/.test(n)){ if(/μεταφερ|μετακιν|πανε|βαλε|αλλαξε|move/.test(n)){ /* falls through to the move rule */ } else { acts.push({t:'unknown',text:o}); continue; } }
+      else {
       let h=numIn(n); const mi=n.match(/(\d+)\s*(?:και|and)\s*μιση|(\d+)\s*(?:and a half)/); if(mi) h=+(mi[1]||mi[2])+.5;
       const hm2=n.match(/(\d+)[:.](\d{2})/); if(hm2) h=+hm2[1]+ +hm2[2]/60;
-      if(h&&h>0&&h<=14){ acts.push({t:'sleep',hours:Math.round(h*4)/4}); continue; } }
+      if(h&&h>0&&h<=14){ acts.push({t:'sleep',hours:Math.round(h*4)/4}); continue; } } }
     /* 4 · steps */
     if(/βημα|steps|περπατησα|walked/.test(n)){
       const m2=n.match(/(\d{1,3}(?:[.,]\d{3})+|\d+)\s*(χιλ|k|χ)?/);
@@ -1678,10 +1703,13 @@ function parse(text){
     }
     /* 10 · something at a time → move or create */
     const tm=timeIn(n);
+    if(tm!=null&&dateIn(n)){ acts.push({t:'unknown',text:o}); continue; }   /* «στις 9 Σεπτεμβρίου» is a date, not 09:00 today (Φάση 6) */
     if(tm!=null){
       const rest=n.replace(new RegExp(TIME_RES.map(r=>r.source).join('|'),'g'),' ').trim();
       const t=rest?findTask(rest):null;
-      if(t){ acts.push({t:'move',id:t.id,title:t.title,time:tm}); continue; }
+      if(t){ let tm2=tm;   /* a bare morning hour for an evening task means the evening: «ύπνος στις 11» = 23:00 (Φάση 6) */
+        if(tm<720&&t.time!=null&&t.time>=840&&!/πμ|π μ|πρωι|μμ|μ μ|απογευμ|βραδ|μεσημερ|\bam\b|\bpm\b|\d[:.]\d\d/.test(n)) tm2=tm+720;
+        acts.push({t:'move',id:t.id,title:t.title,time:tm2}); continue; }
       const title=cleanTitle(o,raw,[...TIME_RES,/(?<![a-zα-ω])(στο|στη|στην|πηγαινε|μετακινησε|βαλε|move|put)(?![a-zα-ω])/g]);
       if(title){ acts.push({t:'create',title,time:tm,cat:catGuess(n)}); continue; }
     }
@@ -1708,6 +1736,7 @@ function apply(acts){
         syncVitTask();
         lines.push(a.ids==='all'?S.act.suppAll:S.act.supp(ids.map(id=>suppById(id).name).join(', '))); break; }
       case 'move':{ const t=d.tasks.find(x=>x.id===a.id); if(!t) break; t.time=a.time; t.done=false; t.tomorrow=false; t.nudgeOff=false; t.started=false; lines.push(S.act.move(t.title.replace(/\s*\d+′.*$/,''),hm(a.time))); break; }
+      case 'todo':{ d.tasks.push({id:uid(),title:a.title,cat:a.cat,time:null,dur:15,flex:true,prio:2,done:false}); lines.push(S.act.note(a.title,S.sections.any)); break; }
       case 'create':{ d.tasks.push({id:uid(),title:a.title,cat:a.cat,time:a.time,dur:a.cat==='move'?60:30,flex:true,prio:2,done:false}); lines.push(S.act.create(a.title,hm(a.time))); break; }
       case 'shift':{ const n=shiftFlex(a.mins); lines.push(n?S.act.shift(n,a.mins):S.act.shiftNone); break; }
       case 'light':{ if(!d.light&&!offerLight){ offerLight=true; lines.push(S.act.light); } break; }
@@ -1818,6 +1847,18 @@ function firstHtml(){
   const P=firstPicks(); if(!P.length) return `<p class="muted smallp">${S.p4.firstNone}</p>`;
   return `<ol class="firstl">${P.map(({t,why})=>`<li><span class="dm">${t.time==null?'··:··':hm(t.time)}</span><b>${esc(t.title)}<small>${esc(why)}</small></b><button class="btn sm" data-goto="${t.id}">${S.p4.firstGo}</button></li>`).join('')}</ol>`;
 }
+async function dumpRun(lines){
+  const unk=[], parsed=lines.map(line=>{ const acts=parse(line); acts.filter(a=>a.t==='unknown').forEach(a=>unk.push({text:a.text,sentence:line})); return acts.filter(a=>a.t!=='unknown'); });
+  let b=null;
+  if(unk.length){ thinking(true); try{ b=await askBrain(unk); }catch(e){ console.warn('[mera] brain',e); b=null; } finally{ thinking(false); } }
+  const snap=JSON.stringify(st), out=[];
+  for(const known of parsed) if(known.length) out.push(...apply(known).lines);
+  if(b&&b.acts.length) out.push(...apply(b.acts).lines);
+  for(const q of (b?b.left:unk.map(u=>u.text))){ const t=q[0].toLocaleUpperCase(S.locale)+q.slice(1);
+    st.day.tasks.push({id:uid(),title:t,cat:catGuess(norm(q)),time:null,dur:15,flex:true,prio:2,done:false}); out.push(S.act.note(t,S.sections.any)); }
+  lastSnap=snap; save(); closeSheet(); renderAll();
+  toast(out.length>6?[...out.slice(0,5),['＋',S.p4.dumpMore(out.length-5),'']]:out,{brain:!!(b&&b.acts.length)});
+}
 function dumpSheet(){
   sheet(`<h3>${S.p4.dumpK}</h3><p class="faint smallp">${S.p4.dumpP}</p>
     <form class="frm" data-form="dump" style="margin-top:10px"><label class="sr" for="dumpT">${S.p4.dumpK}</label><textarea class="inp" id="dumpT" name="t" rows="6" placeholder="${esc(S.p4.dumpPh)}"></textarea><button class="btn pri">${S.p4.dumpGo}</button></form>
@@ -1918,7 +1959,7 @@ function askHtml(texts){
   return `<div class="ask"><span class="tag">${S.askK}</span><ul>${texts.map(q=>`<li><span aria-hidden="true">🤍</span><span>${esc(S.askWhere(q))}</span></li>`).join('')}</ul>
    <div class="tb"><button class="btn sm pri" data-ask="day">${S.askDay}</button><button class="btn sm pri" data-ask="note">${S.askNote}</button></div></div>`;
 }
-function askToast(texts){ pendingAsk={texts,snap:null}; toast([],{ask:texts,noUndo:true}); }
+function askToast(texts,why){ pendingAsk={texts,snap:null}; toast([],{ask:texts,noUndo:true,why}); }
 function placeAsk(where){
   if(!pendingAsk) return; const {texts:T,snap}=pendingAsk; pendingAsk=null;
   lastSnap=snap||JSON.stringify(st);      /* half-understood sentence: one Undo still takes back all of it */
@@ -1928,35 +1969,113 @@ function placeAsk(where){
   save(); renderAll();
   toast(T.map(q=>S.act.note(q, where==='day'?S.sections.any:S.notesTitle[1])));
 }
-function submit(text){
-  text=(text||'').trim(); if(!text) return;
+async function submit(text){
+  text=(text||'').trim(); if(!text||brainBusy) return;
   /* «αναίρεση» said out loud takes back the last sentence, like the button (only the whole phrase) */
   if(/^(αναιρεση|αναιρεσε|ακυρωσε|ακυρο|ξεκανε το|παρε το πισω|σβησε το τελευταιο|undo)$/.test(norm(text).replace(/[.!]+$/,'').trim())){
     const inp=$('#say'); if(inp) inp.value='';
     if(lastSnap) return undo();
     toast([['↶',S.p4.undoNone,'']],{noUndo:true}); return; }
   const acts=parse(text);
-  const known=acts.filter(a=>a.t!=='unknown');
-  if(!known.length){ askToast(acts.map(a=>a.text)); const inp=$('#say'); if(inp) inp.value=''; return; }
+  let unk=acts.filter(a=>a.t==='unknown').map(a=>a.text), extra=[], why=null;
+  if(unk.length){
+    thinking(true);
+    let b=null; try{ b=await askBrain(unk.map(u=>({text:u,sentence:text}))); }catch(e){ console.warn('[mera] brain',e); b=null; } finally{ thinking(false); }
+    if(b){ extra=b.acts; unk=b.left; why=b.why; } else why='fail';
+  }
+  const known=[...acts.filter(a=>a.t!=='unknown'),...extra];
+  if(!known.length){ askToast(unk,why); const inp=$('#say'); if(inp) inp.value=''; return; }
   const snap=JSON.stringify(st);
-  const r=apply(acts);
-  const unk=acts.filter(a=>a.t==='unknown').map(a=>a.text);
+  const r=apply(known);
   lastSnap=snap; save(); renderAll();
   if(unk.length) pendingAsk={texts:unk,snap};
-  toast(r.lines,{offerLight:r.offerLight,offerCalm:r.offerCalm,ask:unk.length?unk:null});
+  toast(r.lines,{offerLight:r.offerLight,offerCalm:r.offerCalm,ask:unk.length?unk:null,why:unk.length?why:null,brain:extra.length>0});
   /* the part it didn't catch is kept, never dropped — asked in the same message */
   if(r.fx) confetti();
   const inp=$('#say'); if(inp) inp.value='';
+}
+
+/* ════════════ Φάση 6 · the brain ════════════
+   Only what the rules missed, and never a sentence about the cycle or the weight (MeraBrain.isPrivate,
+   checked again on the server). The model proposes; MeraBrain.clean keeps only its schema; brainActs()
+   turns that into the page's own actions, so apply(), Undo and the toast are the ones she knows.
+   Anything not understood goes back to «πού να το βάλω;», with the reason — never silence. */
+let brainBusy=false;
+function thinking(on){
+  brainBusy=on; const f=$('[data-form="say"]'), i=$('#say');
+  if(f) f.classList.toggle('think',on);
+  if(i){ i.readOnly=on; if(on) i.value=''; i.placeholder=on?S.p6.thinking:S.placeholder; }   /* her words are already in hand (and kept if it fails) — an empty field lets «Το σκέφτομαι…» show */
+  const db=$('[data-form="dump"] button'); if(db){ db.disabled=on; db.textContent=on?S.p6.thinking:S.p4.dumpGo; }
+}
+function brainToken(){
+  return new Promise(res=>{
+    const c=window.__alsAuthClient; if(!c||!c.auth||!c.auth.getSession) return res(null);
+    const t=setTimeout(()=>res(null),3000);
+    c.auth.getSession().then(s=>{ clearTimeout(t); res((s&&s.data&&s.data.session&&s.data.session.access_token)||null); }).catch(()=>{ clearTimeout(t); res(null); });
+  });
+}
+function brainActs(list){
+  const out=[];
+  for(const a of list){
+    const cat=a.title?catGuess(norm(a.title)):null;
+    switch(a.t){
+      case 'water': out.push({t:'water',glasses:a.n}); break;
+      case 'supp': out.push({t:'supp',ids:a.ids}); break;
+      case 'todo': out.push(a.time!=null?{t:'create',title:a.title,time:a.time,cat}:{t:'todo',title:a.title,cat}); break;
+      case 'event': { const time=a.time??540;
+        if(a.every==='week') out.push({t:'event',title:a.title,cat,days:a.days,time,repeat:true});
+        else if(a.every==='month') out.push({t:'event',title:a.title,cat,rep:'m',dom:a.dom,time});
+        else if(a.every==='year') out.push({t:'event',title:a.title,cat,rep:'y',md:a.md,time});
+        else out.push({t:'event',title:a.title,cat,date:a.date,time}); break; }
+      case 'note': for(const x of a.items) out.push({t:'note',list:a.list,text:x}); break;
+      case 'done': { const t=findTask(synonymise(norm(a.what))); if(t) out.push({t:'tick',id:t.id,title:t.title}); break; }
+      case 'move': { const t=findTask(synonymise(norm(a.what))); if(t) out.push({t:'move',id:t.id,title:t.title,time:a.time}); break; }
+      case 'shift': out.push({t:'shift',mins:a.mins}); break;
+      case 'sleep': out.push({t:'sleep',hours:a.hours}); break;
+      case 'steps': out.push({t:'steps',n:a.n}); break;
+      case 'run': out.push({t:'run',km:a.km,sec:a.minutes!=null?Math.round(a.minutes*60):null,kind:'Easy'}); break;
+      case 'food': out.push({t:'food',text:a.text,meal:a.meal}); break;
+      case 'mood': out.push({t:'mood',k:a.k}); break;
+      case 'person': out.push({t:'person',name:a.name,bday:a.bday}); break;
+      case 'race': out.push({t:'race',name:a.name,date:a.date,km:a.km}); break;
+      case 'calm': case 'light': case 'quote': out.push({t:a.t}); break;
+    }
+  }
+  return out;
+}
+/* items: [{text, sentence}] → {acts (page actions), left (texts still to ask about), why} */
+async function askBrain(items){
+  const MB=window.MeraBrain, all=items.map(i=>i.text);
+  if(!MB) return {acts:[],left:all,why:'fail'};
+  const send=[], left=[]; let why=null;
+  for(const it of items){ if(MB.isPrivate(it.text)||MB.isPrivate(it.sentence)){ left.push(it.text); why='private'; } else if(send.length<MB.MAX_ITEMS) send.push(it); else left.push(it.text); }
+  if(!send.length) return {acts:[],left,why};
+  const back=w=>({acts:[],left:[...left,...send.map(i=>i.text)],why:why||w});
+  if(navigator.onLine===false) return back('offline');
+  const tok=await brainToken(); if(!tok) return back('fail');
+  const L=supps(), body={today:dkey(now()), now:hm(nowMin()), supps:L.map(s=>({id:s.id,name:s.name})),
+    items:send.map(i=>({text:i.text.slice(0,MB.MAX_TEXT),sentence:i.sentence.slice(0,MB.MAX_TEXT)}))};
+  let j=null;
+  try{
+    const ac=typeof AbortController!=='undefined'?new AbortController():null, to=setTimeout(()=>ac&&ac.abort(),9000);
+    const r=await fetch('/api/nova-chat?mera=understand',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify(body),signal:ac?ac.signal:undefined});
+    clearTimeout(to);
+    if(r.ok) j=await r.json(); else console.warn('[mera] brain HTTP',r.status);
+  }catch(e){ console.warn('[mera] brain',e&&e.name); j=null; }
+  if(!j||!j.ok||!Array.isArray(j.items)){ if(j&&j.error) console.warn('[mera] brain',j.error); return back('fail'); }
+  const ctx={today:body.today,suppIds:L.map(s=>s.id)}, acts=[];
+  send.forEach((it,i)=>{ const got=brainActs(MB.clean((j.items[i]||{}).acts,ctx)); if(got.length) acts.push(...got); else left.push(it.text); });
+  return {acts,left,why};
 }
 
 /* ════════════ toast ════════════ */
 let toastT=null;
 function toast(lines,opt={}){
   const el=$('#toast');
-  el.innerHTML=`${lines.length?`<ul>${lines.map(([i,a,b],k)=>`<li style="animation-delay:${k*70}ms"><span aria-hidden="true">${i}</span><span>${esc(a)}${b?` <span class="ar">→ ${esc(b)}</span>`:''}</span></li>`).join('')}</ul>`:''}${opt.ask?askHtml(opt.ask):''}
+  el.innerHTML=`${lines.length?`<ul>${lines.map(([i,a,b],k)=>`<li style="animation-delay:${k*70}ms"><span aria-hidden="true">${i}</span><span>${esc(a)}${b?` <span class="ar">→ ${esc(b)}</span>`:''}</span></li>`).join('')}</ul>`:''}${opt.brain?`<p class="bnote">✦ ${S.p6.brainNote}</p>`:''}${opt.ask?askHtml(opt.ask):''}${opt.ask&&opt.why&&S.p6.why[opt.why]?`<p class="bwhy">${S.p6.why[opt.why]}</p>`:''}
    <div class="tb">${opt.offerCalm?`<button class="btn sm pri" data-act="breath">🌿 ${S.breathK}</button>`:''}${opt.offerLight?`<button class="btn sm pri" data-act="lightOn">${S.lightDay}</button>`:''}${opt.noUndo?'':`<button class="btn sm" data-act="undo">↶ ${S.undo}</button>`}</div><i class="bar"></i>`;
   el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
-  clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('on'),opt.ask?20000:6000);
+  clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('on'),opt.ask?20000:opt.brain?9000:6000);
 }
 function undo(){
   if(!lastSnap) return;
@@ -2761,13 +2880,8 @@ document.addEventListener('submit',e=>{
   if(k==='kg'){ const v=parseFloat(f.querySelector('input').value.replace(',','.')); if(!(v>=30&&v<=200)) return; lastSnap=JSON.stringify(st); apply([{t:'weight',kg:v}]); save(); renderAll(); toast([S.act.weight(fmtL(v))]); return; }
   if(k==='dump'){ const lines=String(new FormData(f).get('t')||'').split(/\n+/).map(x=>x.trim()).filter(Boolean);
     if(!lines.length){ toast([['✎',S.p4.dumpNone,'']],{noUndo:true}); const a=$('#dumpT'); a&&a.focus(); return; }
-    const snap=JSON.stringify(st), out=[];
-    for(const line of lines){ const acts=parse(line), known=acts.filter(a=>a.t!=='unknown');
-      if(known.length) out.push(...apply(known).lines);
-      for(const a of acts.filter(a=>a.t==='unknown')){ const t=a.text[0].toLocaleUpperCase(S.locale)+a.text.slice(1);
-        st.day.tasks.push({id:uid(),title:t,cat:catGuess(norm(a.text)),time:null,dur:15,flex:true,prio:2,done:false}); out.push(S.act.note(t,S.sections.any)); } }
-    lastSnap=snap; save(); closeSheet(); renderAll();
-    toast(out.length>6?[...out.slice(0,5),['＋',S.p4.dumpMore(out.length-5),'']]:out); return; }
+    if(brainBusy) return;
+    dumpRun(lines); return; }
   if(k.startsWith('goal:')){ const id=k.slice(5), fd=new FormData(f), v=x=>String(fd.get(x)||'').trim();
     const word=v('word'); if(!word){ const w=f.querySelector('[name="word"]'); w&&w.focus(); return; }
     const strip=(x,w)=>norm(x).startsWith(w+' ')?x.slice(w.length+1).trim():x;

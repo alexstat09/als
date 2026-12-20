@@ -17,6 +17,7 @@ var auth = require('./_auth');
 // Which model she thinks with is _model.js's problem, not hers — she asks for
 // the 'text' role and gets the strongest one that's still alive.
 var model = require('./_model');
+var meraBrain = require('./_meraBrain');   // «Η μέρα μου» Φάση 6: ?mera=understand (no 13th function)
 
 function pad(n) { return n < 10 ? '0' + n : '' + n; }
 function localParts(tz) {
@@ -528,6 +529,7 @@ module.exports = async function (req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') { res.status(405).end('POST only'); return; }
   if (!auth.guard(req, res, { name: 'nova', rateMax: 30 })) return;
+  if (/[?&]mera=understand(&|$)/.test(req.url || '')) return meraBrain.handle(req, res, { supa: supa, model: model, auth: auth });
 
   var key = (process.env.GROQ_API_KEY || '').trim();
   if (!key) {

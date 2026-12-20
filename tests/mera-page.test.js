@@ -25,10 +25,7 @@ function ok(name, cond, extra) {
 function section(s) { console.log('\n' + s); }
 const rd = (f) => fs.readFileSync(path.join(ALS, f), 'utf8');
 
-const PAGE = rd('mera.html');
-const SYNC = rd('sync.js');
-const scripts = [...PAGE.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/g)].filter((m) => !/\bsrc=/.test(m[1] || ''));
-const MAIN = scripts.map((m) => m[2]).sort((a, b) => b.length - a.length)[0];
+const { PAGE, SYNC, MAIN, UID, TODAY, el, makeEnv, sleep, wrap, realState } = require('./mera-env');
 
 /* ═══════════════════ 1 · static wiring ═══════════════════ */
 section('1 · wiring');
@@ -68,79 +65,6 @@ ok('topbar bare mode keeps the login gate (authGate is not gated)', !/function a
 ok('mera.html is in NO_VT', /\|mera\)\\\.html\//.test(tb));
 
 /* ═══════════════════ 2 · the page, driven ═══════════════════ */
-const UID = 'chrissie-uuid';
-const TODAY = (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
-
-function el() {
-  const t = { classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } }, dataset: {}, style: {}, value: '', innerHTML: '', textContent: '', children: [], files: null, content: '' };
-  return new Proxy(t, {
-    get(o, p) {
-      if (p in o) return o[p];
-      if (typeof p === 'symbol') return undefined;
-      if (p === 'querySelectorAll' || p === 'getElementsByTagName') return () => [];
-      if (p === 'closest' || p === 'querySelector' || p === 'appendChild' || p === 'cloneNode') return () => el();
-      if (p === 'getBoundingClientRect') return () => ({ top: 0, left: 0, width: 0, height: 0, right: 0, bottom: 0 });
-      return () => {};
-    },
-    set(o, p, v) { o[p] = v; return true; },
-  });
-}
-
-function makeEnv(rows, query) {
-  const store = {};
-  const localStorage = {
-    get length() { return Object.keys(store).length; },
-    key(i) { return Object.keys(store)[i]; },
-    getItem(k) { return Object.prototype.hasOwnProperty.call(store, k) ? store[k] : null; },
-    setItem(k, v) { store[k] = String(v); },
-    removeItem(k) { delete store[k]; },
-  };
-  const cloud = { rows: JSON.parse(JSON.stringify(rows || {})), upserts: [], reads: [] };
-  function builder() {
-    const f = {};
-    const b = {
-      select() { return b; },
-      eq(c, v) { f[c] = v; return b; },
-      limit() { return Promise.resolve({ data: [], error: null }); },
-      maybeSingle() {
-        cloud.reads.push(f.key);
-        const r = cloud.rows[f.key];
-        return Promise.resolve({ data: r ? { data: r, updated_at: '2026-12-19T08:00:00.000Z' } : null, error: null });
-      },
-      upsert(row) { cloud.upserts.push(JSON.parse(JSON.stringify(row))); cloud.rows[row.key] = JSON.parse(JSON.stringify(row.data)); return Promise.resolve({ error: null }); },
-    };
-    return b;
-  }
-  const supa = {
-    from() { return builder(); },
-    auth: { getSession() { return Promise.resolve({ data: { session: { user: { id: UID }, access_token: 'jwt' } } }); }, onAuthStateChange() {} },
-    channel() { const c = { on() { return c; }, subscribe() { return c; } }; return c; },
-  };
-  const errors = [];
-  const doc = el();
-  Object.assign(doc, { documentElement: el(), body: el(), activeElement: null, hidden: false, addEventListener() {}, createElement: () => el(), querySelector: () => el(), getElementById: () => el(), fonts: { ready: Promise.resolve() } });
-  const g = {
-    localStorage, document: doc, navigator: { userAgent: 'node', platform: 'node', maxTouchPoints: 0, onLine: true },
-    location: { search: query || '', hash: '', href: 'https://x/mera.html' + (query || ''), pathname: '/mera.html' },
-    history: { replaceState() {} }, matchMedia: () => ({ matches: false, addEventListener() {}, addListener() {} }),
-    addEventListener() {}, removeEventListener() {}, scrollTo() {}, requestAnimationFrame: (f) => setTimeout(f, 0), cancelAnimationFrame() {},
-    getComputedStyle: () => ({ getPropertyValue: () => '' }),
-    setTimeout, clearTimeout, setInterval: () => 0, clearInterval,
-    console: { log() {}, warn() {}, error: (...a) => errors.push(a.join(' ')) },
-    confirm: () => true, alert() {}, URL, URLSearchParams, Blob: function () {}, Intl, crypto: { randomUUID: () => Math.random().toString(36).slice(2) },
-    JSON, Date, Object, Array, String, Number, Math, Promise, RegExp, isNaN, Set, Map, Symbol, Error, parseInt, parseFloat,
-  };
-  g.supabase = { createClient: () => supa };
-  g.__alsAuthClient = supa;
-  const ctx = vm.createContext(g);
-  ctx.window = ctx; ctx.self = ctx;
-  vm.runInContext(SYNC, ctx, { filename: 'sync.js' });
-  return { ctx, store, cloud, errors, run() { vm.runInContext(MAIN, ctx, { filename: 'mera.html' }); }, ev: (s) => vm.runInContext(s, ctx) };
-}
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const wrap = (s, ts) => ({ _ts: ts, v: 3, s: JSON.stringify(s) });
-const realState = (extra) => Object.assign({ v: 3, name: 'Χρυσούλα', theme: 'pearl', waterGoal: 9, wake: 390, bed: 1350, coffeeAt: 400, setupDone: true, people: [{ id: 'p1', name: 'Νίκος', rel: '', bday: '12-05' }], races: [], history: {}, events: [], journal: {}, notes: { shop: [{ id: 'n1', t: 'Φακές', d: false }], home: [], ideas: [] } }, extra || {});
-
 (async function main() {
   section('2 · fresh phone, her day already in the cloud (A)');
   {
@@ -369,7 +293,8 @@ const realState = (extra) => Object.assign({ v: 3, name: 'Χρυσούλα', the
     ok('saying «αναίρεση» takes back the last sentence', w1 === w0 + 2 && E('st.day.water') === w0, w0 + '→' + w1 + '→' + E('st.day.water'));
     E("submit('αναίρεση')");
     ok('…and with nothing to take back it says so, changes nothing', E('st.day.water') === w0);
-    ok('«αναίρεση» inside a longer sentence is NOT an undo', (E("submit('αναίρεση συνδρομής στο γυμναστήριο')"), E('st.day.water') === w0 && !!E('lastSnap||pendingAsk')));
+    await E("submit('αναίρεση συνδρομής στο γυμναστήριο')");
+    ok('«αναίρεση» inside a longer sentence is NOT an undo', E('st.day.water') === w0 && !!E('lastSnap||pendingAsk'));
 
     // Sunday
     click({ wq: 'sl:5' }); click({ wq: 'me:2' });
@@ -415,7 +340,7 @@ const realState = (extra) => Object.assign({ v: 3, name: 'Χρυσούλα', the
 
     // brain dump + first picks
     E('lastSnap=null'); const n0 = E('st.day.tasks.length');
-    send('dump', { t: 'Να πάρω τηλέφωνο τον Κώστα\n\nΠλυντήριο ρούχων\nήπια 1 ποτήρι νερό' });
+    send('dump', { t: 'Να πάρω τηλέφωνο τον Κώστα\n\nΠλυντήριο ρούχων\nήπια 1 ποτήρι νερό' }); await sleep(50);
     ok('the dump puts every line somewhere, in one go', E('st.day.tasks.length') >= n0 + 2 && E("st.day.tasks.some(t=>/Κώστα/.test(t.title))"));
     E('undo()');
     ok('…and one Undo takes all of it back', E('st.day.tasks.length') === n0);
@@ -440,6 +365,105 @@ const realState = (extra) => Object.assign({ v: 3, name: 'Χρυσούλα', the
 
     const dm = makeEnv({}, '?demo=1'); dm.run(); await sleep(600);
     ok('the sample shows the Sunday insight (3 seeded weeks) and never reads the cloud', dm.ev('Object.keys(st.weekly).length') === 3 && dm.ev('insights().lines!==null') && dm.cloud.reads.length === 0 && dm.cloud.upserts.length === 0);
+  }
+
+  section('10 · it understands (Φάση 6): the page side, with a fake server');
+  {
+    const BRAIN = rd('mera-brain.js');
+    const mk = (query) => {
+      const env = makeEnv({ mera: { 'mera:v1': wrap(realState(), 5000) } }, query);
+      const L = {}; env.ctx.document.addEventListener = (t, f) => { (L[t] = L[t] || []).push(f); };
+      env.ctx.FormData = function (f) { return { get: (k) => (f._fd[k] == null ? null : f._fd[k]) }; };
+      env.ctx.AbortController = AbortController;
+      vm.runInContext(BRAIN, env.ctx, { filename: 'mera-brain.js' });
+      env.calls = []; env.reply = () => ({ ok: true, items: [] }); env.http = 200;
+      env.ctx.fetch = async (url, o) => { const b = JSON.parse(o.body); env.calls.push({ url, headers: o.headers, body: b }); if (env.http === 'throw') throw new Error('net');
+        return { ok: env.http === 200, status: env.http, json: async () => env.reply(b) }; };
+      const SAY = { value: '', placeholder: '', readOnly: false, dataset: {}, style: {}, classList: { toggle() {}, add() {}, remove() {}, contains: () => false }, focus() {}, blur() {}, addEventListener() {} };
+      const q0 = env.ctx.document.querySelector; env.ctx.document.querySelector = (sel) => (sel === '#say' ? SAY : q0(sel)); env.SAY = SAY;
+      env.L = L; return env;
+    };
+    const env = mk(); env.run(); await sleep(2000);
+    const E = (x) => env.ev(x);
+    ok('the page has MeraBrain (the shared rules) loaded', E('typeof window.MeraBrain') === 'object');
+
+    E('lastSnap=null'); await E("submit('ήπια 2 ποτήρια νερό')");
+    ok('a sentence the rules understand never calls the server', env.calls.length === 0);
+
+    env.reply = (b) => ({ ok: true, items: b.items.map(() => ({ acts: [{ t: 'todo', title: 'Πλύσιμο κουρτινών', time: null }] })) });
+    const n0 = E('st.day.tasks.length'), w0 = E('st.day.water');
+    await E("submit('ήπια ένα ποτήρι νερό και να πλύνω τις κουρτίνες')");
+    const c = env.calls[0] || { body: { items: [] }, headers: {} };
+    ok('only the part the rules missed is sent, with the whole sentence as context', env.calls.length === 1 && c.body.items.length === 1 && /κουρτ/.test(c.body.items[0].text) && !/νερ/.test(c.body.items[0].text) && /νερό/.test(c.body.items[0].sentence), JSON.stringify(c.body.items));
+    ok('…to her own origin, with her session token, and today\'s date', c.url === '/api/nova-chat?mera=understand' && c.headers.Authorization === 'Bearer jwt' && c.body.today === TODAY && /^\d\d:\d\d$/.test(c.body.now));
+    ok('both halves land: the water (rules) and the new task (model)', E('st.day.water') === w0 + 1 && E('st.day.tasks.length') === n0 + 1 && E("st.day.tasks.some(t=>t.title==='Πλύσιμο κουρτινών'&&t.time==null)"));
+    E('undo()');
+    ok('…and ONE Undo takes back the whole sentence', E('st.day.water') === w0 && E('st.day.tasks.length') === n0);
+
+    env.calls.length = 0;
+    const pr = await E("askBrain([{text:'πήρα δυο κιλά αυτές τις γιορτές',sentence:'πήρα δυο κιλά αυτές τις γιορτές'}])");
+    ok('a weight sentence is never sent; she is asked, and told why', env.calls.length === 0 && pr.why === 'private' && pr.left.length === 1);
+    const mixed = await E("askBrain([{text:'αύριο γιατρός',sentence:'ζυγίστηκα και αύριο γιατρός'}])");
+    ok('…not even a harmless part of a sentence that mentions it', env.calls.length === 0 && mixed.why === 'private');
+
+    env.ctx.navigator.onLine = false; E('pendingAsk=null');
+    await E("submit('να πλύνω τις κουρτίνες')");
+    ok('offline: no call, nothing lost — it waits in «πού να το βάλω;»', env.calls.length === 0 && E('pendingAsk&&pendingAsk.texts.length') === 1);
+    ok('…and the reason is «offline»', (await E("askBrain([{text:'να πλυνω',sentence:'να πλυνω'}])")).why === 'offline');
+    env.ctx.navigator.onLine = true;
+
+    for (const [h, label] of [[500, 'a 500'], ['throw', 'a network error']]) {
+      env.http = h; env.calls.length = 0; E('pendingAsk=null');
+      const r = await E("askBrain([{text:'να πλυνω τις κουρτινες',sentence:'να πλυνω τις κουρτινες'}])");
+      ok(label + ' → «fail», and the sentence is kept to ask about', env.calls.length === 1 && r.why === 'fail' && r.left.length === 1 && r.acts.length === 0);
+    }
+    env.http = 200; env.reply = () => ({ error: 'rate' });
+    ok('a server that says error → «fail», never a silent nothing', (await E("askBrain([{text:'x y',sentence:'x y'}])")).why === 'fail');
+
+    env.reply = () => ({ ok: true, items: [{ acts: [{ t: 'weight', kg: 61 }, { t: 'cycle' }, { t: 'event', title: 'Γιατρός', date: E('dkey(addDays(now(),1))'), time: '18:00' }] }] });
+    const ev0 = E('st.events.length'), wt0 = E('JSON.stringify(st.weights)');
+    await E("submit('ο Νίκος με πήρε τηλέφωνο για εκείνο το θέμα')");
+    ok('whatever the server says, the page itself drops weight/cycle and keeps the appointment', E('st.events.length') === ev0 + 1 && E('JSON.stringify(st.weights)') === wt0 && E('st.events[st.events.length-1].time') === 1080);
+
+    env.reply = () => ({ ok: true, items: [{ acts: [{ t: 'done', what: 'λαϊκή' }] }] });
+    E("st.day.tasks.find(t=>t.id==='shop').done=false");
+    await E("submit('ξεμπέρδεψα με αυτό που λέγαμε στην αγορά')");
+    ok('«done» by name ticks HER task, found on the phone (the model never sees her list)', E("st.day.tasks.find(t=>t.id==='shop').done") === true && !JSON.stringify(env.calls[env.calls.length - 1].body).includes('Λαϊκή'));
+    env.reply = () => ({ ok: true, items: [{ acts: [{ t: 'move', what: 'κάτι που δεν υπάρχει', time: '20:00' }] }] });
+    E('pendingAsk=null'); await E("submit('πάνε το άλλο για αργότερα')");
+    ok('a task the model names but she does not have → asked, not invented', E('pendingAsk&&pendingAsk.texts.length') === 1);
+
+    env.calls.length = 0;
+    env.reply = (b) => ({ ok: true, items: b.items.map((it, i) => ({ acts: i < 2 ? [{ t: 'note', list: 'shop', items: ['Είδος ' + i] }] : [] })) });
+    const nt = E('st.day.tasks.length'), ns = E('st.notes.shop.length');
+    E('lastSnap=null');
+    for (const f of env.L.submit) f({ target: { closest: () => ({ dataset: { form: 'dump' }, _fd: { t: 'λείπουν αυγά\nκάτι για το σπίτι\nτο άλλο εκείνο\nήπια 1 ποτήρι νερό' }, querySelector: () => null }) }, preventDefault() {} });
+    await sleep(80);
+    ok('the dump asks about all its unknown lines in ONE call', env.calls.length === 1 && env.calls[0].body.items.length === 3, env.calls.map((x) => x.body.items.length).join());
+    ok('…what the model understood goes in its place, the rest still becomes a task', E('st.notes.shop.length') === ns + 2 && E('st.day.tasks.length') === nt + 1);
+    E('undo()');
+    ok('…and one Undo takes all of it back', E('st.notes.shop.length') === ns && E('st.day.tasks.length') === nt);
+
+    let release; env.ctx.fetch = (u, o) => { env.calls.push(1); return new Promise((r) => { release = () => r({ ok: true, status: 200, json: async () => ({ ok: true, items: [{ acts: [] }] }) }); }); };
+    env.calls.length = 0;
+    env.SAY.value = 'αυτό με τον λογιστή το κανονίσαμε';
+    const p1 = E("submit($('#say').value)"); await sleep(30);
+    ok('while it thinks, the field shows «Το σκέφτομαι…» — her words cleared, not hiding it — and is read-only', env.SAY.value === '' && env.SAY.placeholder === E('S.p6.thinking') && env.SAY.readOnly === true);
+    ok('while it thinks, she sees it thinking and a second sentence is not sent twice', E('brainBusy') === true && (await E("submit('μπλα μπλα ξέρεις εσύ')"), env.calls.length === 1));
+    release(); await p1;
+    ok('…and it is free again afterwards, the field writable with its usual hint', E('brainBusy') === false && env.SAY.readOnly === false && env.SAY.placeholder === E('S.placeholder'));
+
+    const dm = mk('?demo=1'); dm.reply = () => ({ ok: true, items: [{ acts: [{ t: 'calm' }] }] }); dm.run(); await sleep(600);
+    await dm.ev("submit('μου την έδωσε η προϊσταμένη')");
+    ok('the sample can try the brain (it is not her data) — and still never reads or writes the cloud', dm.calls.length === 1 && dm.cloud.reads.length === 0 && dm.cloud.upserts.length === 0 && dm.ev('st.day.calm') === true);
+
+    const P = (x) => JSON.stringify(E('parse(' + JSON.stringify(x) + ')'));
+    ok('rules: «κοιμήθηκα από τις 12 μέχρι τις 7» = 7 hours, not 12', /"hours":7\}/.test(P('κοιμήθηκα από τις 12 μέχρι τις 7')) && /"hours":7.5/.test(P('κοιμήθηκα από τις 11 έως τις 6 και μισή')));
+    ok('rules: «μετάφερε τον ύπνο στις 11» moves bedtime to 23:00 — not 11 hours of sleep', /"t":"move","id":"bed".*"time":1380/.test(P('μετάφερε τον ύπνο στις 11')));
+    ok('rules: «το μαγείρεμα πάνε το στις 8» = 20:00; «στις 10 το πρωί» stays morning', /"time":1200/.test(P('το μαγείρεμα πάνε το στις 8')) && /"time":600/.test(P('μετάφερε το μαγείρεμα στις 10 το πρωί')));
+    ok('rules: «7 και μισή» = 19:30, «9 παρά τέταρτο» = 08:45, «6 και τέταρτο» stays one clause', /"time":1170/.test(P('βάλε το μαγείρεμα για τις 7 και μισή')) && /"time":525/.test(P('γιατρός αύριο στις 9 παρά τέταρτο')) && !/unknown/.test(P('πιλάτες στις 6 και τέταρτο')));
+    ok('rules: «στις 9 Σεπτεμβρίου» is a date — never a to-do at 09:00 today', /^\[\{"t":"unknown"/.test(P('η επέτειός μας είναι στις 9 Σεπτεμβρίου')) && /^\[\{"t":"unknown"/.test(P('η μαμά μου γιορτάζει στις 15 Αυγούστου')));
+    ok('console stayed clean', env.errors.length === 0 && dm.errors.length === 0, env.errors.concat(dm.errors).join(' | '));
   }
 
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
