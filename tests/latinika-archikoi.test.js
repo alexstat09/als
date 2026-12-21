@@ -15,7 +15,8 @@ try { out = cp.execFileSync(process.execPath, [path.join(ROOT, 'tools/latinika/a
 catch (e) { ok(false, 'ο builder έσκασε: ' + (e.stdout || e.message)); }
 /* XX (14/12/26, als-v822): το XX πέρασε σε JSON πακέτο → 756 → 758 τύποι/ασκήσεις (δες latinika-archikoi-data.test.js). */
 /* XXXV (18/12/26): πακέτο → 758 → 760 τύποι/ασκήσεις (2 περιφραστικοί χωριστά) · 338 → 339 ρήματα (το απρόσωπο placet, λήμμα του βιβλίου, δίπλα στο placeo των άλλων κειμένων). */
-ok(/✓ σελίδα: 35 κείμενα XVI–L · 760 τύποι · 339 ρήματα · φύλλο 760 ασκήσεις/.test(out), 'ο builder: 35 κείμενα · 760 τύποι · 339 ρήματα · 760 ασκήσεις (' + (out.match(/✓ σελίδα[^\n]*/) || [''])[0] + ')');
+/* XXXVI (21/12/26): πακέτο → 760 → 761 τύποι/ασκήσεις (mirāti|sunt χωριστά) · 339 ρήματα ίδια. */
+ok(/✓ σελίδα: 35 κείμενα XVI–L · 761 τύποι · 339 ρήματα · φύλλο 761 ασκήσεις/.test(out), 'ο builder: 35 κείμενα · 761 τύποι · 339 ρήματα · 761 ασκήσεις (' + (out.match(/✓ σελίδα[^\n]*/) || [''])[0] + ')');
 const PAGE = read('latinika-archikoi.html');
 ok(PAGE === before, 'η σελίδα στο repo = το build (μην την αγγίζεις με το χέρι)');
 ok(read('latinika.html') === libBefore, 'η κάρτα της latinika.html = ό,τι γράφει ο builder');
@@ -55,10 +56,10 @@ for (const t of data.DATA.TEXTS){
   if (!T || T.length !== t.rows.length) { tgOk = false; continue; }
   T.forEach((x, i) => { nT++; if (!x || JSON.stringify(x) !== JSON.stringify(S0[i].slice(0, 3))) tgOk = false; });
 }
-ok(tgOk && nT === 760, 'οι 760 απαντήσεις του φύλλου = της γεννήτριας (latin-engine.js), καμία με το χέρι (' + nT + ')');
+ok(tgOk && nT === 761, 'οι 761 απαντήσεις του φύλλου = της γεννήτριας (latin-engine.js), καμία με το χέρι (' + nT + ')');
 ok(Object.keys(data.DATA.LEX).length === 339, '339 ρήματα');
 const lib = read('latinika.html');
-ok(/<span class="g">339<\/span>\s*<b>Αρχικοί χρόνοι<\/b>\s*<small>Τα 339 ρήματα των 35 κειμένων XVI–L: κάρτες με τον τύπο όπως είναι στο κείμενο, και φύλλο γραμματικής με 760 ασκήσεις\.<\/small>/.test(lib), 'κάρτα «Αρχικοί χρόνοι»: 339 · 35 κείμενα · XVI–L · 760 (μετρημένα)');
+ok(/<span class="g">339<\/span>\s*<b>Αρχικοί χρόνοι<\/b>\s*<small>Τα 339 ρήματα των 35 κειμένων XVI–L: κάρτες με τον τύπο όπως είναι στο κείμενο, και φύλλο γραμματικής με 761 ασκήσεις\.<\/small>/.test(lib), 'κάρτα «Αρχικοί χρόνοι»: 339 · 35 κείμενα · XVI–L · 761 (μετρημένα)');
 
 /* ── 4 · η σελίδα ΤΡΕΧΕΙ — στουμπωμένο DOM + το ΑΛΗΘΙΝΟ study-stamp.js ── */
 const STAMP_SRC = read('study-stamp.js');
@@ -99,7 +100,7 @@ function boot(store, opt){
   ok(/Δεν έχεις ξεκινήσει ακόμα\. <b>Ξεκίνα από το XVI<\/b>/.test(h), 'άδεια: «Δεν έχεις ξεκινήσει ακόμα. Ξεκίνα από το XVI»');
   ok((h.match(/class="tx" data-n="/g) || []).length === 35, '35 κάρτες κειμένων, όλες ζωντανές (' + (h.match(/class="tx" data-n="/g) || []).length + ')');
   ok(!/tx off|μετά το demo/.test(h), 'καμία «μετά το demo» κάρτα');
-  ok(/<div class="bn">35<small>XVI–L<\/small>/.test(h) && /<div class="bn">760<small>339 ρήματα<\/small>/.test(h), 'ταινία: 35 XVI–L · 760 τύποι · 339 ρήματα');
+  ok(/<div class="bn">35<small>XVI–L<\/small>/.test(h) && /<div class="bn">761<small>339 ρήματα<\/small>/.test(h), 'ταινία: 35 XVI–L · 761 τύποι · 339 ρήματα');
   ok(/<b>XVI<\/b> · 22 ρήματα|<b>XVI<\/b> · \d+ ρήματα · 22 ασκήσεις/.test(h), 'προεπιλογή: το XVI, με τις 22 ασκήσεις του');
   ok(b.els.saveT.textContent === 'Σώθηκε εδώ · συγχρονισμός…', 'πριν απαντήσει το cloud ΔΕΝ λέει «σε κάθε συσκευή»');
   ok(!('latarx:v2' in b.store), 'η αρχική ΔΙΑΒΑΖΕΙ μόνο — καμία εγγραφή (σταθ. 31 κανόνας 1)');
@@ -152,7 +153,7 @@ function boot(store, opt){
   /* όλα τα 35: η μπάρα δεν σπάει */
   A.UI = {sel:WANT.slice(), onlyNew:false};
   A.startCards(Object.keys(A.P.verbs).concat(Object.keys(data.DATA.LEX)));
-  ok(/class="rails many dense"/.test(b.els.app.innerHTML) && A.Q.length === 760, 'Όλα: 760 κάρτες, μπάρα «many dense» (ετικέτα μόνο του τρέχοντος)');
+  ok(/class="rails many dense"/.test(b.els.app.innerHTML) && A.Q.length === 761, 'Όλα: 761 κάρτες, μπάρα «many dense» (ετικέτα μόνο του τρέχοντος)');
   /* «μόνο τα καινούργια»: πρώτη εμφάνιση με σειρά βιβλίου */
   A.UI = {sel:[17], onlyNew:true}; A.home();
   const m17 = A.textVerbs(17).filter(m => !A.textVerbs(16).includes(m)).length;

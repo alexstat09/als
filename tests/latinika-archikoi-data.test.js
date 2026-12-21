@@ -28,10 +28,11 @@ const packRows = R.TEXTS.filter(t => PACKED.includes(t.n)).reduce((a, t) => a + 
 /* XXXIII (06/12/26): το πακέτο XXXIII βγάζει 4 τύπους παραπάνω από το παλιό json (425 → 429 · φύλλο 750 → 754): 26 ρηματικοί τύποι, μαζί τα γερουνδιακά της ΠΠΣ και τα sum. */
 /* XXXIV (14/12/26): το πακέτο XXXIV βγάζει 2 τύπους παραπάνω από το παλιό json (429 → 431 · φύλλο 754 → 756): 26 ρηματικοί τύποι, μαζί τα 4 σουπίνα. */
 /* XXXV (18/12/26): το πακέτο XXXV βγάζει 2 τύπους παραπάνω από το παλιό json (431 → 433 · φύλλο 758 → 760): funerātus|est και desertum|esse χωριστά, όπως σε όλα τα πακέτα. */
-ok(R.nRows + packRows === 433, 'τύποι στα 20 κείμενα XXX, XXXII–L (json ' + R.nRows + ' + πακέτα ' + packRows + ', περιμένω 433)');
-ok(Object.keys(D0.LEX).length <= 150 && Object.keys(D0.LEX).length >= 100, 'νέα ρήματα: ' + Object.keys(D0.LEX).length + ' (150 στην αρχή· μόνο λιγοστεύουν όσο μπαίνουν πακέτα)');
+/* XXXVI (21/12/26): πακέτο → 760 → 761 τύποι (mirāti|sunt χωριστά, όπως σε όλα τα πακέτα) · ρήματα ίδια (339) · τα «νέα ρήματα» του json πέφτουν σε 92 (κάτω όριο 100 → 50: μόνο λιγοστεύουν). */
+ok(R.nRows + packRows === 434, 'τύποι στα 20 κείμενα XXX, XXXII–L (json ' + R.nRows + ' + πακέτα ' + packRows + ', περιμένω 434)');
+ok(Object.keys(D0.LEX).length <= 150 && Object.keys(D0.LEX).length >= 50, 'νέα ρήματα: ' + Object.keys(D0.LEX).length + ' (150 στην αρχή· μόνο λιγοστεύουν όσο μπαίνουν πακέτα)');
 /* XX (14/12/26, als-v822): το XX πέρασε σε JSON πακέτο → 19 → 21 τύποι (delātus|est, factus|est χωριστά, όπως σε όλα τα πακέτα) · φύλλο 756 → 758. */
-ok(R.nEx === 760 && R.nEx === R.TEXTS.reduce((a, t) => a + t.rows.length, 0), 'ασκήσεις φύλλου: ' + R.nEx + ' = μία ανά τύπο, 35 κείμενα');
+ok(R.nEx === 761 && R.nEx === R.TEXTS.reduce((a, t) => a + t.rows.length, 0), 'ασκήσεις φύλλου: ' + R.nEx + ' = μία ανά τύπο, 35 κείμενα');
 ok(SH.CATS.every(c => R.cats[c] >= 40), 'και οι 9 κατηγορίες με ≥ 40 ασκήσεις: ' + JSON.stringify(R.cats));
 for (const n of NEW) ok(D0.texts[n].rows.length >= 10, D0.texts[n].r + ': ≥ 10 ρηματικοί τύποι (' + D0.texts[n].rows.length + ')');
 ok(Object.values(D0.texts).every(t => t.t && /^[Α-ΩΆ-Ώ ,«»'.-]+$/.test(t.t)), 'κάθε κείμενο έχει τον τίτλο του βιβλίου');

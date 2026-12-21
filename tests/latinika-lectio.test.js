@@ -886,12 +886,14 @@ var WORD = ORD[PACKS.length];
 ok(!!WORD, 'υπάρχει ελληνικό αριθμητικό για ' + PACKS.length + ' πακέτα (αλλιώς συμπλήρωσέ το)');
 ok(TEXT.indexOf(WORD + ' ενότητες') > 0 && TEXT.indexOf(WORD.toLowerCase() + ' ενότητες') > 0,
   '   το hero λέει «' + WORD.toLowerCase() + ' ενότητες», και στον τίτλο και στο κλείσιμο');
+/* XXXVI (21 πακέτα): ΣΥΝΘΕΤΟ αριθμητικό — το σωστό «είκοσι μία ενότητες» περιέχει το «μία ενότητες»· σβήσε πρώτα το σωστό. */
+var TEXT_X = TEXT.split(WORD + ' ενότητες').join(' ').split(WORD.toLowerCase() + ' ενότητες').join(' ');
 Object.keys(ORD).forEach(function (k) {
   if (+k === PACKS.length) return;
   var w = ORD[k];
   /* ΟΛΟΚΛΗΡΗ λέξη (XXVIII, 14 πακέτα): το «Δεκατέσσερις ενότητες» περιέχει το «τέσσερις ενότητες» */
   var whole = new RegExp('(^|[^Α-Ωα-ωΆ-ώ])(' + w + '|' + w.toLowerCase() + ') ενότητες');
-  ok(!whole.test(TEXT),
+  ok(!whole.test(TEXT_X),
     '⛔ και ΔΕΝ λέει πουθενά «' + w.toLowerCase() + ' ενότητες» — είναι ' + WORD.toLowerCase());
 });
 ok(HUB.indexOf('Τρεις απαντήσεις') > 0,

@@ -142,7 +142,7 @@ voice «αναίρεση», tiered medals, hide/reorder cards — all inside `me
 
 **Study** — `latinika.html` (Λατινικά, **als-v587 — ΤΟ ΕΞΩΦΥΛΛΟ · + `latinika-eisagogi.html` /
 `latinika-lectio16.html` / `latinika-lectio17.html` / `latinika-lectio18.html` /
-`latinika-lectio19.html` / `latinika-lectio20.html` / `latinika-lectio21.html` / `latinika-lectio22.html` / `latinika-lectio23.html` / `latinika-lectio24.html` / `latinika-lectio25.html` / `latinika-lectio26.html` / `latinika-lectio27.html` / `latinika-lectio28.html` / `latinika-lectio29.html` / `latinika-lectio30.html` / `latinika-lectio31.html` / `latinika-lectio32.html` / `latinika-lectio33.html` / `latinika-lectio34.html` / `latinika-lectio35.html`**), `tonos.html` (Τονισμός,
+`latinika-lectio19.html` / `latinika-lectio20.html` / `latinika-lectio21.html` / `latinika-lectio22.html` / `latinika-lectio23.html` / `latinika-lectio24.html` / `latinika-lectio25.html` / `latinika-lectio26.html` / `latinika-lectio27.html` / `latinika-lectio28.html` / `latinika-lectio29.html` / `latinika-lectio30.html` / `latinika-lectio31.html` / `latinika-lectio32.html` / `latinika-lectio33.html` / `latinika-lectio34.html` / `latinika-lectio35.html` / `latinika-lectio36.html`**), `tonos.html` (Τονισμός,
 als-v450), `istoria.html` (Ιστορία, als-v451, **+ `istoria-voithima.html`
 (als-v542) + `istoria-themata.html` (als-v573) + `istoria-grapto.html`
 (als-v575) + `istoria-sarosi.html` (als-v576)**), `arxaia.html` (Αρχαία, **ΓΝΩΣΤΟ = ΤΟ ΕΞΩΦΥΛΛΟ, als-v588**,
@@ -1303,6 +1303,15 @@ quod susceptum/deportātum est/erat · patre imperatōre → dum … est · cum 
 `lectio20_known_v1` + s1…s12 ίδια → η πρόοδός του μένει. Τέσσερα «Να ρωτήσεις»: Exclūsus χρονική/αιτιολογική · exterritus est/erat ·
 extractum παθητικά/ενεργητικά · Hermaeum κατηγορούμενο/παράθεση (+ esset/sit στο moritūrum). ΤΥΠΟΓΡΑΦΙΚΟ: ΔΕΝ ΒΡΕΘΗΚΕ.
 Test: το XX βγήκε από PACKS/NS/checkRow (μπαίνει μόνο του)· Αρχικοί 756 → 758 τύποι.
+
+⭐⭐ **als-v833 (21/12/26) — `latinika-lectio36.html` (Μια απόπειρα δωροδοκίας) + ΦΑΚΟΣ «Τελικές».**
+`tools/latinika/lectio36.json` (+ `lectio36.s4e.json`, study4exams course **177**): 3 σκηνές / 7 ενότητες / 13 προτάσεις /
+8 κάρτες / 5 παγίδες, 66 λήμματα, μάθημα = `seq` «οι τελικές» (ut · nē · quo + συγκριτικός · γερουνδιακό του σκοπού).
+Μετάφραση = «Translatio» της φωτογραφίας (σελ. 118). Σημειώσεις του: σύνταξη λέξη-λέξη · quo + facilius · assidentem/cenantem
+κατηγορηματικές · missum → quod missum erat · σύμπτυξη σε αφαιρ. απόλυτη · οι 4 μετατροπές του ut eo uterētur. Ένα «Να ρωτήσεις»:
+σουπίνο/γερούνδιο εκεί θέλουν ταυτοπροσωπία (attulissent = Σαμνίτες · uterētur = Κούριος). ΤΥΠΟΓΡΑΦΙΚΟ: δεν βρέθηκε.
+⭐ Αλλαγή προτύπου/lib: νέος φακός `tel` = σημάδι «(τελ. · …)» στο `f` (diff παλιών = μόνο γραμμές φακού) · το stale-check του
+s4eDiffs αγνοεί πια diff που δηλώνει μόνο συζυγία (affero). Archikoi 760 → 761 τύποι. Φρουρός αριθμητικού: «είκοσι μία ενότητες».
 
 ⭐⭐ **als-v824 (18/12/26) — `latinika-lectio35.html` (Ο φιλόσοφος μπροστά στα δεινά της εξορίας) + ΦΑΚΟΣ «Αιτιολογικές».**
 `tools/latinika/lectio35.json` (+ `lectio35.s4e.json`, study4exams course **178**): 3 σκηνές / 8 ενότητες / 15 προτάσεις /
