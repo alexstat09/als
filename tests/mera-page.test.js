@@ -425,10 +425,12 @@ ok('mera.html is in NO_VT', /\|mera\)\\\.html\//.test(tb));
     await E("submit('ο Νίκος με πήρε τηλέφωνο για εκείνο το θέμα')");
     ok('whatever the server says, the page itself drops weight/cycle and keeps the appointment', E('st.events.length') === ev0 + 1 && E('JSON.stringify(st.weights)') === wt0 && E('st.events[st.events.length-1].time') === 1080);
 
-    env.reply = () => ({ ok: true, items: [{ acts: [{ t: 'done', what: 'λαϊκή' }] }] });
+    /* the shop task is «Λαϊκή και ψώνια» at the weekend and «Ψώνια» on a weekday: take today's own title (it failed every weekday) */
+    const shopT = E("st.day.tasks.find(t=>t.id==='shop').title"), shopW = shopT.split(' ')[0];
+    env.reply = () => ({ ok: true, items: [{ acts: [{ t: 'done', what: shopW.toLocaleLowerCase('el-GR') }] }] });
     E("st.day.tasks.find(t=>t.id==='shop').done=false");
     await E("submit('ξεμπέρδεψα με αυτό που λέγαμε στην αγορά')");
-    ok('«done» by name ticks HER task, found on the phone (the model never sees her list)', E("st.day.tasks.find(t=>t.id==='shop').done") === true && !JSON.stringify(env.calls[env.calls.length - 1].body).includes('Λαϊκή'));
+    ok('«done» by name ticks HER task, found on the phone (the model never sees her list)', E("st.day.tasks.find(t=>t.id==='shop').done") === true && !JSON.stringify(env.calls[env.calls.length - 1].body).includes(shopW), shopT);
     env.reply = () => ({ ok: true, items: [{ acts: [{ t: 'move', what: 'κάτι που δεν υπάρχει', time: '20:00' }] }] });
     E('pendingAsk=null'); await E("submit('πάνε το άλλο για αργότερα')");
     ok('a task the model names but she does not have → asked, not invented', E('pendingAsk&&pendingAsk.texts.length') === 1);
@@ -464,6 +466,144 @@ ok('mera.html is in NO_VT', /\|mera\)\\\.html\//.test(tb));
     ok('rules: «7 και μισή» = 19:30, «9 παρά τέταρτο» = 08:45, «6 και τέταρτο» stays one clause', /"time":1170/.test(P('βάλε το μαγείρεμα για τις 7 και μισή')) && /"time":525/.test(P('γιατρός αύριο στις 9 παρά τέταρτο')) && !/unknown/.test(P('πιλάτες στις 6 και τέταρτο')));
     ok('rules: «στις 9 Σεπτεμβρίου» is a date — never a to-do at 09:00 today', /^\[\{"t":"unknown"/.test(P('η επέτειός μας είναι στις 9 Σεπτεμβρίου')) && /^\[\{"t":"unknown"/.test(P('η μαμά μου γιορτάζει στις 15 Αυγούστου')));
     ok('console stayed clean', env.errors.length === 0 && dm.errors.length === 0, env.errors.concat(dm.errors).join(' | '));
+  }
+
+  section('11 · everything she can put in, she can fix or take out (Φάση 4β)');
+  {
+    /* «στις σημειώσεις αν βάλει κάτι λάθος δεν μπορεί να το σβήσει» — driven through the REAL click/submit handlers */
+    const env = makeEnv({ mera: { 'mera:v1': wrap(realState(), 5000) } });
+    const L = {};
+    env.ctx.document.addEventListener = (t, f) => { (L[t] = L[t] || []).push(f); };
+    env.ctx.FormData = function (f) { return { get: (k) => (f._fd[k] == null ? null : f._fd[k]) }; };
+    const els = {}; env.ctx.document.querySelector = (q) => (els[q] = els[q] || el());   /* a screen keeps what was painted into it */
+    env.run(); await sleep(2500);
+    const click = (ds) => { const b = { dataset: ds, textContent: '', classList: { add() {}, remove() {} }, closest: (q) => (q === '[data-seg]' ? null : null), setAttribute() {} }; for (const f of L.click || []) f({ target: { closest: () => b, id: '' } }); return b; };
+    const segClick = (seg, v) => { const segEl = { dataset: { seg }, querySelectorAll: () => [] }; const b = { dataset: { v }, closest: (q) => (q === '[data-seg]' ? segEl : null), setAttribute() {} }; for (const f of L.click || []) f({ target: { closest: () => b, id: '' } }); };
+    const send = (form, fd) => { const f = { dataset: { form }, _fd: fd, querySelector: () => null }; for (const fn of L.submit || []) fn({ target: { closest: () => f }, preventDefault() {} }); };
+    const E = (x) => env.ev(x);
+    E('renderAll()');
+
+    // ── notes
+    E("st.notes.shop=[{id:'a1',t:'Γάλλα',d:false},{id:'a2',t:'Ψωμί',d:true},{id:'a3',t:'Αυγά',d:true}]; save(); go('notes')");
+    const nh = E("$('#notes').innerHTML");
+    ok('every note has ✕ and its words are a button to fix them', /data-ndel="shop:a1"/.test(nh) && /data-nedit="shop:a1"/.test(nh), '');
+    ok('ticked notes sit below the open ones, with «Καθάρισε τα τσεκαρισμένα (2)»', nh.indexOf('data-ndel="shop:a1"') < nh.indexOf('data-ndel="shop:a2"') && /data-nclear="shop"/.test(nh) && nh.includes(E('S.p7.clearDone(2)')));
+    click({ ndel: 'shop:a1' });
+    ok('✕ takes a wrong note out', E("!st.notes.shop.some(i=>i.id==='a1')"));
+    E('undo()');
+    ok('…and Undo brings it back', E("st.notes.shop.some(i=>i.id==='a1')"));
+    click({ nedit: 'shop:a1' }); segClick('nlist', 'home');
+    send('nedit:shop:a1', { t: 'Γάλα' });
+    ok('a typo is fixed in place, and it can move to another list', E("!st.notes.shop.some(i=>i.id==='a1') && st.notes.home.find(i=>i.id==='a1').t==='Γάλα'"));
+    E("noteList='shop'"); send('nedit:home:a1', { t: '   ' });
+    ok('an empty fix is refused, the note keeps its words', E("st.notes.home.find(i=>i.id==='a1').t") === 'Γάλα');
+    click({ nclear: 'shop' });
+    ok('«Καθάρισε τα τσεκαρισμένα» clears only the ticked ones', E("st.notes.shop.length") === 0 && E("st.notes.home.some(i=>i.id==='a1')"));
+    E('undo()');
+    ok('…with Undo', E("st.notes.shop.length") === 2);
+    E("lastSnap=null"); await E("submit('αγόρασε φακές')");
+    ok('a spoken note lands at the END of its list, where a typed one does', E("st.notes.shop[st.notes.shop.length-1].t") === 'φακές');
+    click({ li: 'shop:nope' }); click({ ndel: 'shop:nope' }); click({ nedit: 'shop:nope' });
+    ok('a stale tap on a note that is already gone does nothing, and throws nothing', env.errors.length === 0, env.errors.join(' | '));
+
+    // ── a thing of the day
+    E("go('today'); st.day.tasks.push({id:'t1',title:'Τηλέφωνο λογιστή',cat:'work',time:600,dur:15,flex:true,prio:2,done:false}); save(); renderAll();");
+    ok('every row of the day opens its own sheet from its title', /data-edit="t1"/.test(E("$('#today').innerHTML")));
+    send('tedit:t1', { title: 'Τηλέφωνο στον λογιστή', time: '17:30', dur: '20' });
+    ok('its words, hour and length can be fixed', E("JSON.stringify((({title,time,dur})=>({title,time,dur}))(st.day.tasks.find(t=>t.id==='t1')))") === JSON.stringify({ title: 'Τηλέφωνο στον λογιστή', time: 1050, dur: 20 }));
+    send('tedit:t1', { title: 'Τηλέφωνο στον λογιστή', time: '', dur: '20' });
+    ok('an empty hour means «Οποτεδήποτε»', E("st.day.tasks.find(t=>t.id==='t1').time") === null && E("st.day.tasks.find(t=>t.id==='t1').flex") === true);
+    click({ tdel: 't1' });
+    ok('«Σβήσε από σήμερα» takes it out, Undo puts it back', E("!st.day.tasks.some(t=>t.id==='t1')") && (E('undo()'), E("st.day.tasks.some(t=>t.id==='t1')")));
+    click({ tmrw: 't1' }); click({ tback: 't1' });
+    ok('«Για αύριο» and «Πίσω στο σήμερα»', E("st.day.tasks.find(t=>t.id==='t1').tomorrow") === false);
+    if (E("st.day.tasks.some(t=>t.id==='cook')")) {
+      send('tedit:cook', { title: 'Μαγείρεμα για όλη την εβδομάδα', time: '18:00', dur: '60' });
+      E("st.wake=360; reseedToday();");
+      ok('a routine item she fixed by hand outlives a new wake time (reseed)', E("st.day.tasks.find(t=>t.id==='cook').title") === 'Μαγείρεμα για όλη την εβδομάδα' && E("st.day.tasks.find(t=>t.id==='cook').time") === 1080);
+      click({ tdel: 'cook' }); E('reseedToday()');
+      ok('a routine item taken out today does not grow back on a reseed', E("!st.day.tasks.some(t=>t.id==='cook')"));
+      ok('…but it comes back tomorrow', E("seedTasks(dkey(addDays(now(),1))).some(t=>t.id==='cook')"));
+      E('undo()');
+      ok('…Undo puts it back today', E("st.day.tasks.some(t=>t.id==='cook')"));
+      click({ thide: 'cook' });
+      ok('«Να μην ξανάρθει» takes it out of every next day — and the push plan', E("st.hideSeed.includes('cook') && !seedTasks(dkey(addDays(now(),1))).some(t=>t.id==='cook')"));
+      ok('«Εγώ» lists it with «Επαναφορά»', (E("go('me')"), /data-unhide="cook"/.test(E("$('#me').innerHTML"))));
+      click({ unhide: 'cook' });
+      ok('…and «Επαναφορά» brings it back from tomorrow', E("!st.hideSeed.includes('cook') && seedTasks(dkey(addDays(now(),1))).some(t=>t.id==='cook')"));
+    }
+    ok('wake, bed and the coach\'s run can never be hidden for good', E("NO_HIDE.has('wake')&&NO_HIDE.has('bed')&&NO_HIDE.has('run')"));
+    E("st.day.tasks.push({id:'wake',title:'Ξύπνημα',cat:'me',time:390,dur:10,flex:false,prio:4,done:false})"); click({ thide: 'wake' });
+    ok('…even when asked', !E("(st.hideSeed||[]).includes('wake')"));
+    E("var __opened=0, __tsOrig=taskSheet; taskSheet=function(){ __opened++; };");
+    E("swAt=Date.now()"); click({ edit: 't1' });
+    ok('the tap that ends a swipe does not also open the sheet', E('__opened') === 0);
+    E("swAt=0"); click({ edit: 't1' });
+    ok('…an ordinary tap does', E('__opened') === 1);
+    E("taskSheet=__tsOrig;");
+
+    // ── food, weight, her own runs, quotes, supplements, people, races
+    E("go('today'); st.day.food=[{id:'f1',t:'Σαλάτα',m:'l'},{id:'f2',t:'Λάθος',m:'l'}]; save(); renderAll();");
+    ok('each food has ✕', /data-fdel="f2"/.test(E("$('#today').innerHTML")));
+    click({ fdel: 'f2' });
+    ok('…and it goes', E("st.day.food.map(f=>f.id).join()") === 'f1');
+    E("st.weightOn=true; st.weights=[{date:'2026-12-20',kg:61},{date:'" + TODAY + "',kg:16}]; save(); renderAll();");
+    ok('the weight card opens her weigh-ins', /data-act="wtList"/.test(E("$('#today').innerHTML")));
+    click({ wdel: TODAY });
+    ok('a mistyped weigh-in (16 instead of 61) can be taken out', E("st.weights.map(w=>w.kg).join()") === '61');
+    E("st.myRuns=[{id:'mr1',date:'" + TODAY + "',distanceKm:80,timeSec:0,type:'Easy',src:'me'}]; save(); renderAll();");
+    ok('a run she said by mistake shows ✕ (never on a Garmin run)', /data-rundel="mr1"/.test(E("$('#today').innerHTML")) || E("RUN_SRC") === 'metron');
+    click({ rundel: 'mr1' });
+    ok('…and it goes', E("st.myRuns.length") === 0);
+    E("st.favQ=[3,7]; save(); go('goals')");
+    ok('every favourite quote has ✕', /data-qdel="7"/.test(E("$('#goals').innerHTML")));
+    click({ qdel: '7' });
+    ok('…and it goes', E("st.favQ.join()") === '3');
+    E("st.customSupps=[{id:'cx',name:'Ψευδάργυρος',when:'pm',c:['#fff','#000'],keys:['ψευδαργ']}]; st.suppIds.push('cx'); st.day.supps.cx=1200; save(); go('me')");
+    ok('her own supplements are listed with ✕', /data-csdel="cx"/.test(E("$('#me').innerHTML")));
+    click({ csdel: 'cx' });
+    ok('…and go everywhere: the list, the pills, today', E("!st.customSupps.length && !st.suppIds.includes('cx') && st.day.supps.cx===undefined"));
+    E("st.people.push({id:'pp',name:'Ελένη',rel:'',bday:'03-03'}); st.races.push({id:'rr',name:'Αγώνας',date:'2027-03-15',km:10}); save();");
+    click({ pdel: 'pp' }); E('undo()');
+    ok('deleting a person can be undone (it was one tap, forever)', E("st.people.some(p=>p.id==='pp')"));
+    click({ rdel: 'rr' }); E('undo()');
+    ok('…a race too', E("st.races.some(r=>r.id==='rr')"));
+    ok('the ✕ beside a person says «Σβήσε», not «Κλείσιμο»', !/data-pdel="[^"]+" aria-label="Κλείσιμο/.test(E("$('#me').innerHTML")) && /data-pdel="pp" aria-label="Σβήσε: Ελένη"/.test(E("$('#me').innerHTML")));
+
+    // ── appointments can be fixed
+    E("st.events.push({id:'e1',title:'Οδοντίατρος',cat:'me',date:'" + TODAY + "',time:1050,dur:60}); save(); calView='week'; selDay='" + TODAY + "'; go('week')");
+    ok('an appointment opens its own sheet from its title', /data-evedit="e1"/.test(E("$('#week').innerHTML")));
+    send('evedit:e1', { title: 'Οδοντίατρος Παπαδάκης', time: '18:15', date: E("dkey(addDays(now(),2))") });
+    ok('its words, hour and day can be fixed', E("(e=>e.title+'|'+e.time+'|'+e.date)(st.events.find(e=>e.id==='e1'))") === 'Οδοντίατρος Παπαδάκης|1095|' + E("dkey(addDays(now(),2))"));
+    E("st.events.push({id:'e2',title:'Πιλάτες',cat:'move',days:[0,2],repeat:true,time:1200,dur:60}); save();");
+    send('evedit:e2', { title: 'Πιλάτες', time: '19:30', date: '2030-01-01' });
+    ok('a weekly one keeps its days (no date sneaks in)', E("(e=>e.time===1170&&!e.date&&e.days.join()==='0,2')(st.events.find(e=>e.id==='e2'))"));
+
+    // ── a full phone never looks like a saved one (σταθ. 17)
+    E("var __set=localStorage.setItem; localStorage.setItem=function(k,v){ if(k==='mera:v1') throw new Error('QuotaExceededError'); return __set.call(localStorage,k,v); }");
+    E("st.name='Χ'; save();");
+    ok('a write the phone refuses raises the banner', E('SAVE_BAD') === true);
+    E("localStorage.setItem=function(k,v){ if(k==='mera:v1') return; return __set.call(localStorage,k,v); }");
+    E("SAVE_BAD=false; save();");
+    ok('…and so does one Safari drops in silence (read back, σταθ. 61)', E('SAVE_BAD') === true);
+    E("localStorage.setItem=__set; save();");
+    ok('…and it goes away the moment a save lands', E('SAVE_BAD') === false);
+
+    // ── the minute tick and the cloud never paint over what she is typing
+    E("document.activeElement={tagName:'INPUT',readOnly:false,type:'text'}; pendingApply=false;");
+    const w = JSON.parse(env.store['mera:v1']); const o = JSON.parse(w.s); o.name = 'Από αλλού'; env.store['mera:v1'] = JSON.stringify({ _ts: w._ts + 999999, v: w.v, s: JSON.stringify(o) });
+    E('reloadFromCloud()');
+    ok('a cloud change that lands while she types waits (no repaint under her fingers)', E('pendingApply') === true && E('st.name') !== 'Από αλλού');
+    E("document.activeElement=null; reloadFromCloud()");
+    ok('…and is shown once she leaves the field', E('st.name') === 'Από αλλού');
+    ok('the minute tick asks typing(), not only the talk field', /!typing\(\)&&!document\.querySelector\('\.dial:active'\)/.test(MAIN));
+    ok('the restore-from-file question is the app\'s own dialog, read as a promise', /window\.ALSConfirm\?window\.ALSConfirm\(S\.backupSure\)/.test(MAIN) && !/if\(!confirm\(S\.backupSure\)\)/.test(MAIN));
+
+    // ── an inventory, not a sample (σταθ. 61): every list she can add to has a way out
+    const outs = { 'st.notes': 'data-ndel', 'd.food': 'data-fdel', 'st.weights': 'data-wdel', 'st.myRuns': 'data-rundel', 'st.favQ': 'data-qdel', 'st.customSupps': 'data-csdel', 'st.people': 'data-pdel', 'st.races': 'data-rdel', 'st.events': 'data-evdel', 'st.goals': 'data-gdel', 'd.tasks': 'data-tdel' };
+    const missing = Object.entries(outs).filter(([, a]) => !MAIN.includes(a + '="'));
+    ok('every list she can add to renders a delete', missing.length === 0, missing.map((m) => m[0]).join());
+    ok('console stayed clean', env.errors.length === 0, env.errors.join(' | '));
   }
 
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
