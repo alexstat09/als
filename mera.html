@@ -212,6 +212,8 @@ h1 .acc{font-size:1.08em}
 .nudge p{flex:1 1 180px;font-size:13.5px;line-height:1.35}
 .nudge .nb{display:flex;gap:4px;align-items:center;margin-left:auto}
 .sep{font-family:var(--ui);font-weight:700;letter-spacing:0;margin:0 .02em}
+.dsep{font-family:var(--ui);font-weight:800;letter-spacing:0;margin:0 .04em}   /* Doto draws «:» as «‡» and «.» as «,» (Φάση 4γ) */
+.hol{white-space:nowrap}
 .nudge .x{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--ink2)}
 .coachdot{width:28px;height:28px;border-radius:50%;flex:none;background:radial-gradient(70% 70% at 32% 26%,#fff 0%,#d9c8ff 35%,#9c7fe6 100%);box-shadow:inset 0 -3px 6px rgba(60,20,120,.3)}
 details.donebox{margin-top:12px;border-top:1px solid var(--chipLine);padding-top:6px}
@@ -953,6 +955,16 @@ S.p6={
         fail:'Δεν μπόρεσα να το σκεφτώ αυτή τη φορά.' },
 };
 /* Φάση 4β · everything she can put in, she can fix or take out */
+S.p8={
+  holL:'Στις αργίες', holS:'Χριστούγεννα, Πάσχα, 25 Μαρτίου… Χωρίς «Δουλειά» στη μέρα σου.', holOff:'Δεν δουλεύω', holOn:'Δουλεύω',
+  past:['·','Το χθες δεν το αλλάζω','γράφω μόνο για σήμερα και μετά'],
+  q:['?','Μοιάζει με ερώτηση, δεν το έγραψα πουθενά','για το πρόγραμμά σου πες «τι έχω αύριο;»'],
+  show:d=>['📅','Το πρόγραμμά σου',d],
+  neg:t=>['○','Εντάξει, δεν το σημείωσα',t?`«${t}» μένει ανοιχτό`:''],
+  suppOff:n=>['○',n,'εντάξει, μένει ανοιχτό· πάρ’ το όταν μπορείς'],
+  tmrw:t=>['→',t,'για αύριο'],
+  woke:h=>['☀',`Ξύπνησες ${h}`,'καλημέρα'],
+};
 S.p7={
   del:'Σβήσε', edit:'Διόρθωσε', gone:'σβήστηκε', saved:'διορθώθηκε', keep:'Αποθήκευση',
   noteK:'Σημείωση', noteList:'Λίστα', noteMoved:l=>`πήγε στα ${l}`, clearDone:n=>`Καθάρισε τα τσεκαρισμένα (${n})`, cleared:n=>`${n} τσεκαρισμένα καθάρισαν`,
@@ -983,12 +995,17 @@ const dn = n=>esc(fmtN(n)).replace(/\./g,'<span class="sep">.</span>');
 function fmtL(x){return Number(x).toLocaleString(S.locale,{maximumFractionDigits:2})}
 const uid = ()=>Math.random().toString(36).slice(2,9);
 const QS = new URLSearchParams(location.search);
-function now(){
+/* her day ends at 04:00, not at midnight: at 00:30 she is still closing the day she lived (Φάση 4γ).
+   now() is that DAY (00:00–03:59 belong to the evening before); nowMin() runs on past 24:00 (00:30 = 1470),
+   so everything of the evening reads as past and nothing of tomorrow starts early. */
+const DAY_EDGE = 240;
+function clock(){
   const d=new Date();
   const o=QS.get('now'); if(o&&/^\d{1,2}:\d{2}$/.test(o)){const [h,m]=o.split(':').map(Number);d.setHours(h,m,0,0)}
   return d;
 }
-const nowMin = ()=>{const d=now();return d.getHours()*60+d.getMinutes()};
+function now(){ const d=clock(); if(d.getHours()*60+d.getMinutes()<DAY_EDGE) d.setDate(d.getDate()-1); return d; }
+const nowMin = ()=>{const d=clock(), m=d.getHours()*60+d.getMinutes(); return m<DAY_EDGE?m+1440:m;};
 const dkey = d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const fromKey = k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
 const addDays = (d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
@@ -1005,7 +1022,7 @@ const CAT_KEYS=['work','family','move','goal','me'];
 /* her rhythm: up 06:30, bed 22:30 (answers: 6–7 / 10–11). Times shift with st.wake / st.bed. */
 function seedTasks(date){
   const S0=st0(), wd=wdIdx(fromKey(date)), W=S0.wake, B=S0.bed;
-  const wk=S0.work, working=!!(wk&&wk.days&&wk.days.includes(wd)), weekend=!working;
+  const wk=S0.work, off=offOn(date,S0), working=!!(wk&&wk.days&&wk.days.includes(wd))&&!off, weekend=!working;
   const run=planOn(date);
   const runT= run&&run.type!=='Rest' ? (working? Math.max(wk.to+120,1020) : W+120) : null;
   const C=S0.coffeeAt??(W+10);
@@ -1021,7 +1038,7 @@ function seedTasks(date){
   T.push({id:'lunch', title:'Μεσημεριανό', cat:'me', time:L, dur:30, flex:true, win:[720,990], prio:3, link:'meal:l'});
   if(nm('mid')) T.push({id:'vitmid', title:nm('mid'), cat:'me', time:L+30, dur:5, flex:false, prio:3, link:'supps:mid'});
   if(runT!=null) T.push({id:'run', title:runTitle(run), cat:'move', time:runT, dur:runDur(run), flex:true, win:weekend?[W+60,720]:[1020,1200], prio:2, goal:'g1', link:'run'});
-  T.push({id:'shop', title:weekend?'Λαϊκή και ψώνια':'Ψώνια', cat:'family', time:weekend?660:990, dur:40, flex:true, win:[600,1140], prio:3, link:'shop'});
+  if(!holidayOf(date)) T.push({id:'shop', title:weekend?'Λαϊκή και ψώνια':'Ψώνια', cat:'family', time:weekend?660:990, dur:40, flex:true, win:[600,1140], prio:3, link:'shop'});
   T.push({id:'cook', title:'Μαγείρεμα', cat:'family', time:1170, dur:45, flex:true, win:[1110,1230], prio:3});
   T.push({id:'dinner', title:'Βραδινό με την οικογένεια', cat:'family', time:1230, dur:45, flex:true, win:[1200,1290], prio:1, link:'meal:d'});
   T.push({id:'breath', title:'Μια ανάσα · 1 λεπτό', cat:'goal', time:null, dur:2, flex:true, prio:2, goal:'g2', link:'breath'});
@@ -1140,6 +1157,12 @@ function movableOf(y){
   const mk=new Date(y,3,25); put(mk<=E?addDays(E,2):mk,['Μάρκος']);          /* before Easter → Easter Tuesday */
   return movCache[y]=out;
 }
+/* public holidays: the day is planned like a Sunday (no «Δουλειά», no shops), unless she says she works them (Φάση 4γ) */
+const HOLIDAYS={'01-01':'Πρωτοχρονιά','01-06':'Θεοφάνεια','03-25':'25η Μαρτίου','05-01':'Πρωτομαγιά','08-15':'Δεκαπενταύγουστος','10-28':'28η Οκτωβρίου','12-25':'Χριστούγεννα','12-26':'Σύναξη της Θεοτόκου'};
+const HOL_MOV=[[-48,'Καθαρά Δευτέρα'],[-2,'Μεγάλη Παρασκευή'],[0,'Πάσχα'],[1,'Δευτέρα του Πάσχα'],[50,'Αγίου Πνεύματος']];
+function holidayOf(date){ const dt=fromKey(date), md=mdOf(dt); if(HOLIDAYS[md]) return HOLIDAYS[md];
+  const E=orthoEaster(dt.getFullYear()); for(const [o,n] of HOL_MOV) if(mdOf(addDays(E,o))===md) return n; return null; }
+const offOn=(date,S0)=>!!holidayOf(date)&&!(S0||st0()).holWork;
 function namesOn(dt){ const md=mdOf(dt); return [...(NAMEDAYS[md]||[]),...(movableOf(dt.getFullYear())[md]||[])]; }
 const ndKey=x=>norm(x).replace(/σ$/,'');
 function isNd(name,dt){ const n=ndKey(name); return namesOn(dt).some(x=>ndKey(x)===n); }
@@ -1378,7 +1401,7 @@ function defaults(){
       {id:'g1', word:'Ρυθμός', year:'Pace 4:50 ανά χιλιόμετρο', month:'Ένα γρήγορο τρέξιμο κάθε εβδομάδα (tempo ή διαλειμματικό)', week:'3 τρεξίματα, το ένα γρήγορο', today:'run', pct:0, auto:'pace'},
       {id:'g2', word:'Ηρεμία', year:'Λιγότερη τοξικότητα, περισσότερη χαρά', month:'Μια ανάσα κάθε μέρα που κάτι σε βαραίνει', week:'5 βράδια με κλείσιμο μέρας', today:'breath', pct:0, auto:'calm'},
     ],
-    seen:{}, setupDone:false, lastOpen:null, hideSeed:[],
+    seen:{}, setupDone:false, lastOpen:null, hideSeed:[], holWork:false,
   };
 }
 function seed(){
@@ -1543,11 +1566,15 @@ function numIn(n){
   return null;
 }
 /* time: "στις 6", "at 6", "4μμ", "18:30", "6 pm" */
+/* «αύριο το μεσημέρι φαγητό» has no hour, but it is not 09:00 (Φάση 4γ) */
+const dayPart=n=>/(?:^|\s)(?:το\s+)?μεσημερι(?![α-ω])/.test(n)?780:/(?:^|\s)(?:το\s+)?απογευμα(?![α-ω])/.test(n)?1080:/(?:^|\s)(?:αποψε|το\s+βραδυ)(?![α-ω])/.test(n)?1230:null;
 function timeIn(n){
   let m, h=null, mi=0, suf='';
   if((m=n.match(/(\d{1,2})[:.](\d{2})\s*(μμ|πμ|pm|am)?/))){ h=+m[1]; mi=+m[2]; suf=m[3]||''; }
   else if((m=n.match(/(\d{1,2})\s*(μμ|πμ|pm|am|μ\.μ\.|π\.μ\.)(?![a-zα-ω])/))){ h=+m[1]; suf=m[2]; }
   else if((m=n.match(/(?:στισ|at|@|για τισ)\s*(\d{1,2})(?![\d])/))){ h=+m[1]; }
+  else if((m=n.match(/(?<![\d:.])(\d{1,2})(?:\s*και\s*(?:μιση|τεταρτο))?\s+(?:το\s+)?(?:πρωι|απογευμα|βραδυ|μεσημερι)(?![α-ω])/))){ h=+m[1];   /* «Πέμπτη 7 το απόγευμα» (Φάση 4γ) */
+    if(/και\s*μιση/.test(m[0])) mi=30; else if(/και\s*τεταρτο/.test(m[0])) mi=15; }
   else return null;
   if(h>23||mi>59) return null;
   if(!/[:.]/.test(m[0])){ const after=n.slice(m.index+m[0].length);   /* «7 και μισή», «8 και τέταρτο», «9 παρά τέταρτο» (Φάση 6) */
@@ -1555,8 +1582,8 @@ function timeIn(n){
   suf=suf.replace(/\./g,'');
   if(/μμ|pm/.test(suf)){ if(h<12) h+=12; }
   else if(/πμ|am/.test(suf)){ if(h===12) h=0; }
-  else if(h>=1&&h<=7&&!/[:.]/.test(m[0])) h+=12;   /* a bare hour 1–7 means PM */
-  if(/το απογευμα|το βραδυ|in the evening|tonight/.test(n) && h<12) h+=12;
+  else if(h>=1&&h<=7&&!/[:.]/.test(m[0])&&!/πρωι(?![α-ω])|ξυπνησα|σηκωθηκα|ξημερωμα/.test(n)) h+=12;   /* a bare hour 1–7 means PM — not «στις 7 το πρωί», not «ξύπνησα στις 7» (Φάση 4γ) */
+  if(/απογευμα|βραδυ|αποψε|in the evening|tonight/.test(n) && h<12) h+=12;
   return h*60+mi;
 }
 const SYN = {
@@ -1597,7 +1624,8 @@ function cleanTitle(orig, n, removeRes){
   if(nw.length===1&&SYN[nw[0]]) out=SYN[nw[0]][1];
   return out? out[0].toLocaleUpperCase(S.locale)+out.slice(1) : '';
 }
-const TIME_RES=[/(?:στισ|at|@|για τισ)\s*\d{1,2}(?:[:.]\d{2})?\s*(?:μμ|πμ|pm|am|μ\.μ\.|π\.μ\.)?/g,/\d{1,2}[:.]\d{2}\s*(?:μμ|πμ|pm|am)?/g,/\d{1,2}\s*(?:μμ|πμ|pm|am|μ\.μ\.|π\.μ\.)(?![a-zα-ω])/g,/το απογευμα|το πρωι|το βραδυ/g,/και μιση|και τεταρτο|παρα τεταρτο/g];
+const TIME_RES=[/(?:στισ|at|@|για τισ)\s*\d{1,2}(?:[:.]\d{2})?\s*(?:μμ|πμ|pm|am|μ\.μ\.|π\.μ\.)?/g,/\d{1,2}[:.]\d{2}\s*(?:μμ|πμ|pm|am)?/g,/\d{1,2}\s*(?:μμ|πμ|pm|am|μ\.μ\.|π\.μ\.)(?![a-zα-ω])/g,/το απογευμα|το πρωι|το βραδυ/g,/και μιση|και τεταρτο|παρα τεταρτο/g,/(?<![\d:.])\d{1,2}(?:\s*και\s*(?:μιση|τεταρτο))?\s+(?:το\s+)?(?:πρωι|απογευμα|βραδυ|μεσημερι)(?![α-ω])/g,/το μεσημερι|αποψε/g];
+const TODAY_RE=/(?<![a-zα-ω])σημερα(?![a-zα-ω])/g;   /* «σήμερα» is when, never part of the name (Φάση 4γ) */
 
 function splitClauses(text){
   const n=norm(text), cuts=[0], skip=[];
@@ -1636,9 +1664,46 @@ function personIn(o,n){
 }
 function parse(text){
   const acts=[];
-  for(const {o,n:raw} of splitClauses(text||'')){
-    const n=synonymise(raw.replace(/[!?]+/g,'').trim());
+  /* Φάση 4γ · each clause is closed by fin(): «χθες …» is dated or refused (never written into today),
+     and the last thing named is remembered, so «μετάφερε το αύριο» knows what «το» is */
+  let M=null, prevTask=null;
+  const fin=()=>{ if(!M) return; const {i0,ago}=M; M=null;
+    const mine=acts.slice(i0);
+    for(const a of mine) if(a.id) prevTask=a.id;
+    if(!ago) return;
+    const day=dkey(addDays(fromKey(st.day.date),-ago)), dated=new Set(['run','weight','cycle']), asIs=new Set(['sleep','note','person','race','quote','calm','unknown','question','show']);
+    const out=[]; let said=false;
+    for(const a of mine){ if(dated.has(a.t)) out.push({...a,date:day}); else if(asIs.has(a.t)) out.push(a); else if(!said){ out.push({t:'past'}); said=true; } }
+    acts.splice(i0,mine.length,...out); };
+  const CL=splitClauses(text||''), qEnd=/[?;\u037e]\s*$/.test(text||'');   /* the splitter cuts on «;» — so the question mark is read off the whole sentence */
+  for(let ci=0;ci<CL.length;ci++){ const {o,n:raw}=CL[ci];
+    fin();
+    const n=synonymise(raw.replace(/[!?;\u037e]+/g,'').trim());
     let mm;
+    const ago=(n.match(/(?:^|\s)(προχτεσ|προχθεσ|χτεσ|χθεσ|εχθεσ)(?=\s|$)/)||[])[1];
+    M={i0:acts.length, ago:ago?(/^προ/.test(ago)?2:1):0};
+    /* Φάση 4γ · a question is never an entry. «τι έχω αύριο;» opens that day */
+    if((qEnd&&ci===CL.length-1)||/[?;\u037e]\s*$/.test(o)||/^(τι|ποτε|ποια|ποιο|ποιοσ|ποιεσ|ποιουσ|ποσα|ποσο|ποση|ποσεσ|ποσουσ|μηπωσ)(?=\s|$)/.test(n)){
+      if(/(?:^|\s)(εχω|εχουμε|προγραμμα)(?=\s|$)/.test(n)){ const w=[...n.matchAll(WD_RE)].map(x=>wdOf(x[1])).find(x=>x!=null), base=now();
+        const dt= w==='tmr'?addDays(base,1): w==='tmr2'?addDays(base,2): typeof w==='number'?addDays(base,(w-wdIdx(base)+7)%7): base;
+        acts.push({t:'show',date:dkey(dt)}); continue; }
+      acts.push({t:'question',text:o}); continue; }
+    /* Φάση 4γ · «ξέχασα / δεν πήρα / δεν προλαβαίνω» is never a tick — for pills it un-ticks */
+    if(/(?:^|\s)(?:ξεχασα|ξεχασαμε)(?=\s|$)|(?:^|\s)δεν?\s+(?:(?:το|τα|την|τισ|τον)\s+)?(?:πηρα|ηπια|εφαγα|ετρεξα|τρεξιμο|εκανα|μαγειρεψα|ψωνισα|αγορασα|πηγα|προλαβα|προλαβαινω|προλαβω)(?=\s|$)/.test(n)){
+      const all=/βιταμινεσ|vitamins|συμπληρωματα|supplements|χαπια|pills/.test(n);
+      const hits=SUPP_CATALOG.concat(st.customSupps).filter(x=>(x.keys||[norm(x.name).slice(0,6)]).some(k=>n.includes(norm(k))));
+      if(all||hits.length){ acts.push({t:'suppOff',ids:all?'all':hits.map(h=>h.id)}); continue; }
+      const rest=n.replace(/(?:^|\s)(?:ξεχασα|ξεχασαμε|δεν?|να|προλαβαινω|προλαβα|προλαβω)(?=\s|$)/g,' ').trim(), t=rest?findTask(rest):null;
+      if(t&&/(?:^|\s)αυριο(?=\s|$)/.test(n)){ acts.push({t:'tmrw',id:t.id,title:t.title}); continue; }   /* «δεν προλαβαίνω το μαγείρεμα, αύριο» */
+      acts.push({t:'neg',id:t?t.id:null,title:t?t.title:''}); continue; }
+    /* Φάση 4γ · «μετάφερε το μαγείρεμα αύριο»; a bare «το» is the thing just named */
+    if((mm=n.match(/^(?:μεταφερε|μετεφερε|μετακινησε|πανε|αφησε|αστο|κρατα)\s*(.*?)\s*(?:για\s+)?(?:το\s+)?αυριο$/))){
+      const rest=mm[1].replace(/(?:^|\s)(?:το|τα|αυτο|αυτα|την|τον|τη)(?=\s|$)/g,' ').trim();
+      const t=rest?findTask(rest):(prevTask?st.day.tasks.find(x=>x.id===prevTask):null);
+      if(t){ acts.push({t:'tmrw',id:t.id,title:t.title}); continue; } }
+    /* Φάση 4γ · «ξύπνησα (στις 7)» ticks the wake-up, at that hour */
+    if(/^(ξυπνησα|σηκωθηκα)(?=\s|$)/.test(n)&&(n.split(' ').length===1||timeIn(n)!=null)&&st.day.tasks.some(x=>x.id==='wake')){
+      acts.push({t:'woke',time:timeIn(n)}); continue; }
     /* 0a · calm: something / someone toxic, stress */
     if(/τοξικ|τσαντισ|εκνευρ|αγχ|θυμωσ|θυμωμεν|πιεσμεν|νευριασ|ενοχλημεν|stress|anxious|toxic|ηρεμησ|θελω ησυχια|μια ανασα|αναπνο/.test(n)){ acts.push({t:'calm'}); continue; }
     /* 0b · cycle */
@@ -1727,28 +1792,28 @@ function parse(text){
       if(dom>=1&&dom<=31){
         const rest=dm?raw.slice(0,dm.index)+' '.repeat(dm[0].length)+raw.slice(dm.index+dm[0].length):raw;
         const title=cleanTitle(o,raw,[...(dm?[new RegExp(DOM.source,'g')]:[]),/καθε μηνα|του μηνα|μηνιαι[α-ω]*|every month|monthly/g,...TIME_RES,/(?<![a-zα-ω])(καθε|every|on|την|τη|το|στισ|τισ)(?![a-zα-ω])/g])||S.cats.me;
-        acts.push({t:'event',title,cat:catGuess(n),rep:'m',dom,time:timeIn(rest)??540}); continue; }
+        acts.push({t:'event',title,cat:catGuess(n),rep:'m',dom,time:timeIn(rest)??dayPart(n)??540}); continue; }
     }
     if(/καθε χρονο|καθε χρονια|καθε ετοσ|ετησι|every year|yearly|annually/.test(n)){
       const DRE=/(?:(?:στισ|τισ|την|τη)\s*)?\d{1,2}\s*[\/-]\s*\d{1,2}(?![\d])|(?:(?:στισ|τισ|την|τη)\s*)?\d{1,2}\s+(?:ιανουαρ|φεβρουαρ|μαρτ|απριλ|μαι|ιουν|ιουλ|αυγουστ|σεπτεμβρ|οκτωβρ|νοεμβρ|δεκεμβρ)[α-ω]*/;
       const md=dateIn(raw)||st.day.date.slice(5), dm=raw.match(DRE);
       const rest=dm?raw.slice(0,dm.index)+' '.repeat(dm[0].length)+raw.slice(dm.index+dm[0].length):raw;
       const title=cleanTitle(o,raw,[...(dm?[new RegExp(DRE.source,'g')]:[]),/καθε χρονο|καθε χρονια|καθε ετοσ|ετησι[α-ω]*|every year|yearly|annually/g,...TIME_RES,/(?<![a-zα-ω])(καθε|every|on|την|τη|το|στισ|τισ)(?![a-zα-ω])/g])||S.cats.me;
-      acts.push({t:'event',title,cat:catGuess(n),rep:'y',md,time:timeIn(rest)??540}); continue;
+      acts.push({t:'event',title,cat:catGuess(n),rep:'y',md,time:timeIn(rest)??dayPart(n)??540}); continue;
     }
     /* 8 · calendar (weekday / tomorrow / every) */
     const wds=[...n.matchAll(WD_RE)].map(x=>x[1]);
     if(wds.length){
       const tm=timeIn(n), every=/καθε|every|καθε\s/.test(n)||wds.some(w=>/εσ$|ατα$|days$/.test(w));
       const days=[...new Set(wds.map(wdOf))];
-      const title=cleanTitle(o,raw,[WD_RE,...TIME_RES,/(?<![a-zα-ω])(καθε|every|on|την|τη|το|και|and|&)(?![a-zα-ω])/g])||S.cats.me;
+      const title=cleanTitle(o,raw,[WD_RE,...TIME_RES,TODAY_RE,/(?<![a-zα-ω])(καθε|every|on|την|τη|το|και|and|&)(?![a-zα-ω])/g])||S.cats.me;
       const cat=catGuess(n);
-      if(every && days.every(d=>typeof d==='number')){ acts.push({t:'event',title,cat,days,time:tm??540,repeat:true}); continue; }
+      if(every && days.every(d=>typeof d==='number')){ acts.push({t:'event',title,cat,days,time:tm??dayPart(n)??540,repeat:true}); continue; }
       const base=now(); let date;
       const d0=days[0];
       if(d0==='tmr') date=addDays(base,1); else if(d0==='tmr2') date=addDays(base,2);
       else { let diff=(d0-wdIdx(base)+7)%7; if(diff===0 && (tm??0)<=nowMin()) diff=7; date=addDays(base,diff); }
-      acts.push({t:'event',title,cat,date:dkey(date),time:tm??540}); continue;
+      acts.push({t:'event',title,cat,date:dkey(date),time:tm??dayPart(n)??540}); continue;
     }
     /* 9 · did something → tick it */
     if(/^(εκανα|εκανε|τελειωσα|ολοκληρωσα|εγινε|πηγα|did|done|finished|completed|went)|εγινε$|done$/.test(n)){
@@ -1763,13 +1828,14 @@ function parse(text){
       if(t){ let tm2=tm;   /* a bare morning hour for an evening task means the evening: «ύπνος στις 11» = 23:00 (Φάση 6) */
         if(tm<720&&t.time!=null&&t.time>=840&&!/πμ|π μ|πρωι|μμ|μ μ|απογευμ|βραδ|μεσημερ|\bam\b|\bpm\b|\d[:.]\d\d/.test(n)) tm2=tm+720;
         acts.push({t:'move',id:t.id,title:t.title,time:tm2}); continue; }
-      const title=cleanTitle(o,raw,[...TIME_RES,/(?<![a-zα-ω])(στο|στη|στην|πηγαινε|μετακινησε|βαλε|move|put)(?![a-zα-ω])/g]);
+      const title=cleanTitle(o,raw,[...TIME_RES,TODAY_RE,/(?<![a-zα-ω])(στο|στη|στην|πηγαινε|μετακινησε|βαλε|move|put)(?![a-zα-ω])/g]);
       if(title){ acts.push({t:'create',title,time:tm,cat:catGuess(n)}); continue; }
     }
     /* 11 · a bare task name that clearly exists, said in past tense */
     if(/ηκα$|ησα$|ασα$|εψα$|ed$/.test(n.split(' ')[0]||'')){ const t=findTask(n); if(t){acts.push({t:'tick',id:t.id,title:t.title});continue;} }
     acts.push({t:'unknown',text:o});
   }
+  fin();
   return acts;
 }
 window.parse = parse;
@@ -1803,18 +1869,29 @@ function apply(acts){
         lines.push(S.act.event(a.title,when)); break; }
       case 'note':{ st.notes[a.list].push({id:uid(),t:a.text,d:false}); lines.push(S.act.note(a.text,S.listNames[a.list])); break; }
       case 'calm':{ d.calm=true; offerCalm=true; const q=QUOTES[quoteIdx()]; lines.push(S.act.calm); lines.push(['✦',q.t,'']); break; }
-      case 'cycle':{ st.cycle.on=true; st.cycle.start=d.date; lines.push(S.act.cycle); break; }
+      case 'cycle':{ st.cycle.on=true; st.cycle.start=a.date||d.date; lines.push(S.act.cycle); break; }
       case 'quote':{ d.qOff=(d.qOff||0)+1; const q=QUOTES[quoteIdx()]; lines.push(['✦',q.t,q.a]); break; }
       case 'person':{ let p=st.people.find(x=>norm(x.name)===norm(a.name)); if(!p){ p={id:uid(),name:a.name,rel:'',bday:null}; st.people.push(p); } if(a.bday) p.bday=a.bday;
         const nd=namedayOf(p.name); lines.push(S.act.person(p.name, [p.bday?`${S.bday} ${+p.bday.slice(3)}/${+p.bday.slice(0,2)}`:'', nd?`${S.nameday} ${+nd.slice(3)}/${+nd.slice(0,2)}`:''].filter(Boolean).join(' · ')||S.partyK)); break; }
-      case 'run':{ st.myRuns.push({id:uid(),date:d.date,distanceKm:a.km,timeSec:a.sec||0,type:a.kind||'Easy',src:'me'});
-        const t=d.tasks.find(x=>x.link==='run'); if(t&&!t.done){ setDone(t,true,true); }
+      case 'run':{ const rd=a.date||d.date; st.myRuns.push({id:uid(),date:rd,distanceKm:a.km,timeSec:a.sec||0,type:a.kind||'Easy',src:'me'});
+        const t=rd===d.date&&d.tasks.find(x=>x.link==='run'); if(t&&!t.done){ setDone(t,true,true); }
         const p=a.sec?paceOf({timeSec:a.sec,distanceKm:a.km}):null;
         lines.push(S.act.run(fmtL(a.km), p?fmtPace(p):'—', p?(p<=PACE_GOAL?'στον στόχο σου!':`${Math.round(p-PACE_GOAL)}″ από το 4:50`):'γράφτηκε')); if(p&&p<=PACE_GOAL) fx=true; break; }
-      case 'weight':{ st.weightOn=true; st.weights=st.weights.filter(w=>w.date!==d.date); st.weights.push({date:d.date,kg:a.kg}); st.weights.sort((x,y)=>x.date<y.date?-1:1); lines.push(S.act.weight(fmtL(a.kg))); break; }
+      case 'weight':{ const wd2=a.date||d.date; st.weightOn=true; st.weights=st.weights.filter(w=>w.date!==wd2); st.weights.push({date:wd2,kg:a.kg}); st.weights.sort((x,y)=>x.date<y.date?-1:1); lines.push(S.act.weight(fmtL(a.kg))); break; }
       case 'food':{ d.food.push({id:uid(),t:a.text,m:a.meal}); d.meals[a.meal]=true; const t=d.tasks.find(x=>x.link==='meal:'+a.meal); if(t&&!t.done) setDone(t,true,true); lines.push(S.act.food(a.text,S.meals[a.meal])); break; }
       case 'race':{ st.races.push({id:uid(),name:a.name,date:a.date,km:a.km}); lines.push(['🏅',a.name,fromKey(a.date).toLocaleDateString(S.locale,{day:'numeric',month:'long'})]); break; }
       case 'mood':{ d.mood=a.k; lines.push(S.act.mood(S.moods[a.k])); break; }
+      /* Φάση 4γ */
+      case 'past': lines.push(S.p8.past); break;
+      case 'question': lines.push(S.p8.q); break;
+      case 'show':{ selDay=a.date; weekOff=Math.round((mondayOf(fromKey(a.date))-mondayOf(now()))/6048e5); tab='week'; try{history.replaceState(null,'','#week');}catch(e){} lines.push(S.p8.show(wdLabel(a.date))); break; }
+      case 'neg':{ if(a.id&&acts.some(x=>x.t==='tmrw'&&x.id===a.id)) break; lines.push(S.p8.neg(a.title)); break; }
+      case 'suppOff':{ const ids=a.ids==='all'?supps().map(x=>x.id):a.ids;
+        for(const id of ids) delete d.supps[id];
+        for(const t of d.tasks) if(t.done&&t.link&&t.link.startsWith('supps:')&&supps(t.link.slice(6)).some(x=>ids.includes(x.id))){ t.done=false; t.doneAt=null; }
+        lines.push(S.p8.suppOff(a.ids==='all'?S.suppT:ids.map(id=>(suppById(id)||{}).name).filter(Boolean).join(', '))); break; }
+      case 'tmrw':{ const t=d.tasks.find(x=>x.id===a.id); if(!t) break; t.tomorrow=true; t.done=false; lines.push(S.p8.tmrw(t.title)); break; }
+      case 'woke':{ const t=d.tasks.find(x=>x.id==='wake'); if(!t) break; if(a.time!=null) t.time=a.time; if(!t.done) setDone(t,true,true); lines.push(S.p8.woke(a.time!=null?'στις '+hm(a.time):'')); break; }
     }
   }
   return {lines,fx,offerLight,offerCalm};
@@ -2038,11 +2115,11 @@ async function submit(text){
   }
   const known=[...acts.filter(a=>a.t!=='unknown'),...extra];
   if(!known.length){ askToast(unk,why); const inp=$('#say'); if(inp) inp.value=''; return; }
-  const snap=JSON.stringify(st);
+  const snap=JSON.stringify(st), quiet=!unk.length&&known.every(a=>a.t==='show'||a.t==='question'||a.t==='past'||(a.t==='neg'&&!a.id));   /* nothing changed → nothing to undo (Φάση 4γ) */
   const r=apply(known);
-  lastSnap=snap; save(); renderAll();
+  if(!quiet) lastSnap=snap; save(); renderAll();
   if(unk.length) pendingAsk={texts:unk,snap};
-  toast(r.lines,{offerLight:r.offerLight,offerCalm:r.offerCalm,ask:unk.length?unk:null,why:unk.length?why:null,brain:extra.length>0});
+  toast(r.lines,{offerLight:r.offerLight,offerCalm:r.offerCalm,ask:unk.length?unk:null,why:unk.length?why:null,brain:extra.length>0,noUndo:quiet});
   /* the part it didn't catch is kept, never dropped — asked in the same message */
   if(r.fx) confetti();
   const inp=$('#say'); if(inp) inp.value='';
@@ -2106,7 +2183,7 @@ async function askBrain(items){
   const back=w=>({acts:[],left:[...left,...send.map(i=>i.text)],why:why||w});
   if(navigator.onLine===false) return back('offline');
   const tok=await brainToken(); if(!tok) return back('fail');
-  const L=supps(), body={today:dkey(now()), now:hm(nowMin()), supps:L.map(s=>({id:s.id,name:s.name})),
+  const L=supps(), body={today:dkey(now()), now:hm(nowMin()%1440), supps:L.map(s=>({id:s.id,name:s.name})),
     items:send.map(i=>({text:i.text.slice(0,MB.MAX_TEXT),sentence:i.sentence.slice(0,MB.MAX_TEXT)}))};
   let j=null;
   try{
@@ -2216,7 +2293,7 @@ function renderToday(){
   const hdr=`<div class="hdr o-hdr">
     <div class="who"><div class="date">${esc(date[0].toUpperCase()+date.slice(1))}</div>
       <h1>${greetWord()}, <span class="acc">${esc(st.name)}</span>${DEMO?`<span class="mini demo" title="${S.demoNote}">${S.demoBadge}</span>`:''}</h1>
-      <div class="sub">${S.subDone(nDone,counted.length)}${d.light?' · '+S.lightDay.toLowerCase():''}</div></div>
+      <div class="sub">${S.subDone(nDone,counted.length)}${d.light?' · '+S.lightDay.toLowerCase():''}${holidayOf(d.date)?` · <span class="hol">✦ ${esc(holidayOf(d.date))}</span>`:''}</div></div>
     <div class="hbtns"><button class="round glass" data-act="theme" aria-label="${S.theme}">${st.theme==='dusk'?I.moon:I.sun}</button>
       <div class="score" role="img" aria-label="${S.score} ${sc}">${ring(sc/100,64,5,'score')}<div class="n"><b class="dm">${sc}</b><small>${S.score}</small></div></div></div>
   </div>`;
@@ -2559,7 +2636,7 @@ function evRaw(k){
 function eventsOn(k){
   const wd=wdIdx(fromKey(k)), ev=evRaw(k);
   const p=planOn(k);
-  if(p&&p.type!=='Rest'&&k!==dkey(now())){ const wk=st.work, working=wk&&wk.days.includes(wd); ev.push({id:'run'+k,plan:true,title:runTitle(p),cat:'move',time:working?Math.max(wk.to+120,1020):st.wake+120,dur:runDur(p),sub:p.struct||''}); }
+  if(p&&p.type!=='Rest'&&k!==dkey(now())){ const wk=st.work, working=wk&&wk.days.includes(wd)&&!offOn(k); ev.push({id:'run'+k,plan:true,title:runTitle(p),cat:'move',time:working?Math.max(wk.to+120,1020):st.wake+120,dur:runDur(p),sub:p.struct||''}); }
   return ev.sort((a,b)=>a.time-b.time);
 }
 function renderWeek(){
@@ -2705,6 +2782,7 @@ function renderMe(){
    <div class="glass card">
     <div class="setrow" style="flex-wrap:wrap"><span>${S.remsL}<small>${S.remsS}</small></span><div class="seg togs">${Object.keys(S.remNames).filter(k=>k!=='close').map(k=>tog('rem:'+k,!!st.rems[k],S.remNames[k])).join('')}</div></div>
     <div class="setrow"><span>${S.notifL}<small>${pk==='ios'?S.push.iosFirst:pk==='denied'?S.push.denied:S.notifS}</small></span>${pk==='on'?`<span class="seg"><span class="mini g">${S.push.on}</span><button class="btn sm" data-act="pushTest">${S.push.test}</button></span>`:pk==='no'?`<span class="mini">${S.notifNo}</span>`:pk==='ask'?`<button class="btn sm pri" data-act="notif">${S.notifBtn}</button>`:''}</div>
+    <div class="setrow"><span>${S.p8.holL}<small>${S.p8.holS}</small></span><div class="seg">${tog('hol:0',!st.holWork,S.p8.holOff)}${tog('hol:1',!!st.holWork,S.p8.holOn)}</div></div>
     <div class="setrow"><span>${S.cycleL}<small>${S.cyclePriv}</small></span><div class="seg">${tog('cycle:0',!st.cycle.on,S.onOff[0])}${tog('cycle:1',st.cycle.on,S.onOff[1])}</div></div>
     <div class="setrow"><span>${S.weightL}<small>${S.cyclePriv}</small></span><div class="seg">${tog('weight:0',!st.weightOn,S.onOff[0])}${tog('weight:1',st.weightOn,S.onOff[1])}</div></div>
    </div>
@@ -2749,7 +2827,7 @@ let addCat='me', addFlex=true;
 function addSheet(){
   sheet(`<h3>${S.addTitle}</h3><form class="frm" data-form="add">
     <label>${S.fTitle}<input class="inp" name="title" required></label>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label>${S.fTime}<input class="inp" name="time" type="time" value="${hm(Math.ceil((nowMin()+30)/15)*15)}"></label><label>${S.fDur}<input class="inp" name="dur" type="number" min="5" step="5" value="30"></label></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label>${S.fTime}<input class="inp" name="time" type="time" value="${hm(Math.ceil((nowMin()%1440+30)/15)*15)}"></label><label>${S.fDur}<input class="inp" name="dur" type="number" min="5" step="5" value="30"></label></div>
     <label>${S.fCat}<div class="seg" data-seg="cat">${CAT_KEYS.map(k=>`<button type="button" data-v="${k}" aria-pressed="${k===addCat}"><span class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${catColor(k)};margin-right:6px"></span>${S.cats[k]}</button>`).join('')}</div></label>
     <label>${S.fKind}<div class="seg" data-seg="flex"><button type="button" data-v="1" aria-pressed="${addFlex}">${S.flex}</button><button type="button" data-v="0" aria-pressed="${!addFlex}">${S.fixed}</button><button type="button" data-v="any" aria-pressed="false">${S.anytime}</button></div></label>
     <button class="btn pri" style="margin-top:4px">${S.save}</button></form>`);
@@ -2936,6 +3014,7 @@ document.addEventListener('click',e=>{
   if(ds.tog){ const [k,v]=ds.tog.split(':');
     if(k==='rem'){ st.rems[v]=!st.rems[v]; }
     else if(k==='cycle') st.cycle.on=v==='1'; else if(k==='weight') st.weightOn=v==='1';
+    else if(k==='hol'){ st.holWork=v==='1'; reseedToday(); }
     save(); renderAll(); return; }
   if(ds.sw){ suppWhen=ds.sw; $$('[data-sw]').forEach(x=>x.setAttribute('aria-pressed',x===b)); return; }
   if(ds.rdel){ const r=st.races.find(x=>x.id===ds.rdel); if(!r) return renderAll(); lastSnap=JSON.stringify(st); st.races=st.races.filter(x=>x.id!==ds.rdel); save(); renderAll(); toast([['🗑',r.name,S.p7.raceGone]]); return; }
@@ -3073,6 +3152,19 @@ document.addEventListener('pointerup',swEnd);
 document.addEventListener('pointercancel',()=>{ if(swS){ swS.r.classList.remove('swiping'); swS.r.style.transform=''; delete swS.r.dataset.sw; swS=null; } });
 addEventListener('hashchange',()=>{ const t=location.hash.slice(1); if(S.tabs[t]&&t!==tab){ tab=t; renderAll(); } });
 function typing(){ const a=document.activeElement; return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!a.readOnly&&a.type!=='button'); }
+/* Doto draws «:» like «‡» and the thousands «.» like «,» — the digits stay dotted, the separators speak in the plain face (Φάση 4γ) */
+function dotSeps(){
+  if(typeof document.createTreeWalker!=='function') return;
+  for(const el of document.querySelectorAll('.dm')){
+    if(el.closest&&el.closest('svg')) continue;
+    const w=document.createTreeWalker(el,4), L=[]; let t;
+    while((t=w.nextNode())){ const p=t.parentElement; if(/[:.,]/.test(t.nodeValue)&&p&&!p.classList.contains('dsep')&&!p.classList.contains('sep')) L.push(t); }
+    for(const t2 of L){ const f=document.createDocumentFragment();
+      for(const part of t2.nodeValue.split(/([:.,])/)){ if(!part) continue;
+        if(/^[:.,]$/.test(part)){ const sp=document.createElement('span'); sp.className='dsep'; sp.textContent=part; f.appendChild(sp); } else f.appendChild(document.createTextNode(part)); }
+      t2.parentNode.replaceChild(f,t2); } } }
+if(typeof MutationObserver==='function'&&document.body){ let dq=false;
+  new MutationObserver(()=>{ if(dq) return; dq=true; Promise.resolve().then(()=>{ dq=false; dotSeps(); }); }).observe(document.body,{childList:true,subtree:true,characterData:true}); dotSeps(); }
 setInterval(()=>{ maybeNotify(); if(breathRun) return; if(tab==='today'&&!$('#scrim').classList.contains('on')&&!typing()&&!document.querySelector('.dial:active')){ const t=dkey(now()); if(t!==st.day.date){rollDay();save();} renderAll(); } },60000);
 
 load(); renderAll();

@@ -606,6 +606,62 @@ ok('mera.html is in NO_VT', /\|mera\)\\\.html\//.test(tb));
     ok('console stayed clean', env.errors.length === 0, env.errors.join(' | '));
   }
 
+  section('12 · she says it her way, the holidays are off, the night belongs to the day (Φάση 4γ)');
+  {
+    const env = makeEnv({ mera: { 'mera:v1': wrap(realState(), 5000) } });
+    env.run(); await sleep(2500);
+    const P = (t) => JSON.parse(env.ev('JSON.stringify(parse(' + JSON.stringify(t) + '))'));
+    const has = (a, f) => a.some(f);
+    let a;
+    a = P('γυμναστήριο αύριο στις 7 το πρωί'); ok('«αύριο στις 7 το πρωί» is 07:00, not 19:00', has(a, (x) => x.time === 420) && !has(a, (x) => x.time === 1140), JSON.stringify(a));
+    a = P('ξύπνησα στις 7'); ok('«ξύπνησα στις 7» ticks the wake-up at 07:00', a.length === 1 && a[0].t === 'woke' && a[0].time === 420, JSON.stringify(a));
+    a = P('ξέχασα την πολυβιταμίνη'); ok('«ξέχασα την πολυβιταμίνη» un-ticks it — never ticks it', a.length === 1 && a[0].t === 'suppOff' && a[0].ids.includes('mv') && !has(a, (x) => x.t === 'supp'), JSON.stringify(a));
+    a = P('δεν πήρα το μαγνήσιο'); ok('«δεν πήρα το μαγνήσιο» is suppOff', a.length === 1 && a[0].t === 'suppOff', JSON.stringify(a));
+    a = P('ραντεβού με τη Μαρία Πέμπτη 7 το απόγευμα'); const ev = a.find((x) => x.time != null);
+    ok('«Πέμπτη 7 το απόγευμα» is 19:00, and the 7 is not in the title', ev && ev.time === 1140 && !/7/.test(ev.title || ''), JSON.stringify(a));
+    a = P('τι έχω αύριο'); ok('«τι έχω αύριο» opens tomorrow, creates nothing', a.length === 1 && a[0].t === 'show' && a[0].date === env.ev('dkey(addDays(now(),1))'), JSON.stringify(a));
+    a = P('θα έρθει η Μαρία;'); ok('a question is never an entry', a.length === 1 && a[0].t === 'question', JSON.stringify(a));
+    a = P('δεν προλαβαίνω να μαγειρέψω, μετάφερε το αύριο'); ok('«δεν προλαβαίνω να μαγειρέψω, μετάφερε το αύριο» moves the cooking', has(a, (x) => x.t === 'tmrw' && x.id === 'cook') && !has(a, (x) => x.t === 'done'), JSON.stringify(a));
+    a = P('χτες έτρεξα 10 χλμ σε 55 λεπτά'); const yest = env.ev('dkey(addDays(fromKey(st.day.date),-1))');
+    ok('«χτες έτρεξα 10» is dated yesterday', a.length === 1 && a[0].t === 'run' && a[0].date === yest, JSON.stringify(a));
+    a = P('χτες ήπια 2 ποτήρια'); ok('«χτες ήπια 2 ποτήρια» never lands in today', a.length === 1 && a[0].t === 'past', JSON.stringify(a));
+    a = P('σήμερα στις 9 και μισή γιατρός'); const g = a.find((x) => x.time != null);
+    ok('«σήμερα στις 9 και μισή γιατρός»: 09:30, no «Σήμερα» in the title', g && g.time === 570 && !/σημερα|Σήμερα/i.test(g.title), JSON.stringify(a));
+    a = P('Αύριο το μεσημέρι φαγητό με τη Σοφία'); ok('«αύριο το μεσημέρι» with no hour is 13:00, not 09:00', has(a, (x) => x.time === 780), JSON.stringify(a));
+    a = P('απόψε σινεμά με τις φίλες μου στις 9'); ok('«απόψε … στις 9» is 21:00, and «απόψε» is not in the title', has(a, (x) => x.time === 1260 && !/ποψε/.test(x.title)), JSON.stringify(a));
+    a = P('αύριο στις 5 οδοντίατρος'); ok('…the old ones still hold: «αύριο στις 5» is 17:00', has(a, (x) => x.time === 1020), JSON.stringify(a));
+    a = P('κάθε Τρίτη πιλάτες στις 6'); ok('…«κάθε Τρίτη στις 6» is 18:00', has(a, (x) => x.time === 1080), JSON.stringify(a));
+    a = P('πήρα το μαγνήσιο'); ok('…«πήρα το μαγνήσιο» still ticks it', a.length === 1 && a[0].t === 'supp', JSON.stringify(a));
+    /* through apply: the run of yesterday never ticks today's run; the pill un-ticks */
+    env.ev("st.day.tasks.forEach(t=>{if(t.link==='run'){t.done=false;}})");
+    env.ev("apply(parse('χτες έτρεξα 10 χλμ σε 55 λεπτά'))");
+    ok('yesterday\'s run is stored on yesterday', env.ev("st.myRuns.some(r=>r.date===" + JSON.stringify(yest) + "&&r.distanceKm===10)"));
+    ok('…and today\'s run task stays open', env.ev("!(st.day.tasks.find(t=>t.link==='run')||{}).done"));
+    env.ev("apply(parse('πήρα το μαγνήσιο'))"); const before = env.ev("st.day.supps.mg!=null");
+    env.ev("apply(parse('ξέχασα το μαγνήσιο'))");
+    ok('«ξέχασα το μαγνήσιο» after «πήρα» takes the tick back', before === true && env.ev("st.day.supps.mg==null"));
+    env.ev("apply(parse('μετάφερε το μαγείρεμα αύριο'))"); ok('«μετάφερε το μαγείρεμα αύριο» marks it for tomorrow', env.ev("st.day.tasks.find(t=>t.id==='cook').tomorrow") === true);
+    /* holidays */
+    ok('25/12 is Χριστούγεννα', env.ev("holidayOf('2026-12-25')") === 'Χριστούγεννα');
+    ok('Καθαρά Δευτέρα 2027 is 15/3 (Easter 2/5)', env.ev("holidayOf('2027-03-15')") === 'Καθαρά Δευτέρα' && env.ev("holidayOf('2027-05-03')") === 'Δευτέρα του Πάσχα');
+    const ids = (k) => env.ev("seedTasks('" + k + "').map(t=>t.id).join()");
+    ok('on Christmas there is no work and no shopping', !/work|shop/.test(ids('2026-12-25')), ids('2026-12-25'));
+    ok('an ordinary Monday still has work', /work/.test(ids('2026-12-28')), ids('2026-12-28'));
+    env.ev('st.holWork=true'); ok('«δουλεύω τις αργίες» brings work back on a holiday', /work/.test(ids('2026-12-25'))); env.ev('st.holWork=false');
+    ok('the holiday toggle is on the Me tab and has its handler', /tog\('hol:0'|data-tog="hol:/.test(MAIN) && /k==='hol'/.test(MAIN));
+    /* the day edge */
+    const e2 = makeEnv({ mera: { 'mera:v1': wrap(realState(), 5000) } }, '?now=00:30'); e2.run(); await sleep(300);
+    const realY = e2.ev('(()=>{const d=new Date();d.setDate(d.getDate()-1);return dkey(d)})()');
+    ok('at 00:30 the day is still yesterday', e2.ev('dkey(now())') === realY, e2.ev('dkey(now())'));
+    ok('…and the clock reads 24:30, so the evening stays in order', e2.ev('nowMin()') === 1470);
+    const e3 = makeEnv({ mera: { 'mera:v1': wrap(realState(), 5000) } }, '?now=05:00'); e3.run(); await sleep(300);
+    ok('at 05:00 it is the new day', e3.ev('dkey(now())') === e3.ev('dkey(new Date())') && e3.ev('nowMin()') === 300);
+    /* the Doto separators */
+    ok('dotSeps exists and is guarded for a page without a DOM walker', /function dotSeps\(\)\{\s*if\(typeof document\.createTreeWalker!=='function'\) return;/.test(MAIN));
+    ok('…the .dsep it writes is in the CSS', /\.dsep\{[^}]*font-family:var\(--ui\)/.test(PAGE));
+    ok('…and the observer is debounced to one pass per tick', /new MutationObserver\(\(\)=>\{ if\(dq\) return; dq=true;/.test(MAIN));
+  }
+
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 })();
